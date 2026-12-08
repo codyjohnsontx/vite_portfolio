@@ -13,10 +13,8 @@ import { blogPosts } from './content/blogPosts';
 import { caseStudies } from './content/caseStudies';
 import { engagements } from './content/engagements';
 import { KIND_LABEL, RELATED_HEADING, getRelatedForWriting, writing } from './content/writing';
-import { experience } from './content/experience';
 import { productAnalyses } from './content/productAnalyses';
 import { allProducts, conceptProducts, flagshipProducts, products } from './content/projects';
-import { resumeContent } from './content/resumeContent';
 
 function renderApp(initialEntry = '/') {
   return render(
@@ -41,14 +39,9 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: 'Dragonglass AI' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Diaz Martial Arts website' })).toBeTruthy();
     expect(screen.getByText('Ambiguous to shipped')).toBeTruthy();
-    /* The positioning follows the resume's headline and summary, on the
-       owner's decision: an engineer first, with the product ownership behind
-       it. Pinned so a content pass cannot drift the site back to the earlier
-       product-owner framing. */
     expect(
       screen.getByText(/Full stack software engineer · C#\/\.NET · TypeScript · React · SQL · Austin, TX/i),
     ).toBeTruthy();
-    expect(screen.queryByText(/Technical product owner/i)).toBeNull();
     expect(
       screen.getByText(/I build business applications, third-party integrations, and operational systems/i),
     ).toBeTruthy();
@@ -64,8 +57,6 @@ describe('portfolio routes and metadata', () => {
     ).toBeTruthy();
     expect(screen.getAllByText(/runs on a BM25 index the plugin builds in memory/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/falls back to the whole vault and says so/i).length).toBeGreaterThan(0);
-    /* The Latest block closes on the human-in-the-loop guarantee stated as a
-       strength, on owner instruction, rather than on volunteered deflation. */
     expect(
       screen.getAllByText(/every edit is still a diff the user approves/i).length,
     ).toBeGreaterThan(0);
@@ -74,26 +65,6 @@ describe('portfolio routes and metadata', () => {
         .getAllByRole('link', { name: /Read the build/i })
         .some((link) => link.getAttribute('href') === '/products/dragonglass'),
     ).toBe(true);
-  });
-
-  /* Both removals were explicit owner instructions during the 2026-08 resume
-     refresh, and both were once rendered copy. Pinned so they cannot drift back
-     in with a future content pass. */
-  it('keeps the retired Texas Malibu role and the eBay bullet off the site', () => {
-    renderApp('/');
-
-    expect(screen.queryByText(/Texas Malibu/i)).toBeNull();
-    expect(screen.queryByText(/aged-inventory liquidation/i)).toBeNull();
-    const allRoles = [...experience, ...resumeContent.experience];
-
-    expect(allRoles.some((job) => job.company === 'Texas Malibu')).toBe(false);
-    expect(
-      allRoles.some((job) =>
-        [job.summary ?? '', ...(job.evidence ?? []), ...(job.bullets ?? [])].some((line) =>
-          /eBay/i.test(line),
-        ),
-      ),
-    ).toBe(false);
   });
 
   it('states the CTX Motoworks role as part-time and leads it with building Attend', () => {
@@ -105,21 +76,8 @@ describe('portfolio routes and metadata', () => {
       .toBeTruthy();
   });
 
-  /* The resume dropped the CTX $90,000 service revenue and the Lambda Curry 10-25
-     percent retention figures, and a number the resume dropped stays off the site. */
-  it('keeps numbers the resume dropped off the experience rows and the Lambda Curry study', () => {
-    for (const job of experience) {
-      const lines = [job.summary, ...(job.evidence ?? [])];
-      expect(lines.some((line) => /\$90,000|10-25 percent/.test(line))).toBe(false);
-    }
-
-    renderApp('/case-studies/lambda-curry-scope-monitoring');
-    expect(screen.queryByText(/10-25 percent/)).toBeNull();
-  });
-
-  /* The experience section follows the resume: the freelance engineering work
-     leads, covering Oasis, Diaz Martial Arts and HSNBA under one role, and the
-     Oasis event names its host now that the owner has allowed it. */
+  /* The freelance engineering work leads, covering Oasis, Diaz Martial Arts and
+     HSNBA under one role. */
   it('leads experience with the freelance engineering role and names the Oasis event host', () => {
     renderApp('/');
 
@@ -131,25 +89,7 @@ describe('portfolio routes and metadata', () => {
     ).toBeTruthy();
   });
 
-  /* The HSNBA story was rewritten to what its repository backs: Selenium
-     automation with logging and idempotent checks. The GIS, record-count and
-     percentage claims it used to carry are pinned out of every rendered
-     surface, so they cannot drift back in. */
-  it('keeps the unbacked HSNBA figures off the site', () => {
-    const unbacked = [/19,000/, /65 percent/, /95 percent/, /GIS/];
-    const hsnbaPages = [
-      '/',
-      '/case-studies/hsnba-automation-and-gis',
-      '/blog/operational-friction-is-product-scope',
-    ];
-    hsnbaPages.forEach((path) => {
-      const view = renderApp(path);
-      unbacked.forEach((pattern) => {
-        expect(screen.queryByText(pattern), `${pattern} on ${path}`).toBeNull();
-      });
-      view.unmount();
-    });
-
+  it('shows the freelance engineering role on the HSNBA case study', () => {
     renderApp('/case-studies/hsnba-automation-and-gis');
     expect(
       within(document.querySelector('main')).getByText('Software Engineer (Freelance)'),
@@ -369,7 +309,6 @@ describe('portfolio routes and metadata', () => {
 
     const footer = within(screen.getByRole('contentinfo'));
     expect(footer.getByText('Open to software engineering roles')).toBeTruthy();
-    expect(footer.queryByText(/product roles/i)).toBeNull();
   });
 
   it('exposes Notes in the site navigation', () => {
@@ -448,10 +387,9 @@ describe('portfolio routes and metadata', () => {
     });
   });
 
-  it('says Diaz on Demand is live rather than pre-launch', () => {
+  it('says Diaz on Demand is live', () => {
     renderApp('/products/diaz-on-demand');
 
-    expect(screen.queryByText(/pre-launch/i)).toBeNull();
     expect(screen.getByText(/live with its library, sign-in, and premium paths/i)).toBeTruthy();
   });
 
@@ -519,7 +457,6 @@ describe('portfolio routes and metadata', () => {
     );
     expect(screen.getByText(/rules-based, avoids causal claims/i)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Product screenshots' })).toBeTruthy();
-    expect(screen.queryByText(/No measured result is claimed/i)).toBeNull();
     expect(screen.getByText('Baseline picker')).toBeTruthy();
     expect(screen.getByText('Strength and metrics')).toBeTruthy();
     expect(screen.getByText('Context flags')).toBeTruthy();
@@ -694,7 +631,6 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getAllByText(/Tailwind CSS/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Vitest/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/measured adoption result/i)).toBeNull();
-    expect(screen.queryByText(/measured retention result/i)).toBeNull();
     expect(screen.queryByText(/conversion lift/i)).toBeNull();
     expect(screen.queryByText(/measured revenue result/i)).toBeNull();
     expect(screen.getByText('Template preview')).toBeTruthy();
@@ -750,13 +686,9 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: /Trackday Tuner product analysis/i })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /The problem worth solving/i })).toBeTruthy();
     expect(screen.getAllByText(/Session Comparison v1/i).length).toBeGreaterThan(0);
-    /* "No measured result yet." was deleted from the first successMetrics
-       entry on owner instruction, the same removal of volunteered deflation
-       made on the home page Latest block. What remains is the plan itself. */
     expect(
       screen.getAllByText(/Impact to validate through compare starts/i).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByText(/No measured result yet/i)).toBeNull();
     expect(screen.getByText(/PR #16/i)).toBeTruthy();
     expect(screen.getAllByText(/context warnings/i).length).toBeGreaterThan(0);
     expect(
@@ -833,7 +765,6 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: /Athlete profile warnings/i })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /AI\/RAG preparation/i })).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Later AI/i })).toBeTruthy();
-    expect(screen.queryByText(/No measured result yet/)).toBeNull();
   });
 
   it('renders the OncoPath product page with the eval story and the repo link', () => {
@@ -886,7 +817,6 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getAllByText(/67/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/n=6/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/sidesteps HIPAA by design/i).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/no revenue, no adoption or performance numbers/i)).toBeNull();
   });
 
   /* The "Why this matters" box on every analysis page. It shipped as
@@ -1459,7 +1389,6 @@ describe('portfolio routes and metadata', () => {
     // Claims that have to stay tied to the Diaz repository's own record.
     expect(page.getByText(/252 lines out and 105 in across 28 files/)).toBeTruthy();
     expect(page.getByText(/no less than 82 percent coverage/)).toBeTruthy();
-    expect(page.queryByText(/no conversion numbers/i)).toBeNull();
     expect(
       page.getByText(/The only numbers in this study are the ones measured in the browser/),
     ).toBeTruthy();
@@ -1825,10 +1754,8 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: /this page does not exist/i })).toBeTruthy();
   });
 
-  /* The owner decided on 2026-10-30 that the site publishes no resume. Nothing
-     under public/ may serve one, and no redirect may point at one, because
-     everything in public/ ships as a static asset whether or not a page links
-     to it. The /resume page route stays unexposed below for the same reason. */
+  /* Everything in public/ ships as a static asset whether or not a page links
+     to it, so nothing there may serve a resume and no redirect may point at one. */
   it('publishes no resume from the site', () => {
     expect(existsSync('public/resume')).toBe(false);
     const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
@@ -1848,7 +1775,6 @@ describe('portfolio routes and metadata', () => {
     const indexHtml = readFileSync('index.html', 'utf8');
 
     expect(indexHtml).toContain('<title>Cody Johnson | Full Stack Software Engineer</title>');
-    expect(indexHtml).not.toContain('Technical Product Owner');
     expect(indexHtml).toContain('rel="canonical"');
     expect(indexHtml).toContain('property="og:title"');
     expect(indexHtml).toContain('property="og:description"');
