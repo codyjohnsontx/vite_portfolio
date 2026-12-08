@@ -8,7 +8,7 @@ This file is the project's committed home for project-intrinsic agent knowledge:
 
 Nearly every public claim on the site lives in `src/content/*.js`. Update copy there, not
 in components. The exception is the positioning copy, which is hardcoded in the components
-and in `index.html`; see "The resume story is spread across the site" below. A few things
+and in `index.html`; see "Site positioning lives in several places" below. A few things
 that are easy to get wrong:
 
 - There is no separate changelog module. Each product's `updates` array in
@@ -225,46 +225,21 @@ for the lift to work, and stay true:
   accurately, because a case study whose "before" is subtly degraded is arguing with a rigged
   comparison. Oswald stays as long as that exhibit does.
 
-## The resume story is spread across the site, and it drifts
+## Site positioning lives in several places
 
-The site's positioning is the resume's: "Full Stack Software Engineer | C#/.NET |
-TypeScript | React | SQL", decided by the owner in October 2026 over the earlier Technical
-Product Owner framing. `src/App.test.jsx` pins the new eyebrow and pins the old phrase out
-of the home page and `index.html`, so a content pass cannot drift it back.
-`docs/positioning-brief.md` is the messaging guide that goes with it; the other `docs/`
-files predate the switch and still carry product-manager framing.
+The home page renders the positioning and experience from `src/content/experience.js`
+(company, role, dates, `summary`, `tags` only, never `evidence`), the hardcoded hero
+eyebrow, `HERO_LINES`, and `PROOF` array in `src/pages/HomePage.jsx`, the positioning line
+in `src/components/Preloader.jsx`, and `profile.heroSupport`. The titles and descriptions
+in `index.html` carry it too. In `src/content/profile.js`, only `heroSupport` and
+`contactLinks` have a consumer.
 
-`src/content/resumeContent.js` renders nowhere. `ResumePage.jsx` exists but `/resume` is
-not routed in `src/App.jsx`, and a test in `src/App.test.jsx` pins that it stays
-unexposed; it was unrouted deliberately in ff0ac60 and kept "for later". So editing
-`resumeContent.js` alone changes nothing a visitor sees, and re-exposing the page is a
-product decision, not a content fix.
+`src/content/resumeContent.js` renders nowhere: `ResumePage.jsx` exists but `/resume` is
+not routed in `src/App.jsx`, and `src/App.test.jsx` pins that it stays unexposed.
 
-What actually renders the resume story is the home page: `src/content/experience.js`
-(company, role, dates, `summary`, `tags` only, never `evidence`; the freelance engineering
-role leads, covering Oasis, Diaz Martial Arts and HSNBA under one row) plus the hardcoded
-hero eyebrow, `HERO_LINES`, and `PROOF` array in `src/pages/HomePage.jsx`, the positioning
-line in `src/components/Preloader.jsx`, `profile.heroSupport`, and the titles and
-descriptions in `index.html`. Everything else in `src/content/profile.js` is dead: only
-`heroSupport` and `contactLinks` have a consumer, and `toolkit` lost its last one when Dev
-Mode was deleted. Nothing on the site renders a skills or strengths list at all.
-
-Five pieces of that story are deliberately absent rather than missing: the Texas Malibu
-role, the CTX Motoworks eBay liquidation bullet, the HSNBA GIS, 19,000-record and
-65 / 95 percent claims, which the HSNBA repository cannot back and the resume dropped, and
-the CTX $90,000 service revenue and Lambda Curry 10-25 percent retention figures, which the
-resume also dropped. `src/App.test.jsx` pins each of them out, so a content pass that
-"restores" one from an older source fails the suite. The
-HSNBA case study keeps its `hsnba-automation-and-gis` slug because the URL is public.
-
-The site publishes no resume. That is an owner decision from 2026-10-30 ("I don't need a
-resume PDF on the portfolio website"): the served `public/resume/` files and the
-`resumeMeta.js` module that pointed at them were both removed, and `src/App.test.jsx` pins
-that `public/resume/` stays absent and that no redirect in `vercel.json` targets `/resume/`.
-Everything under `public/` ships as a static asset whether or not a page links to it, so a
-resume file placed there is public the moment it is pushed. The master resume lives outside this repository; `src/content/resumeContent.js` is
-the only copy of it here, it renders nowhere, and it is kept in step with the master by
-hand.
+Everything under `public/` is published as a static asset whether or not a page links to
+it. `src/App.test.jsx` pins that `public/resume/` stays absent and that no redirect in
+`vercel.json` targets `/resume/`.
 
 ## Attend screenshots
 

@@ -581,7 +581,7 @@ h2.eyebrow { line-height: calc(16 / 11 * 1.55); }
   }
 }
 
-/* ---------------- Recruiter scan proof ---------------- */
+/* ---------------- Scan proof ---------------- */
 .home-hero__copy {
   width: min(100%, 1120px);
   margin-inline: auto;

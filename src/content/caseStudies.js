@@ -415,9 +415,7 @@ export const caseStudies = [
       ],
     },
   },
-  /* The slug predates this rewrite and keeps its public URL; the study no longer
-     claims GIS work, record counts, or percentage reductions, because the HSNBA
-     repository backs none of them. What it does back is below. */
+  /* The slug is a public URL, so it stays as it is. */
   {
     slug: 'hsnba-automation-and-gis',
     subjects: ['hsnba'],

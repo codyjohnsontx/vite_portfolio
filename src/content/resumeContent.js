@@ -1,6 +1,5 @@
 /* The resume as a data module. Nothing routes ResumePage, so this renders
-   nowhere, and the site publishes no resume file; this is kept in step with
-   the master resume by hand. Education follows the resume exactly. */
+   nowhere. */
 export const resumeContent = {
   headline: 'Full Stack Software Engineer | C#/.NET | TypeScript | React | SQL',
   summary: [
