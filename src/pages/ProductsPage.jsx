@@ -4,10 +4,11 @@ import { Eyebrow } from '../components/Editorial';
 import ProductList from '../components/ProductList';
 import { Reveal } from '../components/ScrollReveal';
 import { workSubjects } from '../content/engagements';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /* The work index lists every subject, not only the ones with a repository:
-   the two client engagements are work too, and until they had a row here the
-   only door to them was a nav word that did not say "work". `workSubjects` is
+   the client engagement is work too, and until it had a row here the only
+   door to it was a nav word that did not say "work". `workSubjects` is
    products followed by engagements, so engagements sort to the end. */
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -17,6 +18,7 @@ const FILTERS = [
 ];
 
 export default function ProductsPage() {
+  usePageTitle('Work');
   const [filter, setFilter] = useState('all');
   const list =
     filter === 'all' ? workSubjects : workSubjects.filter((item) => item.tier === filter);

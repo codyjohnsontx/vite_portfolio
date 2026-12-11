@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowGlyph, Eyebrow } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { CASE_STUDY, KIND_LABEL, writing } from '../content/writing';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /* The public section is Notes, and it holds two kinds: case studies first,
    then the shorter notes. The data module stays `writing` because "note" is
@@ -14,6 +15,7 @@ import { CASE_STUDY, KIND_LABEL, writing } from '../content/writing';
    without restarting the count. Rows stay direct children of the container so
    the hairline rules `.case-row` draws from :last-child keep working. */
 export default function NotesIndexPage() {
+  usePageTitle('Notes');
   const firstNoteIndex = writing.findIndex((piece) => piece.kind !== CASE_STUDY);
 
   return (

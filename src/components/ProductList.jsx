@@ -151,7 +151,14 @@ ProductList.propTypes = {
          no product page, can share this row. */
       stack: PropTypes.arrayOf(PropTypes.string),
       liveUrl: PropTypes.string,
+      /* Shown in the product hero in place of a live link when there is no
+         public app to open. */
+      liveNote: PropTypes.string,
       repoUrl: PropTypes.string,
+      /* A study renames the `03` section: `scopeLabel` is the short sidenav
+         word and `scopeHeading` the section headline. */
+      scopeLabel: PropTypes.string,
+      scopeHeading: PropTypes.string,
       href: PropTypes.string,
       ctaLabel: PropTypes.string,
       brandDisclaimer: PropTypes.string,

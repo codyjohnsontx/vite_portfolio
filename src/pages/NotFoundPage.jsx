@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowGlyph, Eyebrow } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <section className="section">
       <Reveal className="container" duration={900}>

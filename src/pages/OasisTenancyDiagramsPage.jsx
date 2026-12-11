@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { getCaseStudyBySlug } from '../content/caseStudies';
 import { DIAGRAM_STATES } from '../content/oasisTenancyDiagrams';
 import './OasisTenancyDiagramsPage.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const TENANCY_SLUG = 'oasis-multi-tenancy';
 
@@ -10,6 +11,7 @@ export default function OasisTenancyDiagramsPage() {
   const { slug } = useParams();
   const study = getCaseStudyBySlug(slug);
   const [stateId, setStateId] = useState(DIAGRAM_STATES[0].id);
+  usePageTitle(study?.slug === TENANCY_SLUG ? 'One database or many' : undefined);
 
   if (!study || study.slug !== TENANCY_SLUG) {
     return <Navigate to="/not-found" replace />;

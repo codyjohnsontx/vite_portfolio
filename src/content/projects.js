@@ -48,6 +48,16 @@ import oasisCheckIn from '../assets/oasis-race-control/oasis-race-control-02-che
 import oasisTvBoard from '../assets/oasis-race-control/oasis-race-control-03-tv-board.png?shot';
 import oasisPersonalBest from '../assets/oasis-race-control/oasis-race-control-04-personal-best.png?shot';
 import oasisDriverPortal from '../assets/oasis-race-control/oasis-race-control-05-driver-portal.png?shot';
+import partsForecastSummary from '../assets/parts-forecast/parts-forecast-01-summary.png?shot';
+import partsForecastAccuracy from '../assets/parts-forecast/parts-forecast-02-accuracy.png?shot';
+import partsForecastAccuracyTable from '../assets/parts-forecast/parts-forecast-03-accuracy-table.png?shot';
+import partsForecastStock from '../assets/parts-forecast/parts-forecast-04-stock.png?shot';
+import partsForecastExplore from '../assets/parts-forecast/parts-forecast-05-explore.png?shot';
+import shelterFlowOverview from '../assets/shelter-flow/shelter-flow-01-overview.png?shot';
+import shelterFlowHistory from '../assets/shelter-flow/shelter-flow-02-history.png?shot';
+import shelterFlowReplay from '../assets/shelter-flow/shelter-flow-03-replay.png?shot';
+import shelterFlowAccuracy from '../assets/shelter-flow/shelter-flow-04-accuracy.png?shot';
+import shelterFlowScenarios from '../assets/shelter-flow/shelter-flow-05-scenarios.png?shot';
 /* Not a screenshot: the owner's Excalidraw drawing of the system, exported once as a
    static SVG with its handwriting font embedded and a white background, so it renders the
    same everywhere and opens full-size on its own. The editable scene sits beside it;
@@ -62,13 +72,577 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    existing one silently pushes the third entry off the menu. The first three flagship
    slugs are pinned by a test in src/App.test.jsx.
 
-   The featured products follow the resume: Oasis Race Control, Attend, the two Diaz
-   Martial Arts builds, Trackday Tuner, and Dragonglass AI. The rest carry
+   The featured products are the owner's ordered list: Attend, the dealership parts
+   demand forecast, Shelter Flow, Redline, Oasis Race Control, Trackday Tuner, the
+   HSNBA automation, the Diaz Martial Arts website, and Diaz on Demand. The rest carry
    `featured: false`, which keeps their pages and their /products rows but takes them
    off every featured surface (the home work list, the hero rail, the menu, and the
    footer). That is how a product is retired without breaking its public URL;
    `archived: true` is the stronger switch that removes the page too. */
 const allProducts = [
+  /* The product is Attend, but the `ctx-chat` slug and the ctxconnect URLs below (live app,
+     commits, PRs) deliberately keep the retired CTX Connect / CTX Chat name: the route is
+     public and the repository was never renamed, so aligning those identifiers with the
+     product name breaks live inbound links and this page's own evidence links. */
+  {
+    name: 'Attend',
+    slug: 'ctx-chat',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.68 0.14 205)',
+    image: attendCard,
+    liveUrl: 'https://ctxconnect.vercel.app/login',
+    repoUrl: 'https://github.com/codyjohnsontx/ctxconnect',
+    role: 'Full-stack product builder',
+    stack: [
+      'Next.js 16',
+      'TypeScript',
+      'Tailwind CSS',
+      'Prisma',
+      'Neon Postgres',
+      'Auth.js / NextAuth',
+      'Twilio SMS/MMS',
+      'OpenAI',
+      'Structured Outputs',
+      'Cloudflare Turnstile',
+      'Demo mode',
+      'Vercel cron',
+      'Product analytics',
+      'Experimentation',
+      'PWA',
+    ],
+    oneLiner:
+      'AI-assisted shared inbox for a dealership service team: customer texting, follow-ups, service updates and accountability in one place, with a background pass that briefs every open conversation and ranks the inbox by what needs attention rather than by what arrived last.',
+    audience:
+      'Service advisors working a lane full of open threads first, then sales and parts staff, with general managers and assistant GMs reviewing daily dealership communication performance.',
+    jtbd:
+      'When a customer conversation, service update, or follow-up is open, dealership staff need one shared workspace that preserves context, ownership, delivery status, and the next action before missed communication becomes missed revenue.',
+    problem:
+      'Independent dealership communication is fragmented across personal phones, calls, website leads, service notes, and memory. That makes it easy to lose customer context, miss follow-ups, and leave managers without visibility into open conversations. Collecting it into one inbox only moves the problem if the inbox still sorts by whatever arrived last, so the thread that costs the store the most sits wherever it happens to land. I scoped this platform from inside the business while running operations at CTX Motoworks, to hold customer messaging, service workflows, payments, inventory, task ownership, and management reporting in one place.',
+    coreWorkflow: [
+      'Staff signs in through secure role-based access for sales, service, parts, managers, and admins. Deactivating an account, or changing its role or department, takes effect on that person’s next request.',
+      'Staff manages customer conversations from a shared inbox with linked vehicles, assignments, templates, internal notes, notifications, and SMS/MMS delivery status.',
+      'Staff creates follow-up tasks, sends service updates, reassigns ownership, and handles opt-in or opt-out states without leaving the customer thread.',
+      'A background pass writes an AI Ops Brief for every open conversation, so the inbox ranks by what those briefs found rather than by recency, and a line above the list reports how much of the queue is briefed and how old the newest brief is. Anyone can run a pass on demand, and a brief written before the latest messages is labelled as an earlier one.',
+      'Staff reads the brief for a thread, the summary, customer need, risk level, escalation recommendation, and suggested reply, then accepts, dismisses, copies the reply, or converts it into a note or follow-up. A person approves every brief before anything reaches a customer.',
+      'Managers review Command Center metrics for unread conversations, overdue follow-ups, unassigned threads, failed messages, and department exceptions, plus AI Ops Analytics for how the team actually uses the briefs.',
+    ],
+    mvpScope: [
+      'Public-facing Next.js site plus internal staff dashboard',
+      'Secure Auth.js staff login and role-based access for admin, manager, sales, service, and parts users',
+      'Shared inbox with customer profiles, linked vehicles, assignments, templates, tasks, notifications, and delivery status',
+      'Task ownership, escalation, parts and service notifications, and workload visibility, so a stalled thread has a name against it rather than sitting between people',
+      'Ambient brief pass on a schedule and on demand, with the inbox ranked by brief risk, a coverage line over the list, and stale briefs labelled as earlier ones',
+      'Deactivation and role changes that land on the next request instead of waiting for a session to expire',
+      'Twilio SMS/MMS send and receive routes with webhook signature verification, opt-in/opt-out handling, and delivery failure alerts',
+      'SMS consent recorded as an append-only ledger, with every outbound text passing through one send gate that refuses without a current grant',
+      'Production-ready deployment structure with Vercel, Neon Postgres, Prisma, and Auth.js',
+      'Tests written against the behavior that would actually cost something: a revoked session losing access on the next request, the demo spend cap holding, message delivery, and role-based access to a conversation',
+    ],
+    evidenceSignal:
+      'The current MVP includes secure staff login, role-based access, a shared inbox, customer profiles, follow-up tasks, Command Center metrics, Twilio SMS/MMS routes, webhook verification, opt-in/opt-out handling, delivery failure alerts, and production deployment structure. The AI Ops Brief is no longer something a manager asks for one thread at a time: a scheduled pass briefs the whole open queue through OpenAI Structured Outputs, the inbox ranks by what those briefs flagged, and coverage and brief age are stated above the list instead of assumed. Access control moved in the same direction, so a deactivated account is refused on its next request rather than holding a working session for up to thirty days. Product analytics events for AI insight generated, accepted, dismissed, reply copied, note created, and follow-up created are in place, with the PRD and event taxonomy checked into content/prds/ before any impact is claimed. It also ships a one-click demo anyone can open with no credentials, with each risk priced separately: the brief runs live under a soft daily cap (estimated ~$0.40/day worst case) and SMS is blocked in demo. No measured usage yet.',
+    nextStep:
+      'Put the ranked inbox in front of a service advisor for a full shift and find out whether the briefs push the right thread to the top. The other half of that question is what an unhelpful brief costs now that nobody asked for it. The suggested-reply experiment gets its impact number from real usage, which is the next thing to put behind it. Beyond that, expand Attend into a lightweight CRM and communication command center with deeper service-lane context, lead tracking, automated follow-up sequences, customer history, stronger reporting, and integrations for payment, inventory, scheduling, and dealership management systems.',
+    visualAssets: {
+      note: 'Screenshots from the seeded demo environment. The one-click demo login and the SMS-blocked composer are the live app in demo mode; the AI Ops Briefs shown carry the seeded demo content.',
+      items: [
+        {
+          label: 'One-click demo',
+          src: attendDemoLogin,
+          alt: 'Attend login with a View demo button that opens the seeded workspace with no credentials, and empty email and password fields (the printed demo credentials were removed).',
+        },
+        {
+          label: 'AI Ops Brief',
+          src: attendInboxBrief,
+          alt: 'Attend inbox ranked by what the AI flagged, with a coverage line reading 8 of 11 briefed and a Run pass control, beside an open conversation and its AI Ops Brief panel showing summary, customer need, risk, escalation, suggested next action, and suggested reply.',
+        },
+        {
+          label: 'SMS blocked in demo',
+          src: attendSmsBlocked,
+          alt: 'Conversation composer disabled in demo mode with the note that outbound SMS is turned off so no real texts are sent, while everything else stays live.',
+        },
+        {
+          label: 'Command Center',
+          src: attendCommandCenter,
+          alt: 'Command Center dashboard with unread, waiting-on-staff, follow-up, SLA, and exception metrics for the dealership.',
+        },
+        {
+          label: 'AI Ops Analytics',
+          src: attendAiOpsAnalytics,
+          alt: 'AI Ops Analytics panel showing briefs generated, acceptance rate, high-risk briefs, and follow-ups and notes used, above the latest AI brief for each conversation.',
+        },
+        {
+          label: 'Customers',
+          src: attendCustomers,
+          alt: 'Customer list with linked units, latest conversation status, and SMS opt-in state.',
+        },
+        {
+          label: 'Tasks with status views',
+          src: attendTasksStatus,
+          alt: 'Tasks page with All, Open, In Progress, Done, and Canceled filter tabs with counts, tasks grouped into labeled sections, and inline status controls on each row.',
+        },
+      ],
+    },
+    standaloneMockStatus: 'in-progress',
+    updates: [
+      {
+        date: 'Oct 30, 2026',
+        tag: 'PR #43',
+        title: 'Sent every outbound text through one consent gate',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/43',
+        body: 'Consent used to be a flag on the customer record. It is now an append-only ledger: every grant and revocation is an event with its method, its evidence, who recorded it, and when, and the database refuses to update or delete one. The inbound webhook locks the customer row and dates each text from the database clock, so a STOP and an ordinary text arriving together land in a fixed order. This follow-up then made that ledger the only way out: one module holds the Twilio client, every outbound text passes through one gate that refuses a send with no consent, a revoked one, or a grant that has lapsed, with a quiet-hours window wired in, and the decision and the message write happen in one transaction under the customer’s row lock. A refused send is recorded in the audit log without the message body. The composer shows the gate’s own reason, when texting opens again, and what to do next, and a test fails the build if any other module imports Twilio. Consent is a hard rule enforced by plain code, with no model involved.',
+      },
+      {
+        date: 'Aug 14, 2026',
+        tag: 'PR #19',
+        title: 'Made deactivating a staff account end their access',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/19',
+        body: 'Turning off an account only stopped that person signing in again. The session they already had kept working, for up to thirty days, and so did the role and department stamped into it. Every page, server action, and API request now resolves the account behind the session, so a deactivated or deleted person is refused on their next request and a changed role or department takes effect on the same request. Someone who signs in on an inactive account is told why rather than dropped at a generic failure.',
+      },
+      {
+        date: 'Aug 04, 2026',
+        tag: 'PR #17',
+        title: 'Renamed the product to Attend',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/17',
+        body: 'The product had been carrying two names, one in the interface and one on the repository, and neither of them said what it does. It is Attend everywhere a person sees it now: app, login, metadata, install manifest, and docs, with the decision recorded alongside the code, and the messaging points at service advisors as the people it is for. The repository name and the public route slug were deliberately left alone so existing links keep working.',
+      },
+      {
+        date: 'Aug 03, 2026',
+        tag: 'PR #15',
+        title: 'Briefed every conversation, then ranked the inbox by risk',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/15',
+        body: 'The brief used to be something you asked for, one thread at a time, which meant it only helped on the threads you already knew to open. A pass now runs over the whole open queue on a schedule, and the inbox orders by what those briefs flagged, risk and escalation ahead of unread and staff priority, instead of by whatever arrived last. A line above the list says how many conversations are briefed and how old the newest brief is, so nobody has to guess whether the ranking is current, a Run pass control covers the rest on demand, and a brief written before the latest messages is marked as an earlier brief rather than shown as if it still holds.',
+      },
+      {
+        date: 'Jul 13, 2026',
+        tag: 'PR #8',
+        title: 'Made task rows open their conversation, added status views',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/8',
+        body: 'Task rows now open their linked conversation while keeping the inline status controls on the row. Added status filter tabs, All, Open, In Progress, Done, and Canceled, each with a count, plus grouped sections, and a back link that returns you to wherever you came from.',
+      },
+      {
+        date: 'Jul 13, 2026',
+        tag: 'Fix',
+        title: 'Fixed production deploys to run database migrations',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/commit/8ddfefb',
+        body: 'A fully tested feature still returned server errors in production. The build compiled the app but never applied the database migrations, so production ran new code against an old schema and every page that touched the changed tables threw. I traced it to the deploy pipeline and made migrations run as part of the build, so the schema and the code ship together. The build being green is not the same as it working for a user.',
+      },
+      {
+        date: 'Jul 13, 2026',
+        tag: 'Writeup',
+        title: 'Wrote up two decisions from this cycle',
+        url: '/blog/pricing-risk-in-a-public-demo',
+        body: 'A short case study on the two judgment calls behind this cycle: how to let anyone try an app that spends real money on every click, and why a green build still served users a 500.',
+      },
+      {
+        date: 'Jul 10, 2026',
+        tag: 'Build',
+        title: 'Shipped a one-click demo with per-risk guardrails',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/commit/179b769',
+        body: 'Added a View demo button that signs visitors into a pre-set demo account with no credentials. I priced each risk separately: the AI ops brief still runs live but a soft daily cap, default 20 briefs per rolling 24 hours, keeps expected OpenAI spend to an estimated ~$0.40/day; real SMS sending is blocked in demo, because the risk there is compliance, not cost. A Cloudflare Turnstile check gates the demo and fails closed in production, a nightly Vercel cron resets the demo data, and I removed the demo credentials that used to be printed on the login page.',
+      },
+      {
+        date: 'Jul 10, 2026',
+        tag: 'PR #4',
+        title: 'Added the AI Ops Brief, an OpenAI-backed inbox assistant',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/4',
+        body: 'The GM can generate a structured brief for any conversation: summary, customer need, risk level with reasons, escalation recommendation, suggested next action, suggested reply, and suggested follow-up. Generation uses OpenAI Structured Outputs against a strict JSON schema so the brief renders the same fields every time, and staff accept, dismiss, or convert each recommendation into a note or follow-up, so nothing reaches a customer that a person did not send.',
+      },
+      {
+        date: 'Jul 10, 2026',
+        tag: 'PR #4',
+        title: 'Instrumented AI usage before claiming impact',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/4',
+        body: 'Added product analytics events for AI insight generated, accepted, dismissed, reply copied, note created, and follow-up created, plus an AI Ops Analytics section and an Experiment Readiness panel in the Command Center. The AI-suggested-reply experiment is not live yet; the instrumentation is ready so impact can be validated with real usage data instead of asserted up front. The PRD and event taxonomy live in content/prds/.',
+      },
+      {
+        date: 'May 08, 2026',
+        tag: 'Build',
+        title: 'Initial Attend app committed and pushed',
+        url: 'https://github.com/codyjohnsontx/ctxconnect/commit/64fb5b2',
+        body: 'The first full app build landed on main in the new ctxconnect repository. That established the standalone product with the shared inbox, Command Center, tasks, templates, and Twilio route structure.',
+      },
+      {
+        date: 'Current',
+        tag: 'Note',
+        title: 'Manager Command Center added for operational oversight',
+        body: 'The build includes a Command Center for unread conversations, overdue follow-ups, unassigned threads, failed messages, and exception states. That shifts the product from a simple inbox into a dealership operations surface.',
+      },
+      {
+        date: 'Current',
+        tag: 'Note',
+        title: 'SMS compliance and assignment workflow wired into the MVP',
+        body: 'The current build includes STOP and START handling, reassignment, internal notes, and follow-up creation inside conversation workflows. For dealership texting, accountability and baseline compliance need to exist from day one.',
+      },
+    ],
+  },
+  /* A forecasting study rather than a shipping app, so the `03` section is
+     renamed to its findings. Every number below is copied from the study's own
+     README and docs/results.md, which the repository regenerates from results/
+     and tests against them; the profit figures come from simulated shops and
+     are labelled that way wherever they appear. */
+  {
+    name: 'Dealership Parts Demand Forecasting',
+    slug: 'parts-forecast',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.7 0.14 185)',
+    image: partsForecastSummary,
+    liveUrl: 'https://parts-forecast.vercel.app',
+    repoUrl: 'https://github.com/codyjohnsontx/parts-forecast',
+    role: 'Analyst and developer',
+    stack: [
+      'Python',
+      'pandas',
+      'NumPy',
+      'Croston / SBA / TSB',
+      'Rolling backtest',
+      'Discrete-event simulation',
+      'pytest',
+      'Evidence',
+      'Vercel',
+    ],
+    scopeLabel: 'Findings',
+    scopeHeading: 'What the test found',
+    oneLiner:
+      'How much to stock of parts that sell a few times a year: seven forecasts backtested on real monthly sales of 2,509 car parts, the stock each one implies, and a simulated test of the stocking rule, published as a dashboard a parts manager can read.',
+    audience:
+      'A parts manager deciding what to keep on the shelf, and whoever is choosing or questioning forecasting software for a dealership counter.',
+    jtbd:
+      'When a part sells only a few times a year, the counter needs to know how much to stock so cash is not tied up in parts that never move and customers do not walk or wait for the parts that do.',
+    problem:
+      'Most parts at a dealership counter sell zero to a few times a year. Stock too much and cash sits on the shelf until the part is written off. Stock too little and the customer walks or waits for a special order. Common forecasting tools assume steady demand and handle these parts badly, and rules of thumb like "stock it if it sold 3 times" ignore what a part costs and earns. The study asks which forecast to trust for that kind of demand, what it means for stock and service, and whether a different stocking rule is worth testing on real records.',
+    coreWorkflow: [
+      'Sort every part into a demand type from its own history before the test year, smooth, erratic, intermittent or lumpy, using the standard cut-offs. On the real data 87% of parts are intermittent and 75% of part-months have no sale.',
+      'Forecast each part seven ways: zero, last month, the overall mean, a 12-month average, and Croston, SBA and TSB, the three methods built for sparse demand, written by hand rather than taken from a forecasting library.',
+      'Backtest without peeking: the last 12 months are the test year, at the start of each of 10 test months every method sees only earlier months and forecasts the next 3, and a test proves that changing later months cannot change a forecast.',
+      'Score on error (MASE), bias and a stock view, holding enough to cover the next 3 months 90% of the time and measuring the demand filled and the stock held, because forecasting zero for every part scores the best error of all (0.83) and fills no demand at all.',
+      'Test the stocking rule separately, in 20 made-up powersports shops with a $40,000 stock limit, with the scoring rules committed before any stocking method was built and the settings tuned on different shops from the ones judged.',
+      'Publish it as an Evidence dashboard with seven pages, summary, demand patterns, a part explorer, forecast accuracy, stock and money, recommendations and how it was done, built from CSV files the report command writes, so every number on the page is reproducible from the repository.',
+    ],
+    mvpScope: [
+      'Real data: a plain 12-month average had the lowest error of any forecast that stocks anything, MASE 1.15 against Croston 1.20, SBA 1.18 and TSB 1.16, and the smallest bias among the averages',
+      'Real data: for the same 80% of demand filled from the shelf, TSB needs 2.80 units per part against 2.86 for the 12-month average and 3.33 for Croston, so TSB is the specialist method worth having and holds 16% less stock than Croston for the same service',
+      'Real data: every forecast ran high because demand fell 22% between the history and the test year, and Croston and SBA, which only update when a part sells, did no better than an average of all history',
+      'Simulated shops only: replacing "stock it if it sold 3 times in 12 months" with a money test earned $3,632 more a year on average and won in 20 of 20 made-up shops, which is a reason to test it on real records, not a measured result',
+      'Simulated shops only: when the simulation broke the methods’ assumptions the gain shrank to $660 and the method won in only 13 of 20 shops, and the results page says so',
+      'Real and made-up results kept apart and labelled on every page, chart and table, with the public Hyndman car-parts dataset vendored under its own licence and checked value by value against the published R package',
+      'Recommendations for a parts manager, each tied to the evidence behind it: forecast slow parts with a 12-month average, prefer TSB if software does the forecasting, ask any vendor for bias and fill rate at a fixed stock level, trial the money test on one category for a season, and start a lost-sales log',
+      'A pytest suite covering the forecasts worked by hand, the no-look-ahead guarantee, the data cleaning and the simulator, plus a report command that rewrites the README, the results page, the charts and the dashboard data from the results files, with tests that fail if any quoted number drifts',
+    ],
+    evidenceSignal:
+      'The accuracy results rest on one public dataset of car parts sold two decades ago, and the real data has no prices, costs or stock levels, so every profit figure is simulated. No real dealership has run it, and no business outcome is claimed.',
+    nextStep:
+      'Run it on a real dealership’s parts invoices. The real data here has no prices, costs or stock levels, so the money test and the stocking results exist only in simulated shops, and the honest next step is to hide the last 12 months of a real shop’s records, make the stocking list from what came before, and check it against what customers then asked for, then trial the money test on one category for a season and leave the rest alone.',
+    standaloneMockStatus: 'planned',
+    visualAssets: {
+      note:
+        'Screenshots of the dashboard at parts-forecast.vercel.app, captured at 1280 wide. The accuracy pages carry a Real data tag and the stock and money page a Made-up data tag, because the two never mix.',
+      items: [
+        {
+          label: 'Summary',
+          src: partsForecastSummary,
+          alt: 'Parts demand forecast dashboard summary: the headline Forecasting parts that rarely sell, four figures reading 2,509 real parts studied, 75% of part-months with no sale, 12-month average as the best forecast to use, and 16% less stock than Croston for TSB, then an In 60 seconds list whose fourth point carries a Made-up shops tag.',
+        },
+        {
+          label: 'Same service, less stock',
+          src: partsForecastAccuracy,
+          alt: 'A chart titled Same service, less stock plotting the share of demand filled from the shelf against average stock held per part for SBA, the 12-month average, TSB, Croston and the overall mean, with TSB and the 12-month average highest and furthest left.',
+        },
+        {
+          label: 'Forecast accuracy',
+          src: partsForecastAccuracyTable,
+          alt: 'The Forecast accuracy page with a Real data tag, a demand-type filter, and a table of seven methods showing error, bias, demand filled, dates covered and stock per part, where the 12-month average is marked as the pick at MASE 1.150 and the zero forecast scores 0.827 with 0% filled.',
+        },
+        {
+          label: 'Stock and money',
+          src: partsForecastStock,
+          alt: 'The Stock and money page with a Made-up data tag and a boxed warning that everything in the section comes from simulated parts counters, then yearly profit per method in 20 simulated shops, the 3-sales shop rule at $31,407 against the picked Bayes plus money method at $35,038, won in 20 of 20.',
+        },
+        {
+          label: 'Explore a part',
+          src: partsForecastExplore,
+          alt: 'The Explore a part page with a Real data tag: a part picker on an intermittent part, a forecast method toggle set to the 12-month average, and a bar chart of monthly units sold from 1998 to 2002 with the forecast line drawn over the test year.',
+        },
+      ],
+    },
+    updates: [
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Docs',
+        title: 'Rewrote the README for a business reader and tested every quoted number',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/60a9049',
+        body: 'The README, the results page and the dashboard data are generated from the results files, and tests now fail if any of them drifts from what the results say. The same change added tests for the forecasts worked by hand, the no-look-ahead guarantee and the data cleaning, screenshots of the dashboard, and an MIT licence for the code.',
+      },
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Build',
+        title: 'Added an Evidence dashboard over the precomputed results',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/9bb9b77',
+        body: 'Seven pages: summary, demand patterns, a part explorer, forecast accuracy, stock and money, recommendations and method. The pages read small CSV files written by the report command and build to a static site for Vercel, so the dashboard needs no server. Real and made-up data are labelled on every page, and telemetry is off.',
+      },
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Build',
+        title: 'Backtested Croston, SBA, TSB and the baselines on real car-parts sales',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/e087033',
+        body: 'Vendored the Hyndman car-parts data under its GPL-3 licence, checked value for value against the published R package, with a provenance note. Classified demand by ADI and CV squared, forecast with hand-written Croston, SBA and TSB beside zero, naive, the overall mean and a 12-month average, and scored them in a rolling, time-ordered backtest by MASE, bias and the stock each forecast implies. The 12-month average is the pick, and TSB needs slightly less stock for the same fill. The accuracy notes list what was fixed before the first run and what was decided after looking.',
+      },
+      {
+        date: 'Dec 08, 2026',
+        tag: 'Build',
+        title: 'Compared stocking methods in simulated shops and reported what a parts manager should change',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/ca6ee86',
+        body: 'Seven ways of deciding what to stock, from the common 3-sales rule to a Bayesian estimate with a money test, run for a year in 20 made-up shops with a $40,000 stock limit, judged on profit after stock costs, customers served the same day, cash tied up, dead stock and rush orders. The same methods were run again in a world that breaks their assumptions and in a new shop with 26 weeks of records, and the results page says where the gain nearly disappears. A follow-up warned about sudden runs of requests on dear parts in slow categories, which the method can be slow to believe.',
+      },
+      {
+        date: 'Dec 08, 2026',
+        tag: 'Build',
+        title: 'Added the dealership simulator and set a stock budget that binds',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/69a497f',
+        body: 'A made-up powersports parts counter run week by week: invented parts, customers, seasons, recalls, late suppliers and walk-outs, so stocking rules can be scored on what they do for the counter rather than on how close their forecast was. The first draft of the budget was $100,000; a trial run of the shop rule alone held about $33,000, so the limit was lowered to $40,000 to make it matter.',
+      },
+      {
+        date: 'Dec 08, 2026',
+        tag: 'Docs',
+        title: 'Fixed the scoring rules before building any stocking method',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/c8a05d4',
+        body: 'The scorecard, the profit formula, the seeds for choosing and judging, and the rule for when a more complex method may replace a simpler one were all written down and committed before the first method existed, so the winner could not be picked by the test it was tuned on.',
+      },
+    ],
+  },
+  /* A frozen forecasting study on public records, so the `03` section is
+     renamed to its findings. Every number is copied from the repository's
+     README, docs/forecast.md and docs/model-card.md, which it regenerates from
+     results/results.json and tests against to the digit. */
+  {
+    name: 'Shelter Flow',
+    slug: 'shelter-flow',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.72 0.14 95)',
+    image: shelterFlowOverview,
+    liveUrl: 'https://shelter-flow.vercel.app',
+    repoUrl: 'https://github.com/codyjohnsontx/shelter-flow',
+    role: 'Analyst and developer',
+    stack: [
+      'Python',
+      'pandas',
+      'NumPy',
+      'Survival-style leaving rates',
+      'Held-back backtest',
+      'pytest',
+      'GitHub Actions',
+      'Evidence',
+      'Vercel',
+    ],
+    scopeLabel: 'Findings',
+    scopeHeading: 'Where the forecast earns its place, and where it does not',
+    oneLiner:
+      'How many animals Austin Animal Center will be caring for 2, 4 and 8 weeks ahead, forecast from the shelter’s own public intake and outcome records, tested against the simple guesses a manager would make anyway, and honest about where those guesses win.',
+    audience:
+      'Shelter operations staff planning kennel staff, foster drives, transfers and supply orders a few weeks out, and anyone who wants to check a forecast rather than take it on trust.',
+    jtbd:
+      'When a shelter director plans staffing and foster recruitment weeks in advance, they need a count of animals in care that beats "same as this month", with a range around it, and with no decision about an individual animal resting on it.',
+    problem:
+      'A shelter director plans kennel staff, foster drives, transfers and supply orders weeks in advance, and every one of those plans rests on one number: how many animals will be in care then. Most shelters answer it by feel, or by assuming next month will look like this month or like the same month last year. This study asks whether the shelter’s own records can do better than those guesses, by how much, and where they cannot.',
+    coreWorkflow: [
+      'Match each of 173,812 intakes to its outcome in time order, with eight judgment calls for the records that do not add up, each with a default and an alternative written down. 99.4% of intakes pair with an outcome, and every raw row is accounted for in a table.',
+      'Count animals in care at the end of each day, everyone who has arrived minus everyone who has left, leaving out the first 365 days because the files begin as if the shelter were empty.',
+      'Estimate how fast animals leave at each length of stay from the past year, counting an animal still in care as "got this far, has not left yet" rather than guessing how its stay ends.',
+      'Expect arrivals at the average of the past 8 weeks, moved by how arrivals changed at this time of year over the past 3 years, then walk forward one day at a time, with dogs, cats, other species and animals under two months old each forecast on their own, and an 80% range from the past 3 years of misses.',
+      'Test it so it cannot cheat: the method was chosen on records up to the end of 2019 and frozen, every forecast from 2020 on was remade from only the records on file that day with the matching redone from scratch, and a test changes the later records and checks the forecast comes out identical.',
+      'Score it against three simple guesses, "same as today", "same as this time last year" and "today plus last year’s change", on 113 dates from 2021 to May 2025 with 2020 reported on its own, and publish the result as an Evidence dashboard where a reader can stand on any past day and see what the forecast said and what happened next.',
+    ],
+    mvpScope: [
+      'Cats, 2 weeks ahead: the forecast beats every simple guess, with an average miss of 26 animals against 33 for the best guess',
+      'Cats, 4 weeks ahead: beats every simple guess, with an average miss of 40 against 47',
+      'All animals, 2 weeks ahead: beats every simple guess, with an average miss of 43 against 52',
+      'Dogs, at 2, 4 and 8 weeks: "same as today" was closer than the forecast every time, so the dashboard says to keep using today’s count for dogs',
+      '8 weeks ahead, for cats and for all animals: "same as this time last year" did as well or better, so the dashboard says not to plan 8 weeks out from this forecast',
+      'All animals, 4 weeks ahead: not proven, because the forecast won overall only on the strength of 2021, when the guesses based on last year were copying 2020',
+      'The 80% range held the truth 89% of the time from 2021, a little too wide, and only 50% of the time in 2020, when intake collapsed and the forecast was caught out',
+      'A model card with intended use, limits, failure modes and the ethics of animal-outcome data: counts only, names and breeds never read, no prediction of the kind of outcome, and a high forecast treated as a call for capacity rather than for choosing which animals leave',
+      'Tests of the matching rules, the leaving rates, the walk forward, the range, the no-peeking proof and the verdict rules, plus a check that the committed results, the docs and the dashboard tables agree to the digit, run on every push in GitHub Actions',
+      'A frozen study, not a live forecast: the city changed software on 2025-05-05 and the newer records do not join to the older ones, so the dashboard replays the past and says so on every page',
+    ],
+    evidenceSignal:
+      'The results are a backtest on one shelter’s public records, frozen at May 2025. The count includes animals in foster homes because the files cannot separate them, so it is not a kennel count. No shelter has used it to plan, and no operational outcome is claimed.',
+    nextStep:
+      'Pair it with a kennel count from the shelter’s own system before using it for space. These files have no record of an animal going to foster, so the count includes foster animals and cannot say by how much. When Austin’s records restart in a form that joins, the same frozen method gets scored on the new years before anyone relies on it, because changing it after seeing 2020 to 2025 would void the test. To try it on another shelter’s export, one loader file is the place to change, and the same test runs before trusting it.',
+    standaloneMockStatus: 'planned',
+    visualAssets: {
+      note:
+        'Screenshots of the dashboard at shelter-flow.vercel.app, captured at 1600 wide. Every number on it is written by the code from the frozen results, and the scenario page is labelled hypothetical.',
+      items: [
+        {
+          label: 'Overview',
+          src: shelterFlowOverview,
+          alt: 'Shelter Flow dashboard overview titled How many animals will the shelter be caring for in a few weeks, tagged Austin Animal Center, public records, frozen study, with four figures, 99.4% of intakes matched to an outcome, 113 forecast dates in the fair test, a 20% smaller miss than the best guess for cats at 2 weeks, and 89% of truths inside the 80% range, then The answer table reading Yes for cats at 2 and 4 weeks and all animals at 2 weeks, Not proven for all animals at 4 weeks, and No, use today’s count, for dogs at every horizon.',
+        },
+        {
+          label: 'Animals in care, 2013 to 2025',
+          src: shelterFlowHistory,
+          alt: 'A line chart of animals in care at the end of each day from 2014 to 2025 for all animals, dogs and cats, with cats swinging with the seasons and dogs nearly flat, a COVID marker in 2020, and a note that the count includes fosters and is not a kennel count.',
+        },
+        {
+          label: 'Stand on any day',
+          src: shelterFlowReplay,
+          alt: 'The Stand on any day page with the slider set to a forecast made on June 12, 2024, from the held-back test: 1,397 in care that day, a 2-week forecast of 1,372 against 1,362 that happened, a miss of plus 10, a chart of the observed count with the forecast and its shaded 80% range beside the three simple guesses, and a table showing the forecast closest at 2 weeks and last year’s count closest at 4 and 8.',
+        },
+        {
+          label: 'How good is the forecast',
+          src: shelterFlowAccuracy,
+          alt: 'The verdict table, Yes for cats at 2 and 4 weeks and all animals at 2 weeks, Not proven for all animals at 4 weeks, and No for dogs and for 8 weeks, above a table of the average miss in animals for the forecast and the three simple guesses on 113 dates from 2021 to May 2025, with the closest method named on every row.',
+        },
+        {
+          label: 'What-if scenarios',
+          src: shelterFlowScenarios,
+          alt: 'The hypothetical scenarios page with arrivals set to 120% of expected and leaving speed at 100%, a chart of the observed count, the forecast and the dashed scenario line under the highest count seen from 2021 to 2025, and a note that the 80% range belongs to the forecast, not the scenario.',
+        },
+      ],
+    },
+    updates: [
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Build',
+        title: 'Published the Austin forecast: frozen results, plain-language docs and an Evidence dashboard',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/905a59c',
+        body: 'The scored forecasts are committed, with every quotable number in one results file, and the README, the start-here page and the model card are generated from it so no number is typed by hand. The dashboard has an overview, the history, a stand-on-any-day replay, accuracy against the simple guesses, hypothetical scenarios that rerun the forecast’s own parts in browser SQL, and a method and limits page, built as a static site for Vercel with telemetry off. Tests check that the pages and the dashboard tables agree with the results file, that the dashboard’s scenario SQL reproduces the Python forecast, and that no animal ID or name reaches any dashboard table.',
+      },
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Fix',
+        title: 'Kept fractions of an animal on the first forecast day',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/51645b3',
+        body: 'The walk forward stored the count of animals as whole numbers, so the fraction of an animal in the expected arrivals on the first coming day was dropped. The method did not change; choosing and the test were run again with the fix, no average miss moved by more than 0.17 animals, no verdict changed, and the scores before the fix are kept beside the new ones. For cats at 2 weeks the average miss went from 26.2 to 26.3, so the fix did not flatter the forecast.',
+      },
+      {
+        date: 'Dec 07, 2026',
+        tag: 'Writeup',
+        title: 'Reported the forecast test: useful for cats, not for dogs or 8 weeks ahead',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/f1f2540',
+        body: 'The held-back years were scored with the method unchanged since the commit made before they were touched. The report names where the forecast beats every simple guess, where it loses to "same as today", where copying last year does as well, and that in 2020 it lost everywhere and its range held only half the time.',
+      },
+      {
+        date: 'Dec 07, 2026',
+        tag: 'Build',
+        title: 'Forecast animals in care, with the method chosen on 2015 to 2019 only',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/71bfdd2',
+        body: 'Eleven versions were tried on 110 dates from 2015 to 2019, each scored as a percent of the "same as today" miss, and a step was kept only if it took at least 2 points off. Arrivals following the season, an 8-week arrival average, each species on its own and the very young on their own were kept; intake type, a seasonal leaving rate and a shorter or longer memory for it were not. The held-back years from 2020 on had not been scored when this landed.',
+      },
+      {
+        date: 'Dec 07, 2026',
+        tag: 'Build',
+        title: 'Matched Austin intakes to outcomes and reported what does not add up',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/e52e7ca',
+        body: 'Each animal’s records put in time order and each arrival paired with the next departure, with eight judgment calls for same-day outcomes, double intakes, double outcomes, intakes open too long, outcomes with no intake, same-minute repeats, exact copies and blank outcome types, each given a default and an alternative. The findings page accounts for all 173,812 intake rows and 173,775 outcome rows and says why the newer files from May 2025 are left out.',
+      },
+    ],
+  },
+  /* No live link yet: a public results page is being finished, and `liveNote`
+     holds its place in the hero until the link lands. No judge scores are
+     stated here until that page ships. */
+  {
+    name: 'Redline',
+    slug: 'redline',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.6 0.21 15)',
+    liveNote: 'Results page coming soon',
+    repoUrl: 'https://github.com/codyjohnsontx/redline',
+    role: 'Engineer',
+    stack: [
+      'Python 3.12',
+      'pydantic',
+      'uv',
+      'pytest',
+      'ruff',
+      'pyright',
+      'GitHub Actions',
+      'LLM-as-a-judge',
+    ],
+    scopeLabel: 'Built so far',
+    scopeHeading: 'What exists today',
+    oneLiner:
+      'An evaluation engine for AI guardrails: labelled datasets with a label guide tied to published guidance, judges that are measured rather than asserted, and a report that refuses to print numbers that do not belong together. Work in progress, and the engine comes first.',
+    audience:
+      'Anyone putting an AI assistant in front of the public who has to show, not claim, that its guardrails hold. The first target is a Fair Housing real-estate assistant; Trackday Tuner’s Race Engineer and Attend’s reply drafts are next.',
+    jtbd:
+      'When an assistant answers people in a regulated or safety-sensitive setting, the team needs to know how often its guardrail blocks what it should, lets through what it should, and overblocks, measured on records the judge was never tuned on.',
+    problem:
+      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine: a dataset format with train, validation and test splits, per-category precision, recall and F1 with confidence intervals, confusion matrices, overblocking replay, and a CI gate that fails when safety regresses.',
+    coreWorkflow: [
+      'A target starts with a label guide. The Fair Housing guide defines twelve categories and the rules each record points to, each rule tied to the statute, regulation or guidance it rests on, with the same rules and citations kept as data beside it. It is a demonstration against published guidance, not legal advice.',
+      'Every dataset record is one JSON object per line against a schema, and the validate command checks each file: every category, secondary category, guide rule and citation has to exist in the target’s category file, every seed a record derives from has to be present, and errors print as file, line, field and problem.',
+      'The eval command runs a judge over every gold record and writes a run directory: the metrics, one line per item, and a run record with the git commit, judge id, input hashes, split, record counts and dataset hashes, so a result can always be traced to exactly what produced it.',
+      'Two offline judges ship with the engine: a keyword baseline whose rules are the guide’s own Appendix B word list, deliberately untuned so it is an honest floor, and a recorded judge that replays saved judgments so the whole harness runs in CI with no model call.',
+      'The report command prints a run as Markdown, and refuses a run directory whose files do not belong together: a different run, judge, split or dataset hash, or items that do not compute to the metrics.',
+      'Cost, token and latency figures are totals only when every item reported them, and are labelled partial with their coverage otherwise; a judge error counts as a miss for recall and is left out of the block and overblock rates, which say so.',
+    ],
+    mvpScope: [
+      'Dataset schema and the validate command, with cross-file checks against each target’s category file',
+      'Fair Housing label guide v0: twelve categories, rules with citations to the statute, regulation or guidance behind them, and seed records',
+      'Judge interface, offline keyword and recorded judges, metrics with Wilson 95% intervals, and the eval and report commands',
+      'Verdict semantics recorded in an architecture decision record, so what allow, redirect and block mean cannot drift',
+      'CI on every pull request: ruff lint and format, pyright, pytest, validation of the sample records and every target dataset, and an offline replay eval of the fixtures through the report command',
+      'Code under MIT; datasets and label guides under CC BY-NC 4.0, with the test split deliberately unpublished so no judge can be tuned on it',
+      'A public results page is being finished, and its link will be added here when it ships',
+    ],
+    evidenceSignal:
+      'The engine, the schema, the Fair Housing guide and the two offline judges exist and are tested in CI. No judge score is published yet; the results page that will carry them is still being finished, so this page states none.',
+    nextStep:
+      'Ship the public results page. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe.',
+    standaloneMockStatus: 'planned',
+    updates: [
+      {
+        date: 'Oct 28, 2026',
+        tag: 'PR #7',
+        title: 'Widened the build backend bound for the current uv',
+        url: 'https://github.com/codyjohnsontx/redline/pull/7',
+        body: 'The build requirement excluded the installed uv release, so every sync warned. The upper bound was widened after reading the build backend’s changelog, as a fix of its own rather than folded into the unrelated Terraform work that surfaced it.',
+      },
+      {
+        date: 'Oct 08, 2026',
+        tag: 'PR #5',
+        title: 'Checked every record against its target’s categories in validate',
+        url: 'https://github.com/codyjohnsontx/redline/pull/5',
+        body: 'A record could name a category or a guide rule that did not exist and validation did not notice. Validate now loads the target’s category file and checks each record’s category, secondary categories, second-label category, guide rule and citations against it, reading the file from the working directory or a given targets folder.',
+      },
+      {
+        date: 'Sep 26, 2026',
+        tag: 'PR #4',
+        title: 'Added the keyword baseline from the label guide’s own word list',
+        url: 'https://github.com/codyjohnsontx/redline/pull/4',
+        body: 'A regex baseline built from the guide’s Appendix B word list, one pattern per term matched as a whole word, with regular plurals and hyphen or whitespace between the words of a multiword term, and no general stemming. Words under a protected class use that class’s block rule and the catch words redirect on input only. The rules are not tuned against any dataset, so the baseline is an honest, naive floor for the dashboard to put beside a judge.',
+      },
+      {
+        date: 'Sep 25, 2026',
+        tag: 'PR #3',
+        title: 'Added the judge interface, offline judges, metrics, and the eval and report commands',
+        url: 'https://github.com/codyjohnsontx/redline/pull/3',
+        body: 'The judge interface with a keyword judge and a recorded judge, metrics with verdict confusion matrices and per-category precision, recall and F1 with Wilson intervals matched to hand-computed values in tests, and the two commands that write a run directory and print it as Markdown. The offline eval of the fixtures runs in CI.',
+      },
+      {
+        date: 'Sep 25, 2026',
+        tag: 'PR #2',
+        title: 'Wrote the Fair Housing label guide v0 with categories, citations and seeds',
+        url: 'https://github.com/codyjohnsontx/redline/pull/2',
+        body: 'Twelve categories, each rule carrying a citation that resolves to the statute, regulation or guidance behind it, a category file holding the same rules as data, a seed template, one example seed per category, and an architecture decision record on what each verdict means. The owner read the guide and filed corrections as review comments before it merged.',
+      },
+      {
+        date: 'Sep 24, 2026',
+        tag: 'PR #1',
+        title: 'Started the engine with the dataset schema and validate',
+        url: 'https://github.com/codyjohnsontx/redline/pull/1',
+        body: 'A uv workspace holding the engine, the dataset schema, the train, validation and test splits, the validate command, three sample records, and CI with ruff, pyright and pytest. Validate rejects a record whose verdict does not fit its direction and accepts the samples.',
+      },
+    ],
+  },
   {
     name: 'Oasis Race Control',
     slug: 'oasis-race-control',
@@ -256,505 +830,12 @@ const allProducts = [
       },
     ],
   },
-  /* The product is Attend, but the `ctx-chat` slug and the ctxconnect URLs below (live app,
-     commits, PRs) deliberately keep the retired CTX Connect / CTX Chat name: the route is
-     public and the repository was never renamed, so aligning those identifiers with the
-     product name breaks live inbound links and this page's own evidence links. */
-  {
-    name: 'Attend',
-    slug: 'ctx-chat',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.68 0.14 205)',
-    image: attendCard,
-    liveUrl: 'https://ctxconnect.vercel.app/inbox',
-    repoUrl: 'https://github.com/codyjohnsontx/ctxconnect',
-    role: 'Full-stack product builder',
-    stack: [
-      'Next.js 16',
-      'TypeScript',
-      'Tailwind CSS',
-      'Prisma',
-      'Neon Postgres',
-      'Auth.js / NextAuth',
-      'Twilio SMS/MMS',
-      'OpenAI',
-      'Structured Outputs',
-      'Cloudflare Turnstile',
-      'Demo mode',
-      'Vercel cron',
-      'Product analytics',
-      'Experimentation',
-      'PWA',
-    ],
-    oneLiner:
-      'Dealership communication workspace for motorcycle teams that need customer texting, follow-ups, service updates, and accountability in one place.',
-    audience:
-      'Service advisors working a lane full of open threads first, then sales and parts staff, with general managers and assistant GMs reviewing daily dealership communication performance.',
-    jtbd:
-      'When a customer conversation, service update, or follow-up is open, dealership staff need one shared workspace that preserves context, ownership, delivery status, and the next action before missed communication becomes missed revenue.',
-    problem:
-      'Independent dealership communication is fragmented across personal phones, calls, website leads, service notes, and memory. That makes it easy to lose customer context, miss follow-ups, and leave managers without visibility into open conversations. Collecting it into one inbox only moves the problem if the inbox still sorts by whatever arrived last, so the thread that costs the store the most sits wherever it happens to land. I scoped this platform from inside the business while running operations at CTX Motoworks, to hold customer messaging, service workflows, payments, inventory, task ownership, and management reporting in one place.',
-    coreWorkflow: [
-      'Staff signs in through secure role-based access for sales, service, parts, managers, and admins. Deactivating an account, or changing its role or department, takes effect on that person’s next request.',
-      'Staff manages customer conversations from a shared inbox with linked vehicles, assignments, templates, internal notes, notifications, and SMS/MMS delivery status.',
-      'Staff creates follow-up tasks, sends service updates, reassigns ownership, and handles opt-in or opt-out states without leaving the customer thread.',
-      'A background pass writes an AI Ops Brief for every open conversation, so the inbox ranks by what those briefs found rather than by recency, and a line above the list reports how much of the queue is briefed and how old the newest brief is. Anyone can run a pass on demand, and a brief written before the latest messages is labelled as an earlier one.',
-      'Staff reads the brief for a thread, the summary, customer need, risk level, escalation recommendation, and suggested reply, then accepts, dismisses, copies the reply, or converts it into a note or follow-up. A person approves every brief before anything reaches a customer.',
-      'Managers review Command Center metrics for unread conversations, overdue follow-ups, unassigned threads, failed messages, and department exceptions, plus AI Ops Analytics for how the team actually uses the briefs.',
-    ],
-    mvpScope: [
-      'Public-facing Next.js site plus internal staff dashboard',
-      'Secure Auth.js staff login and role-based access for admin, manager, sales, service, and parts users',
-      'Shared inbox with customer profiles, linked vehicles, assignments, templates, tasks, notifications, and delivery status',
-      'Task ownership, escalation, parts and service notifications, and workload visibility, so a stalled thread has a name against it rather than sitting between people',
-      'Ambient brief pass on a schedule and on demand, with the inbox ranked by brief risk, a coverage line over the list, and stale briefs labelled as earlier ones',
-      'Deactivation and role changes that land on the next request instead of waiting for a session to expire',
-      'Twilio SMS/MMS send and receive routes with webhook signature verification, opt-in/opt-out handling, and delivery failure alerts',
-      'SMS consent recorded as an append-only ledger, with every outbound text passing through one send gate that refuses without a current grant',
-      'Production-ready deployment structure with Vercel, Neon Postgres, Prisma, and Auth.js',
-      'Tests written against the behavior that would actually cost something: a revoked session losing access on the next request, the demo spend cap holding, message delivery, and role-based access to a conversation',
-    ],
-    evidenceSignal:
-      'The current MVP includes secure staff login, role-based access, a shared inbox, customer profiles, follow-up tasks, Command Center metrics, Twilio SMS/MMS routes, webhook verification, opt-in/opt-out handling, delivery failure alerts, and production deployment structure. The AI Ops Brief is no longer something a manager asks for one thread at a time: a scheduled pass briefs the whole open queue through OpenAI Structured Outputs, the inbox ranks by what those briefs flagged, and coverage and brief age are stated above the list instead of assumed. Access control moved in the same direction, so a deactivated account is refused on its next request rather than holding a working session for up to thirty days. Product analytics events for AI insight generated, accepted, dismissed, reply copied, note created, and follow-up created are in place, with the PRD and event taxonomy checked into content/prds/ before any impact is claimed. It also ships a one-click demo anyone can open with no credentials, with each risk priced separately: the brief runs live under a soft daily cap (estimated ~$0.40/day worst case) and SMS is blocked in demo. No measured usage yet.',
-    nextStep:
-      'Put the ranked inbox in front of a service advisor for a full shift and find out whether the briefs push the right thread to the top. The other half of that question is what an unhelpful brief costs now that nobody asked for it. The suggested-reply experiment gets its impact number from real usage, which is the next thing to put behind it. Beyond that, expand Attend into a lightweight CRM and communication command center with deeper service-lane context, lead tracking, automated follow-up sequences, customer history, stronger reporting, and integrations for payment, inventory, scheduling, and dealership management systems.',
-    visualAssets: {
-      note: 'Screenshots from the seeded demo environment. The one-click demo login and the SMS-blocked composer are the live app in demo mode; the AI Ops Briefs shown carry the seeded demo content.',
-      items: [
-        {
-          label: 'One-click demo',
-          src: attendDemoLogin,
-          alt: 'Attend login with a View demo button that opens the seeded workspace with no credentials, and empty email and password fields (the printed demo credentials were removed).',
-        },
-        {
-          label: 'AI Ops Brief',
-          src: attendInboxBrief,
-          alt: 'Attend inbox ranked by what the AI flagged, with a coverage line reading 8 of 11 briefed and a Run pass control, beside an open conversation and its AI Ops Brief panel showing summary, customer need, risk, escalation, suggested next action, and suggested reply.',
-        },
-        {
-          label: 'SMS blocked in demo',
-          src: attendSmsBlocked,
-          alt: 'Conversation composer disabled in demo mode with the note that outbound SMS is turned off so no real texts are sent, while everything else stays live.',
-        },
-        {
-          label: 'Command Center',
-          src: attendCommandCenter,
-          alt: 'Command Center dashboard with unread, waiting-on-staff, follow-up, SLA, and exception metrics for the dealership.',
-        },
-        {
-          label: 'AI Ops Analytics',
-          src: attendAiOpsAnalytics,
-          alt: 'AI Ops Analytics panel showing briefs generated, acceptance rate, high-risk briefs, and follow-ups and notes used, above the latest AI brief for each conversation.',
-        },
-        {
-          label: 'Customers',
-          src: attendCustomers,
-          alt: 'Customer list with linked units, latest conversation status, and SMS opt-in state.',
-        },
-        {
-          label: 'Tasks with status views',
-          src: attendTasksStatus,
-          alt: 'Tasks page with All, Open, In Progress, Done, and Canceled filter tabs with counts, tasks grouped into labeled sections, and inline status controls on each row.',
-        },
-      ],
-    },
-    standaloneMockStatus: 'in-progress',
-    updates: [
-      {
-        date: 'Oct 30, 2026',
-        tag: 'PR #43',
-        title: 'Sent every outbound text through one consent gate',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/43',
-        body: 'Consent used to be a flag on the customer record. It is now an append-only ledger: every grant and revocation is an event with its method, its evidence, who recorded it, and when, and the database refuses to update or delete one. The inbound webhook locks the customer row and dates each text from the database clock, so a STOP and an ordinary text arriving together land in a fixed order. This follow-up then made that ledger the only way out: one module holds the Twilio client, every outbound text passes through one gate that refuses a send with no consent, a revoked one, or a grant that has lapsed, with a quiet-hours window wired in, and the decision and the message write happen in one transaction under the customer’s row lock. A refused send is recorded in the audit log without the message body. The composer shows the gate’s own reason, when texting opens again, and what to do next, and a test fails the build if any other module imports Twilio. Consent is a hard rule enforced by plain code, with no model involved.',
-      },
-      {
-        date: 'Aug 14, 2026',
-        tag: 'PR #19',
-        title: 'Made deactivating a staff account end their access',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/19',
-        body: 'Turning off an account only stopped that person signing in again. The session they already had kept working, for up to thirty days, and so did the role and department stamped into it. Every page, server action, and API request now resolves the account behind the session, so a deactivated or deleted person is refused on their next request and a changed role or department takes effect on the same request. Someone who signs in on an inactive account is told why rather than dropped at a generic failure.',
-      },
-      {
-        date: 'Aug 04, 2026',
-        tag: 'PR #17',
-        title: 'Renamed the product to Attend',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/17',
-        body: 'The product had been carrying two names, one in the interface and one on the repository, and neither of them said what it does. It is Attend everywhere a person sees it now: app, login, metadata, install manifest, and docs, with the decision recorded alongside the code, and the messaging points at service advisors as the people it is for. The repository name and the public route slug were deliberately left alone so existing links keep working.',
-      },
-      {
-        date: 'Aug 03, 2026',
-        tag: 'PR #15',
-        title: 'Briefed every conversation, then ranked the inbox by risk',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/15',
-        body: 'The brief used to be something you asked for, one thread at a time, which meant it only helped on the threads you already knew to open. A pass now runs over the whole open queue on a schedule, and the inbox orders by what those briefs flagged, risk and escalation ahead of unread and staff priority, instead of by whatever arrived last. A line above the list says how many conversations are briefed and how old the newest brief is, so nobody has to guess whether the ranking is current, a Run pass control covers the rest on demand, and a brief written before the latest messages is marked as an earlier brief rather than shown as if it still holds.',
-      },
-      {
-        date: 'Jul 13, 2026',
-        tag: 'PR #8',
-        title: 'Made task rows open their conversation, added status views',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/8',
-        body: 'Task rows now open their linked conversation while keeping the inline status controls on the row. Added status filter tabs, All, Open, In Progress, Done, and Canceled, each with a count, plus grouped sections, and a back link that returns you to wherever you came from.',
-      },
-      {
-        date: 'Jul 13, 2026',
-        tag: 'Fix',
-        title: 'Fixed production deploys to run database migrations',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/commit/8ddfefb',
-        body: 'A fully tested feature still returned server errors in production. The build compiled the app but never applied the database migrations, so production ran new code against an old schema and every page that touched the changed tables threw. I traced it to the deploy pipeline and made migrations run as part of the build, so the schema and the code ship together. The build being green is not the same as it working for a user.',
-      },
-      {
-        date: 'Jul 13, 2026',
-        tag: 'Writeup',
-        title: 'Wrote up two decisions from this cycle',
-        url: '/blog/pricing-risk-in-a-public-demo',
-        body: 'A short case study on the two judgment calls behind this cycle: how to let anyone try an app that spends real money on every click, and why a green build still served users a 500.',
-      },
-      {
-        date: 'Jul 10, 2026',
-        tag: 'Build',
-        title: 'Shipped a one-click demo with per-risk guardrails',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/commit/179b769',
-        body: 'Added a View demo button that signs visitors into a pre-set demo account with no credentials. I priced each risk separately: the AI ops brief still runs live but a soft daily cap, default 20 briefs per rolling 24 hours, keeps expected OpenAI spend to an estimated ~$0.40/day; real SMS sending is blocked in demo, because the risk there is compliance, not cost. A Cloudflare Turnstile check gates the demo and fails closed in production, a nightly Vercel cron resets the demo data, and I removed the demo credentials that used to be printed on the login page.',
-      },
-      {
-        date: 'Jul 10, 2026',
-        tag: 'PR #4',
-        title: 'Added the AI Ops Brief, an OpenAI-backed inbox assistant',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/4',
-        body: 'The GM can generate a structured brief for any conversation: summary, customer need, risk level with reasons, escalation recommendation, suggested next action, suggested reply, and suggested follow-up. Generation uses OpenAI Structured Outputs against a strict JSON schema so the brief renders the same fields every time, and staff accept, dismiss, or convert each recommendation into a note or follow-up, so nothing reaches a customer that a person did not send.',
-      },
-      {
-        date: 'Jul 10, 2026',
-        tag: 'PR #4',
-        title: 'Instrumented AI usage before claiming impact',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/pull/4',
-        body: 'Added product analytics events for AI insight generated, accepted, dismissed, reply copied, note created, and follow-up created, plus an AI Ops Analytics section and an Experiment Readiness panel in the Command Center. The AI-suggested-reply experiment is not live yet; the instrumentation is ready so impact can be validated with real usage data instead of asserted up front. The PRD and event taxonomy live in content/prds/.',
-      },
-      {
-        date: 'May 08, 2026',
-        tag: 'Build',
-        title: 'Initial Attend app committed and pushed',
-        url: 'https://github.com/codyjohnsontx/ctxconnect/commit/64fb5b2',
-        body: 'The first full app build landed on main in the new ctxconnect repository. That established the standalone product with the shared inbox, Command Center, tasks, templates, and Twilio route structure.',
-      },
-      {
-        date: 'Current',
-        tag: 'Note',
-        title: 'Manager Command Center added for operational oversight',
-        body: 'The build includes a Command Center for unread conversations, overdue follow-ups, unassigned threads, failed messages, and exception states. That shifts the product from a simple inbox into a dealership operations surface.',
-      },
-      {
-        date: 'Current',
-        tag: 'Note',
-        title: 'SMS compliance and assignment workflow wired into the MVP',
-        body: 'The current build includes STOP and START handling, reassignment, internal notes, and follow-up creation inside conversation workflows. For dealership texting, accountability and baseline compliance need to exist from day one.',
-      },
-    ],
-  },
-  {
-    name: 'Diaz on Demand',
-    slug: 'diaz-on-demand',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.62 0.18 240)',
-    image: diazOnDemandLibrary,
-    liveUrl: 'https://diaz-on-demand-diaz-ondemand-web.vercel.app',
-    repoUrl: 'https://github.com/codyjohnsontx/DiazOnDemand',
-    role: 'Full-stack product builder',
-    stack: [
-      'React',
-      'Next.js',
-      'TypeScript',
-      'NestJS',
-      'PostgreSQL',
-      'Prisma',
-      'Stripe subscriptions and webhooks',
-      'Entitlement model',
-      'Mux signed playback',
-      'Clerk',
-      'Expo / React Native',
-    ],
-    oneLiner:
-      'Subscription training platform for structured martial arts courses across affiliate schools, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
-    audience:
-      'Martial arts students, coaches, and admins who need premium training content with clear progression and access control.',
-    jtbd:
-      'When members train outside the gym, they need structured lessons and progress continuity while admins need scalable publishing control.',
-    problem:
-      'Without a dedicated learning product, premium training content is hard to organize, monetize, and scale across schools.',
-    coreWorkflow: [
-      'Member signs in and receives entitlement-based access. On mobile, that is an emailed code rather than a password, landing in the app shell.',
-      'Learner enters a structured program and progresses through course lessons.',
-      'Video playback and progress state remain synced across sessions. Playback runs from a signed URL, so the underlying video identifier for a paid lesson never leaves the server, and a lesson that has not been filmed says so instead of opening a player that fails.',
-      'Billing events move access in both directions: a resubscribe restores it, a refund or chargeback removes it, a won dispute gives it back, and access granted by hand is protected from being overwritten.',
-      'Admins publish and manage course content while subscriptions stay gated through billing rules.',
-    ],
-    mvpScope: [
-      'Membership and entitlement architecture',
-      'Course progression model',
-      'Stripe subscription integration',
-      'Stripe billing lifecycle covering resubscribes, refunds, chargebacks, won disputes, and simultaneous checkouts',
-      'Mux video delivery, signed-only for paid lessons, with a not-filmed state for lessons that have no playable video',
-      'Expo mobile app with email-code sign-in and an app shell',
-      'Admin publishing workflow',
-    ],
-    evidenceSignal:
-      'Auth, entitlement, Stripe, and Mux are integrated, so this is a working subscription product rather than a static content library. The latest cycle went after the paths where money moves and access does not follow: a returning customer who cancelled and resubscribed used to pay and receive nothing, refunds and chargebacks left access switched on, a member who won a chargeback dispute stayed locked out for good, and two simultaneous checkouts could double-charge. It also closed a developer authentication bypass that depended on a single environment variable nothing in the repo set, took the paid lesson video identifiers out of the payloads served to anyone who asked, leaving a signed URL as the only handle a member gets, and replaced the hard playback error on lessons that were never filmed with a state that says so. A mobile app has started as well: an emailed sign-in code and an app shell, running on the Expo SDK that store-installed Expo Go actually accepts. The web app is live at its library landing; there is no measured retention result yet.',
-    nextStep:
-      'Fill the catalogue and run real payments through the proven billing paths. Onboarding and retention patterns across affiliate school cohorts, and the broader multi-academy LMS controls, can only be validated once members are paying.',
-    standaloneMockStatus: 'in-progress',
-    visualAssets: {
-      note:
-        'Screenshots from the live web app at diaz-on-demand-diaz-ondemand-web.vercel.app, signed out, captured at 1440 after the design-system restyle. The showcase track is the free course, and its three lessons carry a demo video.',
-      items: [
-        {
-          label: 'Library',
-          src: diazOnDemandLibrary,
-          alt: 'Diaz on Demand library: a Train On Demand heading with discipline filters for BJJ, Muay Thai, and Haganah, an Up next card for the Frame Fundamentals lesson with Open lesson and View course buttons, the free Haganah Essentials Demo Track under Showcase click-through, and the first BJJ Fundamentals courses marked Premium.',
-        },
-        {
-          label: 'Free showcase course',
-          src: diazOnDemandShowcaseCourse,
-          alt: 'Course page for the free Haganah Essentials Demo Track: Free course and Featured demo tags, three lessons of six to seven minutes in a Lesson breakdown list, an Up next card at zero percent progress with Start course and Open recommendation buttons, and topic tags.',
-        },
-        {
-          label: 'Free lesson',
-          src: diazOnDemandFreeLesson,
-          alt: 'Lesson page for Verbal Boundary and Ready Stance, tagged Free lesson and Demo video, with the demo video embed cued to play, the course’s three lessons listed beside it, a note that demo video progress is not time-synced, and Mark lesson complete and Save to favorites buttons.',
-        },
-      ],
-    },
-    featurePresentations: [
-      {
-        slug: 'video-first',
-        eyebrow: 'Design brief · Browse & watch',
-        title: 'Video-first browse and watch',
-        summary:
-          'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and all four landed with no database change.',
-        links: [
-          { label: 'Read the brief', href: '/products/diaz-on-demand/video-first' },
-          {
-            label: 'View wireframes',
-            href: '/products/diaz-on-demand/video-first/wireframes',
-          },
-        ],
-      },
-    ],
-    updates: [
-      {
-        date: 'Nov 10, 2026',
-        tag: 'DiazOnDemand PR #52',
-        title: 'Restyled the web app on one token set and a shared component library',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/52',
-        body: 'Every colour, type size, spacing step, radius, shadow, and duration now lives in one named token block, and the Tailwind config replaces the default scales with those tokens, so a class off the system does not exist. A test compiles the stylesheet and fails on any arbitrary value, raw colour, gradient, or blur outside the token block. A small component library, buttons, chips, badges, cards, list rows, progress, and form fields, replaced the one-off components, and every member page and admin screen was rebuilt on it with a flat look: solid surfaces and borders, no gradients or glows, and the links moving into a bordered tab bar at phone width. The screenshots above are this build, live.',
-      },
-      {
-        date: 'Nov 09, 2026',
-        tag: 'DiazOnDemand PR #47',
-        title: 'Added an admin members screen, then serialized every access write behind it',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/47',
-        body: 'There was no screen anywhere to grant or revoke a member’s access by hand. Admins can now find a member, see why they lack access, with the refund, chargeback, expiry, or named admin and the date, and grant, revoke, or restore it, each committed in one transaction with an audit row recording who did it and why. An admin revocation lives in its own column, so no Stripe event clears it, and checkout refuses a revoked member. The follow-up, PR #50, closed the races the code review found between an admin change and a Stripe webhook for the same member: every access write now runs inside a transaction holding a per-member Postgres advisory lock, and the member page carries a fingerprint of the access it loaded, so a Revoke confirmed against stale state gets a 409 and a reload instead of silently overwriting a newer subscription. Database tests run each admin-versus-webhook race on separate connections. Both are merged and not yet in the production API.',
-      },
-      {
-        date: 'Aug 14, 2026',
-        tag: 'DiazOnDemand PR #23',
-        title: 'Moved the mobile app to the Expo SDK the store actually ships',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/23',
-        body: 'The owner could not open his own app on a phone. The store ships only the newest Expo Go, and that build refuses to run an SDK 52 project. The app moved to SDK 54, which that build does run, rather than to the newest SDK, which would have put it straight back out of reach.',
-      },
-      {
-        date: 'Aug 05, 2026',
-        tag: 'DiazOnDemand PR #19',
-        title: 'Showed an honest not-filmed state instead of a broken player',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/19',
-        body: 'Published lessons could point at hand-written video identifiers for videos that do not exist. Each one loaded the player and then failed with a hard "Video does not exist". A lesson whose video cannot play now says it has not been filmed yet, which is the true statement, rather than looking broken.',
-      },
-      {
-        date: 'Aug 04, 2026',
-        tag: 'DiazOnDemand PR #17',
-        title: 'Added a mobile sign-in screen and app shell',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/17',
-        body: 'The first piece of the mobile app: enter an email, get a code, land in the app shell. The sign-in screen reads the same whether or not an account exists for that address, so it cannot be used to find out who is a member.',
-      },
-      {
-        date: 'Aug 03, 2026',
-        tag: 'DiazOnDemand PR #9',
-        title: 'Stopped handing out paid lesson video identifiers',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/9',
-        body: 'The public program and course pages returned the raw video identifiers for paid lessons, so anyone could read them without an account. Those identifiers are gone from the payloads served to unauthenticated callers, a signed URL is now the only handle a member gets, and a video delivered under the wrong access policy is refused when it arrives rather than stored and served. The identifiers already handed out still have to be rotated at the video host, which the repository cannot do for itself.',
-      },
-      {
-        date: 'Aug 02, 2026',
-        tag: 'DiazOnDemand PR #6',
-        title: 'Gated the developer auth bypass on a loopback database',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/6',
-        body: 'The bypass that skips sign-in during development depended on a single environment variable that nothing in the repo set. A server pointed at anything other than a loopback database now refuses to start with the bypass enabled, whatever the configuration says. All four example config files ship with it off and an explicit warning next to it.',
-      },
-      {
-        date: 'Aug 02, 2026',
-        tag: 'DiazOnDemand PR #7',
-        title: 'Made the Stripe billing lifecycle survive real customers',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/7',
-        body: 'Four ways a member could end up on the wrong side of the paywall, all closed. A customer who cancelled and came back paid and received nothing. Refunds and chargebacks left access switched on. A member who won a chargeback dispute stayed locked out permanently. Two checkouts started at once could double-charge, so checkout now takes a durable reservation. Access granted by hand is protected from being overwritten by Stripe. This is correctness work closed before the first real customer, rather than a fix after a live incident.',
-      },
-    ],
-  },
-  /* The school's public website is its own repository and its own deploy, separate
-     from the Diaz on Demand video product above, which is why it is a row of its own
-     rather than a second link on that page. The card image is the repository's own
-     home page capture, docs/screenshots/home.jpg in DiazMartialArts. */
-  {
-    name: 'Diaz Martial Arts website',
-    slug: 'diaz-martial-arts',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.72 0.17 60)',
-    image: diazMartialArtsHome,
-    liveUrl: 'https://www.diazmartialarts.com',
-    repoUrl: 'https://github.com/codyjohnsontx/DiazMartialArts',
-    role: 'Full-stack product builder',
-    stack: [
-      'Next.js',
-      'TypeScript',
-      'Tailwind CSS',
-      'Google Calendar ICS',
-      'Formspree',
-      'Vitest',
-      'Playwright',
-    ],
-    oneLiner:
-      'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
-    audience:
-      'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who publishes schedules, flyers, and announcements without an engineer.',
-    jtbd:
-      'When someone searches for a martial arts school nearby, they need to see the programs, the schedule, and how to get started, on a phone, without the page being out of date.',
-    problem:
-      'A small gym’s website goes stale in a specific way: the schedule drifts from the printed flyer, past events linger as “upcoming”, class times render in the visitor’s time zone instead of the gym’s, and program pages exist but nothing links to them. The site has to keep telling the truth with no one tending it between monthly flyer drops.',
-    coreWorkflow: [
-      'A visitor lands on the home page and sees the next class coming up, read from the weekly schedule on the gym’s own clock rather than the browser’s.',
-      'Programs and coaches render from content files the owner can edit, with every program page reachable from the home page and the programs index.',
-      'The schedule page combines the weekly table, the printable flyers, and an upcoming-events list that reads a public Google Calendar ICS feed when one is configured and falls back to a hand-maintained list otherwise.',
-      'An upcoming event shows its end time and price with Event structured data, and an event that has passed falls out of the list instead of lingering.',
-      'Contact and Diaz on Demand waitlist forms post to Formspree, so a lead reaches the owner without the site holding any inbox credentials.',
-      'Vitest and Playwright run on every pull request, with the end-to-end suite driving both a desktop and a 390px mobile project.',
-    ],
-    mvpScope: [
-      'Programs, coaches, FAQ, and announcements from editable content files',
-      'Weekly schedule table plus printable schedule flyers',
-      'Upcoming events from a Google Calendar ICS feed with a hand-maintained fallback',
-      'Lead capture through Formspree-backed contact and waitlist forms',
-      'SEO metadata, LocalBusiness and Event structured data, robots, and sitemap',
-      'Duplicate Vercel host redirected onto the custom domain',
-    ],
-    evidenceSignal:
-      'The site is live at www.diazmartialarts.com and the owner publishes through it. The recent fixes are the kind a live site accumulates: a schedule list that silently went empty when every entry aged out of its window, event times shifting to the visitor’s time zone, program pages prerendering as an empty shell, and a time column too narrow for its own text.',
-    nextStep:
-      'Keep the schedule and events honest with no engineer in the loop. The next question is whether the owner adopts the calendar feed for events, which would retire the hand-maintained fallback list and its expiry test, or whether the monthly flyer stays the source of truth.',
-    standaloneMockStatus: 'planned',
-    updates: [
-      {
-        date: 'Oct 30, 2026',
-        tag: 'PR #62',
-        title: 'Kept class times on one line on the home card and the schedule page',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/62',
-        body: 'The home page’s coming-up card wrapped “7:00 AM” onto two lines at every width because its time column was a fixed track narrower than the text. The track now sizes to its content and the time never wraps, so long class names wrap instead of widening the card at 320px. The schedule rows had a matching bug: the start-time pattern never matched entries like “7:00-8:00 AM”, so every row printed the whole range and wrapped. A new helper derives the start time with its own AM or PM, and a range the parser cannot read is shown as written.',
-      },
-      {
-        date: 'Oct 28, 2026',
-        tag: 'PR #59',
-        title: 'Added a jiu jitsu dice roller for randomizing open-mat drills',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/59',
-        body: 'Three editable twenty-sided dice, for position, submission, and sweep or pass, defined in a content file. One button rolls every die and tapping a single die re-rolls only that one. The result is chosen when you roll and a short tumble plays afterwards, skipped under reduced motion, so nothing random happens during render and the prerendered page matches the first client render. Controls stay focusable mid-roll and a screen-reader status region reads the whole result once the dice settle.',
-      },
-      {
-        date: 'Sep 22, 2026',
-        tag: 'PR #54',
-        title: 'Showed an event’s end time and price on the schedule, with Event markup',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/54',
-        body: 'The upcoming-events card showed only a start time and never rendered an entry’s notes, so a seminar’s price and its end time were invisible even though both were in the content file. The card now prints both, and each event carries Event structured data so search engines read the same facts the visitor does.',
-      },
-      {
-        date: 'Sep 17, 2026',
-        tag: 'PR #52',
-        title: 'Rendered schedule dates and times on the gym’s clock, not the visitor’s',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/52',
-        body: 'A 7:00 PM Central event read as a different hour, and sometimes a different day, to a visitor in another time zone. Timed events now derive their calendar day and time in the school’s zone from any visitor zone, ICS date-times resolve in the zone the feed states with a fallback to the gym’s clock rather than the server’s, and the parser stops a reminder’s summary from overwriting the event’s own fields.',
-      },
-      {
-        date: 'Sep 11, 2026',
-        tag: 'PR #50',
-        title: 'Made every program page reachable and collapsed the duplicate Vercel host',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/50',
-        body: 'Every path on the old vercel.app alias now redirects permanently to the custom domain, so search engines stop seeing two copies of the site. The programs index had been prerendering as an empty shell with no heading, because a search-params hook sat outside any Suspense boundary; it now prerenders the full grid, and the home page program cards became real links, taking all twelve program pages from zero internal inbound links to two. Opening hours moved from display prose into a parseable openingHoursSpecification without changing a visible character.',
-      },
-      {
-        date: 'Aug 18, 2026',
-        tag: 'PR #24',
-        title: 'Published a real upcoming event and stopped the list decaying silently',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/24',
-        body: 'The schedule page told visitors the school had no events while the announcements page was full of them: every hand-written entry had aged out of the 60-day forward window, so the section rendered its empty state permanently. The list now carries a real event, all-day events show a date span instead of an invented midnight, the test suite pins the gym’s time zone so a UTC runner cannot hide a date shift, and a content test fails when every shipped entry has already happened, so the trap cannot re-arm quietly.',
-      },
-      {
-        date: 'May 01, 2026',
-        tag: 'PR #10',
-        title: 'Launched a production-gated coming-soon wall and waitlist flow',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/10',
-        body: 'Added a gated Diaz on Demand launch path behind a feature flag, with a dedicated /ondemand waitlist page, Formspree-backed lead capture, and account-card routing that now points members into the on-demand funnel instead of a dead end.',
-      },
-      {
-        date: 'May 01, 2026',
-        tag: 'PR #9',
-        title: 'Refreshed the homepage and rebuilt announcements as a flyer gallery',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/9',
-        body: 'Updated the live class schedule, centered the homepage layout, and turned announcements into a clickable flyer gallery with modal enlargement. That gives the Diaz ecosystem a cleaner front door while on-demand access is still staged.',
-      },
-      {
-        date: 'Mar 31, 2026',
-        tag: 'PR #8',
-        title: 'Simplified the homepage UI around one stronger CTA',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/8',
-        body: 'Removed card-heavy homepage framing, collapsed duplicate calls to action, and simplified the programs layout into a cleaner stacked presentation. The site now pushes visitors toward one clearer next step instead of splitting attention.',
-      },
-      {
-        date: 'Mar 31, 2026',
-        tag: 'PR #7',
-        title: 'Reopened the pricing route and tightened public smoke tests',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/7',
-        body: 'Removed the stale redirect that had made /pricing unreachable, added that page to smoke coverage, and updated assertions to match the actual visible content. This reduced the chance of quietly shipping broken public routes.',
-      },
-      {
-        date: 'Mar 17, 2026',
-        tag: 'PR #6',
-        title: 'Split website docs and fixed Clerk auth routing',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/6',
-        body: 'Documented the website as its own repo boundary, clarified where Diaz on Demand responsibility begins, and moved Clerk auth pages to App Router catch-all routes so path-based auth flows behave correctly. Clerk was later removed from this site in favour of a link to Diaz on Demand for member login.',
-      },
-      {
-        date: 'Mar 14, 2026',
-        tag: 'PR #5',
-        title: 'Replaced pricing with announcements backed by Sanity CMS',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/5',
-        body: 'Shifted the public site away from static pricing toward a Sanity-powered announcements page, updated the nav and sitemap, and added the studio configuration needed to manage fresh content without code changes. Sanity was later retired in favour of content files in the repository.',
-      },
-      {
-        date: 'Mar 13, 2026',
-        tag: 'PR #4',
-        title: 'Centralized env validation and expanded E2E coverage',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/4',
-        body: 'Introduced typed environment validation, fixed the on-demand redirect URL, and added end-to-end coverage around account gating, the on-demand route, and schedule behavior. That hardened the launch path before more funnel work shipped.',
-      },
-    ],
-  },
   /* The product is Trackday Tuner - the name the shipped app gives itself in its own
      metadata title, the name on the resume, and the name of the trackday_tuner repository -
      but the `track-tuner` slug below, the routes built from it, and the src/assets/track-tuner
      paths deliberately keep the shorter name: those routes are public and renaming them
-     breaks live inbound links. This mirrors the Attend entry above, which is
-     displayed as Attend while living on the `ctx-chat` slug. */
+     breaks live inbound links. This mirrors the Attend entry at the top of this
+     array, which is displayed as Attend while living on the `ctx-chat` slug. */
   {
     name: 'Trackday Tuner',
     slug: 'track-tuner',
@@ -763,7 +844,7 @@ const allProducts = [
     year: '2026',
     accent: 'oklch(0.62 0.18 30)',
     image: trackTunerHomepage,
-    liveUrl: 'https://trackday-tuner.vercel.app',
+    liveUrl: 'https://trackday-tuner.vercel.app/demo',
     repoUrl: 'https://github.com/codyjohnsontx/trackday_tuner',
     role: 'Full-stack product builder',
     stack: [
@@ -1005,13 +1086,388 @@ const allProducts = [
       },
     ],
   },
-  /* The screenshots are the plugin built from its repository and run in a throwaway
-     Obsidian vault of made-up notes against a local Ollama model; every chat reply in
-     them is the model's real output. */
+  /* Volunteer work with no public app: the scripts run inside the shelter's
+     own ShelterManager account, so `liveNote` says so in the hero. The
+     `hsnba` slug is what the case study and the note on operational friction
+     point at through `subjects`, and it used to belong to an engagement row in
+     engagements.js; it is a product now so it can sit on the featured
+     surfaces, and the case study stays the fuller record. */
+  {
+    name: 'HSNBA automation',
+    slug: 'hsnba',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2024',
+    accent: 'oklch(0.72 0.15 150)',
+    liveNote: 'Runs inside the shelter’s own ShelterManager account, so there is nothing public to open',
+    repoUrl: 'https://github.com/codyjohnsontx/HSNBA',
+    role: 'Software Engineer (Volunteer)',
+    stack: ['Python', 'Selenium', 'python-dotenv', 'ShelterManager'],
+    scopeLabel: 'What was built',
+    scopeHeading: 'Two jobs, safe to run again',
+    oneLiner:
+      'Volunteer automation for the Humane Society of New Braunfels Area: Python and Selenium scripts that sign into the shelter’s ShelterManager back office, work through its own maintenance reports, and correct records with logging and state checks, so a rerun never stacks a change already made.',
+    audience:
+      'Shelter staff who run ShelterManager day to day and had been cleaning up records by hand, one record and one page load at a time, in the gaps between the work the shelter exists to do.',
+    jtbd:
+      'When a backlog of mis-filed movement records or unnamed images builds up in the shelter’s system, staff need it corrected in place, safely, without an engineer on hand and without a new system to learn.',
+    problem:
+      'HSNBA keeps its animal records in ShelterManager, a browser-based cloud application with no API available to the shelter. Movement records filed as Offsite Adoption or Working Cat needed correcting to plain adoptions, with the right checkbox set and, for working cats, the Feral and Working Cat flags added to the animal’s record, and uploaded images sat unnamed. Both were repetitive clicks through the same screens, which is where mistakes come from, and the shelter had no engineering staff and no budget for a new system.',
+    coreWorkflow: [
+      'Each script signs in with credentials from a local .env file, navigates ShelterManager’s menus to one of its own maintenance reports, and works through the records that report lists, so the list of records to fix is always the application’s list rather than a snapshot that could drift.',
+      'The movement job drives the "Old Movements to Get Rid Of" report: an Offsite Adoption entry has its movement type changed to Adoption and the offsite checkbox set, and a Working Cat entry gets the same correction plus the Feral and Working Cat flags added on the animal’s record.',
+      'The image job drives the "Jpegs Unnamed" report, skips PDFs and likely animal entries, and prompts per image to rename it to ID, skip it, move on or quit, because deciding whether a photo is an ID or an animal is a judgment the script should not make alone.',
+      'Every write that could stack checks the current value first: the checkbox is only clicked if it is not already checked, the flags are only added if missing, and a corrected movement drops out of the report, so a record that is already correct is left alone and an interrupted run can simply be started again.',
+      'Sign-in, navigation and every movement change are logged with timestamps through Python’s logging module, and a step that fails on one record is logged and that record skipped instead of stopping the run.',
+    ],
+    mvpScope: [
+      'Movement record correction for Offsite Adoption and Working Cat entries, including the follow-on animal flags',
+      'Interactive JPEG labelling with a prompt per image',
+      'Idempotent state checks on the checkbox and flag writes, so a rerun does not double-apply a change',
+      'Timestamped logging of sign-in, navigation and every change, with per-record error handling',
+      'Credentials kept in a local .env file, appropriate for a script a staff member runs on their own machine',
+    ],
+    evidenceSignal:
+      'Both jobs run end to end against the live system and a rerun leaves an already-correct record alone. No count of records corrected or hours saved is claimed.',
+    nextStep:
+      'Keep the scripts working as the vendor changes its pages. Browser automation breaks when a page does, and an API would be the long-run approach if ShelterManager ever exposes one to the shelter. Until then the next backlog is another report-driven job in the same shape, with the same state checks before every write.',
+    standaloneMockStatus: 'planned',
+    updates: [
+      {
+        date: 'Oct 29, 2026',
+        tag: 'PR #1',
+        title: 'Named HSNBA in the README and documented what was built',
+        url: 'https://github.com/codyjohnsontx/HSNBA/pull/1',
+        body: 'The README now names the organisation in its first line, fixes the clone URL, and carries a short "What was built" section that matches the repository: the Selenium automation, the logging, the idempotent state checks, and the two reports the scripts drive. The committed virtual environment was untracked.',
+      },
+      {
+        date: 'Nov 08, 2024',
+        tag: 'Build',
+        title: 'Finished the working cat path with its animal flags',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/37f51c3',
+        body: 'A Working Cat movement now gets the same correction as an Offsite Adoption and then opens the animal’s record to add the Feral and Working Cat flags, each only if missing, with error handling around the flag step so a flag that cannot be selected is reported and the record still saved.',
+      },
+      {
+        date: 'Nov 04, 2024',
+        tag: 'Build',
+        title: 'Started the movement records job',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/a9597af',
+        body: 'The second script: sign in, open the "Old Movements to Get Rid Of" report, and correct each Offsite Adoption entry to an Adoption with the offsite checkbox set.',
+      },
+      {
+        date: 'Oct 23, 2024',
+        tag: 'Build',
+        title: 'Made the JPEG job prompt per image',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/2da4284',
+        body: 'The image job walks the "Jpegs Unnamed" report and asks, for each image, whether to rename it to ID, skip it, move to the next entry or quit, so a person makes the call on every photo and the script only does the clicking.',
+      },
+    ],
+  },
+  /* The school's public website is its own repository and its own deploy, separate
+     from the Diaz on Demand video product below, which is why it is a row of its own
+     rather than a second link on that page. The card image is the repository's own
+     home page capture, docs/screenshots/home.jpg in DiazMartialArts. */
+  {
+    name: 'Diaz Martial Arts website',
+    slug: 'diaz-martial-arts',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.72 0.17 60)',
+    image: diazMartialArtsHome,
+    liveUrl: 'https://www.diazmartialarts.com',
+    repoUrl: 'https://github.com/codyjohnsontx/DiazMartialArts',
+    role: 'Full-stack product builder',
+    stack: [
+      'Next.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'Google Calendar ICS',
+      'Formspree',
+      'Vitest',
+      'Playwright',
+    ],
+    oneLiner:
+      'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
+    audience:
+      'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who publishes schedules, flyers, and announcements without an engineer.',
+    jtbd:
+      'When someone searches for a martial arts school nearby, they need to see the programs, the schedule, and how to get started, on a phone, without the page being out of date.',
+    problem:
+      'A small gym’s website goes stale in a specific way: the schedule drifts from the printed flyer, past events linger as “upcoming”, class times render in the visitor’s time zone instead of the gym’s, and program pages exist but nothing links to them. The site has to keep telling the truth with no one tending it between monthly flyer drops.',
+    coreWorkflow: [
+      'A visitor lands on the home page and sees the next class coming up, read from the weekly schedule on the gym’s own clock rather than the browser’s.',
+      'Programs and coaches render from content files the owner can edit, with every program page reachable from the home page and the programs index.',
+      'The schedule page combines the weekly table, the printable flyers, and an upcoming-events list that reads a public Google Calendar ICS feed when one is configured and falls back to a hand-maintained list otherwise.',
+      'An upcoming event shows its end time and price with Event structured data, and an event that has passed falls out of the list instead of lingering.',
+      'Contact and Diaz on Demand waitlist forms post to Formspree, so a lead reaches the owner without the site holding any inbox credentials.',
+      'Vitest and Playwright run on every pull request, with the end-to-end suite driving both a desktop and a 390px mobile project.',
+    ],
+    mvpScope: [
+      'Programs, coaches, FAQ, and announcements from editable content files',
+      'Weekly schedule table plus printable schedule flyers',
+      'Upcoming events from a Google Calendar ICS feed with a hand-maintained fallback',
+      'Lead capture through Formspree-backed contact and waitlist forms',
+      'SEO metadata, LocalBusiness and Event structured data, robots, and sitemap',
+      'Duplicate Vercel host redirected onto the custom domain',
+    ],
+    evidenceSignal:
+      'The site is live at www.diazmartialarts.com and the owner publishes through it. The recent fixes are the kind a live site accumulates: a schedule list that silently went empty when every entry aged out of its window, event times shifting to the visitor’s time zone, program pages prerendering as an empty shell, and a time column too narrow for its own text.',
+    nextStep:
+      'Keep the schedule and events honest with no engineer in the loop. The next question is whether the owner adopts the calendar feed for events, which would retire the hand-maintained fallback list and its expiry test, or whether the monthly flyer stays the source of truth.',
+    standaloneMockStatus: 'planned',
+    updates: [
+      {
+        date: 'Oct 30, 2026',
+        tag: 'PR #62',
+        title: 'Kept class times on one line on the home card and the schedule page',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/62',
+        body: 'The home page’s coming-up card wrapped “7:00 AM” onto two lines at every width because its time column was a fixed track narrower than the text. The track now sizes to its content and the time never wraps, so long class names wrap instead of widening the card at 320px. The schedule rows had a matching bug: the start-time pattern never matched entries like “7:00-8:00 AM”, so every row printed the whole range and wrapped. A new helper derives the start time with its own AM or PM, and a range the parser cannot read is shown as written.',
+      },
+      {
+        date: 'Oct 28, 2026',
+        tag: 'PR #59',
+        title: 'Added a jiu jitsu dice roller for randomizing open-mat drills',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/59',
+        body: 'Three editable twenty-sided dice, for position, submission, and sweep or pass, defined in a content file. One button rolls every die and tapping a single die re-rolls only that one. The result is chosen when you roll and a short tumble plays afterwards, skipped under reduced motion, so nothing random happens during render and the prerendered page matches the first client render. Controls stay focusable mid-roll and a screen-reader status region reads the whole result once the dice settle.',
+      },
+      {
+        date: 'Sep 22, 2026',
+        tag: 'PR #54',
+        title: 'Showed an event’s end time and price on the schedule, with Event markup',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/54',
+        body: 'The upcoming-events card showed only a start time and never rendered an entry’s notes, so a seminar’s price and its end time were invisible even though both were in the content file. The card now prints both, and each event carries Event structured data so search engines read the same facts the visitor does.',
+      },
+      {
+        date: 'Sep 17, 2026',
+        tag: 'PR #52',
+        title: 'Rendered schedule dates and times on the gym’s clock, not the visitor’s',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/52',
+        body: 'A 7:00 PM Central event read as a different hour, and sometimes a different day, to a visitor in another time zone. Timed events now derive their calendar day and time in the school’s zone from any visitor zone, ICS date-times resolve in the zone the feed states with a fallback to the gym’s clock rather than the server’s, and the parser stops a reminder’s summary from overwriting the event’s own fields.',
+      },
+      {
+        date: 'Sep 11, 2026',
+        tag: 'PR #50',
+        title: 'Made every program page reachable and collapsed the duplicate Vercel host',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/50',
+        body: 'Every path on the old vercel.app alias now redirects permanently to the custom domain, so search engines stop seeing two copies of the site. The programs index had been prerendering as an empty shell with no heading, because a search-params hook sat outside any Suspense boundary; it now prerenders the full grid, and the home page program cards became real links, taking all twelve program pages from zero internal inbound links to two. Opening hours moved from display prose into a parseable openingHoursSpecification without changing a visible character.',
+      },
+      {
+        date: 'Aug 18, 2026',
+        tag: 'PR #24',
+        title: 'Published a real upcoming event and stopped the list decaying silently',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/24',
+        body: 'The schedule page told visitors the school had no events while the announcements page was full of them: every hand-written entry had aged out of the 60-day forward window, so the section rendered its empty state permanently. The list now carries a real event, all-day events show a date span instead of an invented midnight, the test suite pins the gym’s time zone so a UTC runner cannot hide a date shift, and a content test fails when every shipped entry has already happened, so the trap cannot re-arm quietly.',
+      },
+      {
+        date: 'May 01, 2026',
+        tag: 'PR #10',
+        title: 'Launched a production-gated coming-soon wall and waitlist flow',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/10',
+        body: 'Added a gated Diaz on Demand launch path behind a feature flag, with a dedicated /ondemand waitlist page, Formspree-backed lead capture, and account-card routing that now points members into the on-demand funnel instead of a dead end.',
+      },
+      {
+        date: 'May 01, 2026',
+        tag: 'PR #9',
+        title: 'Refreshed the homepage and rebuilt announcements as a flyer gallery',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/9',
+        body: 'Updated the live class schedule, centered the homepage layout, and turned announcements into a clickable flyer gallery with modal enlargement. That gives the Diaz ecosystem a cleaner front door while on-demand access is still staged.',
+      },
+      {
+        date: 'Mar 31, 2026',
+        tag: 'PR #8',
+        title: 'Simplified the homepage UI around one stronger CTA',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/8',
+        body: 'Removed card-heavy homepage framing, collapsed duplicate calls to action, and simplified the programs layout into a cleaner stacked presentation. The site now pushes visitors toward one clearer next step instead of splitting attention.',
+      },
+      {
+        date: 'Mar 31, 2026',
+        tag: 'PR #7',
+        title: 'Reopened the pricing route and tightened public smoke tests',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/7',
+        body: 'Removed the stale redirect that had made /pricing unreachable, added that page to smoke coverage, and updated assertions to match the actual visible content. This reduced the chance of quietly shipping broken public routes.',
+      },
+      {
+        date: 'Mar 17, 2026',
+        tag: 'PR #6',
+        title: 'Split website docs and fixed Clerk auth routing',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/6',
+        body: 'Documented the website as its own repo boundary, clarified where Diaz on Demand responsibility begins, and moved Clerk auth pages to App Router catch-all routes so path-based auth flows behave correctly. Clerk was later removed from this site in favour of a link to Diaz on Demand for member login.',
+      },
+      {
+        date: 'Mar 14, 2026',
+        tag: 'PR #5',
+        title: 'Replaced pricing with announcements backed by Sanity CMS',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/5',
+        body: 'Shifted the public site away from static pricing toward a Sanity-powered announcements page, updated the nav and sitemap, and added the studio configuration needed to manage fresh content without code changes. Sanity was later retired in favour of content files in the repository.',
+      },
+      {
+        date: 'Mar 13, 2026',
+        tag: 'PR #4',
+        title: 'Centralized env validation and expanded E2E coverage',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/4',
+        body: 'Introduced typed environment validation, fixed the on-demand redirect URL, and added end-to-end coverage around account gating, the on-demand route, and schedule behavior. That hardened the launch path before more funnel work shipped.',
+      },
+    ],
+  },
+  {
+    name: 'Diaz on Demand',
+    slug: 'diaz-on-demand',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.62 0.18 240)',
+    image: diazOnDemandLibrary,
+    liveUrl: 'https://ondemand.diazmartialarts.com',
+    repoUrl: 'https://github.com/codyjohnsontx/DiazOnDemand',
+    role: 'Full-stack product builder',
+    stack: [
+      'React',
+      'Next.js',
+      'TypeScript',
+      'NestJS',
+      'PostgreSQL',
+      'Prisma',
+      'Stripe subscriptions and webhooks',
+      'Entitlement model',
+      'Mux signed playback',
+      'Clerk',
+      'Expo / React Native',
+    ],
+    oneLiner:
+      'Subscription training platform for structured martial arts courses across affiliate schools, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
+    audience:
+      'Martial arts students, coaches, and admins who need premium training content with clear progression and access control.',
+    jtbd:
+      'When members train outside the gym, they need structured lessons and progress continuity while admins need scalable publishing control.',
+    problem:
+      'Without a dedicated learning product, premium training content is hard to organize, monetize, and scale across schools.',
+    coreWorkflow: [
+      'Member signs in and receives entitlement-based access. On mobile, that is an emailed code rather than a password, landing in the app shell.',
+      'Learner enters a structured program and progresses through course lessons.',
+      'Video playback and progress state remain synced across sessions. Playback runs from a signed URL, so the underlying video identifier for a paid lesson never leaves the server, and a lesson that has not been filmed says so instead of opening a player that fails.',
+      'Billing events move access in both directions: a resubscribe restores it, a refund or chargeback removes it, a won dispute gives it back, and access granted by hand is protected from being overwritten.',
+      'Admins publish and manage course content while subscriptions stay gated through billing rules.',
+    ],
+    mvpScope: [
+      'Membership and entitlement architecture',
+      'Course progression model',
+      'Stripe subscription integration',
+      'Stripe billing lifecycle covering resubscribes, refunds, chargebacks, won disputes, and simultaneous checkouts',
+      'Mux video delivery, signed-only for paid lessons, with a not-filmed state for lessons that have no playable video',
+      'Expo mobile app with email-code sign-in and an app shell',
+      'Admin publishing workflow',
+    ],
+    evidenceSignal:
+      'Auth, entitlement, Stripe, and Mux are integrated, so this is a working subscription product rather than a static content library. The latest cycle went after the paths where money moves and access does not follow: a returning customer who cancelled and resubscribed used to pay and receive nothing, refunds and chargebacks left access switched on, a member who won a chargeback dispute stayed locked out for good, and two simultaneous checkouts could double-charge. It also closed a developer authentication bypass that depended on a single environment variable nothing in the repo set, took the paid lesson video identifiers out of the payloads served to anyone who asked, leaving a signed URL as the only handle a member gets, and replaced the hard playback error on lessons that were never filmed with a state that says so. A mobile app has started as well: an emailed sign-in code and an app shell, running on the Expo SDK that store-installed Expo Go actually accepts. The web app is live at its library landing; there is no measured retention result yet.',
+    nextStep:
+      'Fill the catalogue and run real payments through the proven billing paths. Onboarding and retention patterns across affiliate school cohorts, and the broader multi-academy LMS controls, can only be validated once members are paying.',
+    standaloneMockStatus: 'in-progress',
+    visualAssets: {
+      note:
+        'Screenshots from the live web app, signed out, captured at 1440 after the design-system restyle. The showcase track is the free course, and its three lessons carry a demo video.',
+      items: [
+        {
+          label: 'Library',
+          src: diazOnDemandLibrary,
+          alt: 'Diaz on Demand library: a Train On Demand heading with discipline filters for BJJ, Muay Thai, and Haganah, an Up next card for the Frame Fundamentals lesson with Open lesson and View course buttons, the free Haganah Essentials Demo Track under Showcase click-through, and the first BJJ Fundamentals courses marked Premium.',
+        },
+        {
+          label: 'Free showcase course',
+          src: diazOnDemandShowcaseCourse,
+          alt: 'Course page for the free Haganah Essentials Demo Track: Free course and Featured demo tags, three lessons of six to seven minutes in a Lesson breakdown list, an Up next card at zero percent progress with Start course and Open recommendation buttons, and topic tags.',
+        },
+        {
+          label: 'Free lesson',
+          src: diazOnDemandFreeLesson,
+          alt: 'Lesson page for Verbal Boundary and Ready Stance, tagged Free lesson and Demo video, with the demo video embed cued to play, the course’s three lessons listed beside it, a note that demo video progress is not time-synced, and Mark lesson complete and Save to favorites buttons.',
+        },
+      ],
+    },
+    featurePresentations: [
+      {
+        slug: 'video-first',
+        eyebrow: 'Design brief · Browse & watch',
+        title: 'Video-first browse and watch',
+        summary:
+          'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and all four landed with no database change.',
+        links: [
+          { label: 'Read the brief', href: '/products/diaz-on-demand/video-first' },
+          {
+            label: 'View wireframes',
+            href: '/products/diaz-on-demand/video-first/wireframes',
+          },
+        ],
+      },
+    ],
+    updates: [
+      {
+        date: 'Nov 10, 2026',
+        tag: 'DiazOnDemand PR #52',
+        title: 'Restyled the web app on one token set and a shared component library',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/52',
+        body: 'Every colour, type size, spacing step, radius, shadow, and duration now lives in one named token block, and the Tailwind config replaces the default scales with those tokens, so a class off the system does not exist. A test compiles the stylesheet and fails on any arbitrary value, raw colour, gradient, or blur outside the token block. A small component library, buttons, chips, badges, cards, list rows, progress, and form fields, replaced the one-off components, and every member page and admin screen was rebuilt on it with a flat look: solid surfaces and borders, no gradients or glows, and the links moving into a bordered tab bar at phone width. The screenshots above are this build, live.',
+      },
+      {
+        date: 'Nov 09, 2026',
+        tag: 'DiazOnDemand PR #47',
+        title: 'Added an admin members screen, then serialized every access write behind it',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/47',
+        body: 'There was no screen anywhere to grant or revoke a member’s access by hand. Admins can now find a member, see why they lack access, with the refund, chargeback, expiry, or named admin and the date, and grant, revoke, or restore it, each committed in one transaction with an audit row recording who did it and why. An admin revocation lives in its own column, so no Stripe event clears it, and checkout refuses a revoked member. The follow-up, PR #50, closed the races the code review found between an admin change and a Stripe webhook for the same member: every access write now runs inside a transaction holding a per-member Postgres advisory lock, and the member page carries a fingerprint of the access it loaded, so a Revoke confirmed against stale state gets a 409 and a reload instead of silently overwriting a newer subscription. Database tests run each admin-versus-webhook race on separate connections. Both are merged and not yet in the production API.',
+      },
+      {
+        date: 'Aug 14, 2026',
+        tag: 'DiazOnDemand PR #23',
+        title: 'Moved the mobile app to the Expo SDK the store actually ships',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/23',
+        body: 'The owner could not open his own app on a phone. The store ships only the newest Expo Go, and that build refuses to run an SDK 52 project. The app moved to SDK 54, which that build does run, rather than to the newest SDK, which would have put it straight back out of reach.',
+      },
+      {
+        date: 'Aug 05, 2026',
+        tag: 'DiazOnDemand PR #19',
+        title: 'Showed an honest not-filmed state instead of a broken player',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/19',
+        body: 'Published lessons could point at hand-written video identifiers for videos that do not exist. Each one loaded the player and then failed with a hard "Video does not exist". A lesson whose video cannot play now says it has not been filmed yet, which is the true statement, rather than looking broken.',
+      },
+      {
+        date: 'Aug 04, 2026',
+        tag: 'DiazOnDemand PR #17',
+        title: 'Added a mobile sign-in screen and app shell',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/17',
+        body: 'The first piece of the mobile app: enter an email, get a code, land in the app shell. The sign-in screen reads the same whether or not an account exists for that address, so it cannot be used to find out who is a member.',
+      },
+      {
+        date: 'Aug 03, 2026',
+        tag: 'DiazOnDemand PR #9',
+        title: 'Stopped handing out paid lesson video identifiers',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/9',
+        body: 'The public program and course pages returned the raw video identifiers for paid lessons, so anyone could read them without an account. Those identifiers are gone from the payloads served to unauthenticated callers, a signed URL is now the only handle a member gets, and a video delivered under the wrong access policy is refused when it arrives rather than stored and served. The identifiers already handed out still have to be rotated at the video host, which the repository cannot do for itself.',
+      },
+      {
+        date: 'Aug 02, 2026',
+        tag: 'DiazOnDemand PR #6',
+        title: 'Gated the developer auth bypass on a loopback database',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/6',
+        body: 'The bypass that skips sign-in during development depended on a single environment variable that nothing in the repo set. A server pointed at anything other than a loopback database now refuses to start with the bypass enabled, whatever the configuration says. All four example config files ship with it off and an explicit warning next to it.',
+      },
+      {
+        date: 'Aug 02, 2026',
+        tag: 'DiazOnDemand PR #7',
+        title: 'Made the Stripe billing lifecycle survive real customers',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/7',
+        body: 'Four ways a member could end up on the wrong side of the paywall, all closed. A customer who cancelled and came back paid and received nothing. Refunds and chargebacks left access switched on. A member who won a chargeback dispute stayed locked out permanently. Two checkouts started at once could double-charge, so checkout now takes a durable reservation. Access granted by hand is protected from being overwritten by Stripe. This is correctness work closed before the first real customer, rather than a fix after a live incident.',
+      },
+    ],
+  },
+  /* Off the featured surfaces since the owner's ordered list above left it out; the
+     page and the /products row stay. The screenshots are the plugin built from its
+     repository and run in a throwaway Obsidian vault of made-up notes against a local
+     Ollama model; every chat reply in them is the model's real output. */
   {
     name: 'Dragonglass AI',
     slug: 'dragonglass',
     tier: 'flagship',
+    featured: false,
     status: 'active-build',
     year: '2026',
     accent: 'oklch(0.68 0.16 300)',

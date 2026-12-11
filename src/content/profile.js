@@ -4,7 +4,7 @@ export const profile = {
   location: 'Austin, Texas',
   headline: 'Full Stack Software Engineer | C#/.NET | TypeScript | React | SQL',
   heroSupport:
-    'I build business applications, third-party integrations, and operational systems that hold up under failure, in C#/.NET, TypeScript, React, and SQL: gathering the requirements, designing the solution, implementing the APIs, and supporting the application through testing and deployment. Product ownership and business operations experience sits behind the engineering, including practical AI integration and workflow automation.',
+    'I build business applications, third-party integrations, and operational systems that hold up under failure, in C#/.NET, TypeScript, React, and SQL: gathering the requirements, designing the solution, implementing the APIs, and supporting the application through testing and deployment. Product ownership and business operations experience sits behind the engineering, including practical AI integration, workflow automation, and forecasting work that is scored against the simple guesses it has to beat.',
   summary:
     'Full-stack software engineer with experience developing business applications, integrating third-party services, and building reliable operational systems using C#/.NET, TypeScript, React, and SQL. Experienced in gathering requirements, designing solutions, implementing APIs, and supporting applications through testing and deployment, with product ownership and business operations experience behind it, including practical AI integration and workflow automation.',
   footerNote:

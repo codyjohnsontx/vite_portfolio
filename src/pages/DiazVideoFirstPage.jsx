@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { getProductBySlug } from '../content/projects';
 import './DiazVideoFirstPage.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const PRODUCT_SLUG = 'diaz-on-demand';
 
@@ -44,6 +45,7 @@ export default function DiazVideoFirstPage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
 
+  usePageTitle(product?.slug === PRODUCT_SLUG ? 'Video-first browse and watch' : undefined);
   if (!product || product.slug !== PRODUCT_SLUG) {
     return <Navigate to="/not-found" replace />;
   }

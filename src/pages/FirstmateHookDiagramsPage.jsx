@@ -13,6 +13,7 @@ import './FirstmateHookDiagramsPage.css';
    all four files were made and how to re-export after an edit. */
 import drawingWide from '../assets/firstmate-hook-prompt/how-it-broke.svg';
 import drawingPhone from '../assets/firstmate-hook-prompt/how-it-broke-phone.svg';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const HOOK_SLUG = 'firstmate-hook-prompt';
 
@@ -28,6 +29,7 @@ const DRAWING_ALT =
 
 export default function FirstmateHookDiagramsPage() {
   const study = getCaseStudyBySlug(HOOK_SLUG);
+  usePageTitle('How it broke, how it was fixed');
 
   return (
     <div className="fade-in">

@@ -7,7 +7,7 @@ export const experience = [
     role: 'Software Engineer (Freelance)',
     dates: 'Apr 2024 - Present',
     summary:
-      'Sole engineer on Oasis Race Control, a racing venue platform that joins a C#/.NET 8 Windows agent reading simulator telemetry from shared memory to a Next.js app, PostgreSQL, and live leaderboards, deployed at a two-day event for Cavender Cadillac of San Antonio where more than 100 guests drove. For Diaz Martial Arts, a subscription video platform across a React web app, a NestJS API, and a mobile app, plus the school’s live website. For HSNBA, Selenium automation that corrects records inside the shelter’s management platform.',
+      'Sole engineer on Oasis Race Control, a racing venue platform that joins a C#/.NET 8 Windows agent reading simulator telemetry from shared memory to a Next.js app, PostgreSQL, and live leaderboards, deployed at a two-day event for Cavender Cadillac of San Antonio where more than 100 guests drove. For Diaz Martial Arts, a subscription video platform across a React web app, a NestJS API, and a mobile app, plus the school’s live website. As a volunteer for HSNBA, Selenium automation that corrects records inside the shelter’s management platform.',
     evidence: [
       'Sole engineer responsible for developing a full-stack racing venue platform integrating C#/.NET Windows applications, backend APIs, relational databases, and live leaderboards.',
       'Built a lightweight C# application that reads simulator telemetry directly from shared memory and transmits lap data to a Next.js application, with minimal impact on simulator performance.',
@@ -19,7 +19,7 @@ export const experience = [
       'Developed a subscription video platform spanning a React frontend, NestJS backend, and mobile application, integrating authentication, billing, and video delivery through third-party APIs.',
       'Implemented webhook signature verification, duplicate-event prevention, and automated tests covering subscriptions, payment events, account permissions, and video access.',
       'Developed and maintained the school’s live website, including responsive interfaces, lead capture, and calendar integration.',
-      'Developed automation tools for the Humane Society of New Braunfels Area to streamline administrative workflows, maintain animal records, and correct historical data within the organization’s existing management platform.',
+      'Developed volunteer automation tools for the Humane Society of New Braunfels Area to streamline administrative workflows, maintain animal records, and correct historical data within the organization’s existing management platform.',
       'Implemented data validation, application logging, and error handling to improve reliability and support troubleshooting of automated processes.',
     ],
     tags: ['C#/.NET 8', 'TypeScript', 'Next.js', 'PostgreSQL', 'Selenium'],

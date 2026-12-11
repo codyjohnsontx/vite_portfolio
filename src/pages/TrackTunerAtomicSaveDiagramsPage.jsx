@@ -14,6 +14,7 @@ import './FirstmateHookDiagramsPage.css';
    says how all four files were made and how to re-export after an edit. */
 import drawingWide from '../assets/track-tuner-atomic-save/atomic-save.svg';
 import drawingPhone from '../assets/track-tuner-atomic-save/atomic-save-phone.svg';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const STUDY_SLUG = 'track-tuner-atomic-save';
 
@@ -31,6 +32,7 @@ const DRAWING_ALT =
 
 export default function TrackTunerAtomicSaveDiagramsPage() {
   const study = getCaseStudyBySlug(STUDY_SLUG);
+  usePageTitle('The save that could half-happen');
 
   return (
     <div className="fade-in">

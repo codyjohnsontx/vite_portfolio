@@ -9,7 +9,7 @@ import { getProductBySlug } from './projects';
 
    Order is by hand, not by date. Case studies carry no date - `timeframe` is
    free text like "Architecture decision" - and inventing a published date for
-   the two engagements would make the site assert something it does not know.
+   the engagement would make the site assert something it does not know.
    Sorting on the dates that do exist would put the strongest work at the
    bottom. So case studies lead, notes follow newest first, and both keep their
    own array order. This is a portfolio, not a feed. */

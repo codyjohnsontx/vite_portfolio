@@ -9,6 +9,7 @@ import { getProductResearchBySlug } from '../content/productResearch';
 import { KIND_LABEL, getWritingForSubject } from '../content/writing';
 import RelatedLinks from '../components/RelatedLinks';
 import Shot from '../components/Shot';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
   { id: 'overview', label: '01 Overview' },
@@ -45,6 +46,7 @@ export default function ProductDetailPage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
   const [active, setActive] = useState('overview');
+  usePageTitle(product?.name);
   const [selectedVisualAsset, setSelectedVisualAsset] = useState(null);
   const closeBtnRef = useRef(null);
   const dialogRef = useRef(null);
@@ -123,9 +125,14 @@ export default function ProductDetailPage() {
   const research = getProductResearchBySlug(slug);
   const nextSummary = p.nextStep.split('.')[0] + '.';
   const relatedWriting = getWritingForSubject(p.slug);
-  const sections = relatedWriting.length
+  /* A product that is a study rather than a shipping app can rename the
+     scope section: a forecast has findings, not an MVP. */
+  const scopeLabel = p.scopeLabel ?? 'MVP scope';
+  const scopeHeading = p.scopeHeading ?? 'What ships first';
+  const sections = (relatedWriting.length
     ? SECTIONS
-    : SECTIONS.filter((section) => section.id !== 'writing');
+    : SECTIONS.filter((section) => section.id !== 'writing')
+  ).map((section) => (section.id === 'scope' ? { ...section, label: `03 ${scopeLabel}` } : section));
 
   return (
     <div className="fade-in">
@@ -152,8 +159,10 @@ export default function ProductDetailPage() {
           </div>
           {/* Where the build actually lives. A product with no screenshot has no
               other place to carry these, so they sit in the hero for every
-              product rather than only under the image. */}
-          {p.liveUrl || p.repoUrl ? (
+              product rather than only under the image. `liveNote` is the plain
+              line a product with no public app shows in the live link's place,
+              such as a results page that is still being finished. */}
+          {p.liveUrl || p.repoUrl || p.liveNote ? (
             <div
               className="pd-links"
               style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: '12px 32px' }}
@@ -162,6 +171,10 @@ export default function ProductDetailPage() {
                 <a href={p.liveUrl} target="_blank" rel="noreferrer" className="link-arrow">
                   Live at {p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗
                 </a>
+              ) : p.liveNote ? (
+                <span className="body pd-links__note" style={{ color: 'var(--ink-2)' }}>
+                  {p.liveNote}
+                </span>
               ) : null}
               {p.repoUrl ? (
                 <a href={p.repoUrl} target="_blank" rel="noreferrer" className="link-arrow">
@@ -528,9 +541,9 @@ export default function ProductDetailPage() {
             </Reveal>
 
             <Reveal id="scope" style={{ marginBottom: 80 }}>
-              <Eyebrow>03 · MVP scope</Eyebrow>
+              <Eyebrow>03 · {scopeLabel}</Eyebrow>
               <h2 className="h2" style={{ margin: '12px 0 24px' }}>
-                What ships first
+                {scopeHeading}
               </h2>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                 {p.mvpScope.map((s, i) => (

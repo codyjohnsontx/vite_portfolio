@@ -4,11 +4,13 @@ import { Reveal } from '../components/ScrollReveal';
 import { getBlogPostBySlug } from '../content/blogPosts';
 import { getRelatedForWriting } from '../content/writing';
 import RelatedLinks from '../components/RelatedLinks';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function BlogPostPage() {
   const { slug } = useParams();
   const post = getBlogPostBySlug(slug);
 
+  usePageTitle(post?.title);
   if (!post) return <Navigate to="/not-found" replace />;
 
   const href = `/blog/${post.slug}`;

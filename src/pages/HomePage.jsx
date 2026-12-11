@@ -9,6 +9,7 @@ import { experience } from '../content/experience';
 import { latestSignal } from '../content/latestSignal';
 import { profile } from '../content/profile';
 import { conceptProducts, flagshipProducts } from '../content/projects';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const HERO_LINES = ['Ambiguous', 'to shipped'];
 
@@ -123,7 +124,7 @@ const PROOF = [
   },
   {
     label: 'Verified by tests',
-    body: 'Oasis Race Control is verified with 373 xUnit and 1,082 TypeScript tests. In CI, every pull request runs a 33-case RAG evaluation on Trackday Tuner and real-database billing tests on Diaz on Demand.',
+    body: 'Oasis Race Control is verified with 373 xUnit and 1,082 TypeScript tests. In CI, every pull request runs a 33-case RAG evaluation on Trackday Tuner and real-database billing tests on Diaz on Demand, and both forecasting studies are scored only on months and dates their methods never saw.',
   },
 ];
 
@@ -283,6 +284,7 @@ function ExperienceList({ num }) {
 /* -------------------------------- page -------------------------------- */
 
 export default function HomePage() {
+  usePageTitle();
   const { loaded } = useOutletContext() ?? { loaded: true };
   const hasConcepts = conceptProducts.length > 0;
 
