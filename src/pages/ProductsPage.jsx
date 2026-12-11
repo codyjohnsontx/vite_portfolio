@@ -7,8 +7,8 @@ import { workSubjects } from '../content/engagements';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 /* The work index lists every subject, not only the ones with a repository:
-   the two client engagements are work too, and until they had a row here the
-   only door to them was a nav word that did not say "work". `workSubjects` is
+   the client engagement is work too, and until it had a row here the only
+   door to it was a nav word that did not say "work". `workSubjects` is
    products followed by engagements, so engagements sort to the end. */
 const FILTERS = [
   { id: 'all', label: 'All' },
