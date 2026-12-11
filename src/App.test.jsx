@@ -575,9 +575,8 @@ describe('portfolio routes and metadata', () => {
   /* Each product's `updates` array is its own feed, and the newest entry has to sit
      first: the page renders the feed in array order, and the overlay menu card for
      the first three flagships reads updates[0]. Putting an entry in the wrong
-     position is silent, so the Trackday Tuner, Oasis Race Control, Attend, draftSpace,
-     and Diaz on Demand feeds pin their newest entry's date, tag, title, and pull request
-     link below. The meta values are exact strings, not regexes, so "Update 17" cannot be
+     position is silent, so the feeds listed below pin their newest entry's date, tag,
+     title, and pull request or commit link. The meta values are exact strings, not regexes, so "Update 17" cannot be
      satisfied by "Update 170". */
   const NEWEST_UPDATES = [
     {
