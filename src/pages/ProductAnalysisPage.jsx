@@ -6,6 +6,7 @@ import { Reveal } from '../components/ScrollReveal';
 import { getProductAnalysisBySlug } from '../content/productAnalyses';
 import { getProductBySlug } from '../content/projects';
 import { getProductResearchBySlug } from '../content/productResearch';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const BASE_SECTIONS = [
   { id: 'overview', label: '01 Overview' },
@@ -71,6 +72,7 @@ export default function ProductAnalysisPage() {
   const product = getProductBySlug(slug);
   const analysis = getProductAnalysisBySlug(slug);
   const research = getProductResearchBySlug(slug);
+  usePageTitle(product && analysis ? `${product.name} product analysis` : undefined);
   const sections = useMemo(() => getSections(Boolean(analysis?.roadmap)), [analysis?.roadmap]);
   const [active, setActive] = useState(BASE_SECTIONS[0].id);
 

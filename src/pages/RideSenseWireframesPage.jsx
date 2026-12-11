@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { getProductBySlug } from '../content/projects';
 import './RideSenseWireframesPage.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const WIREFRAMES_BODY = `
   <header class="page-head">
@@ -429,6 +430,7 @@ export default function RideSenseWireframesPage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
 
+  usePageTitle(product?.slug === 'ridesense' ? 'RideSense wireframes' : undefined);
   if (!product || product.slug !== 'ridesense') return <Navigate to="/not-found" replace />;
 
   return (

@@ -7,17 +7,17 @@ import { products } from './projects';
 
    Everything a row needs is already written down in the case study, so nothing
    here restates it. A seed carries the slug writing points at, the study the
-   row opens, and the card accent, which is presentation rather than content. */
+   row opens, and the card accent, which is presentation rather than content.
+
+   HSNBA used to be the second seed here. It is a featured product in
+   projects.js now, on the `hsnba` slug its case study and note already point
+   at, so the slug must not come back here: writing.js assumes the product and
+   engagement namespaces never overlap. */
 const ENGAGEMENT_SEED = [
   {
     slug: 'lambda-curry',
     caseStudySlug: 'lambda-curry-scope-monitoring',
     accent: 'oklch(0.68 0.15 215)',
-  },
-  {
-    slug: 'hsnba',
-    caseStudySlug: 'hsnba-automation-and-gis',
-    accent: 'oklch(0.72 0.15 150)',
   },
 ];
 

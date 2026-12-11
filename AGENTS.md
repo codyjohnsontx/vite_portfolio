@@ -14,9 +14,10 @@ that are easy to get wrong:
 - There is no separate changelog module. Each product's `updates` array in
   `src/content/projects.js` is the update feed, rendered by the `04 Updates` section of
   `src/pages/ProductDetailPage.jsx`. Newest entry first, and for the Trackday Tuner, Oasis
-  Race Control, Attend, draftSpace, and Diaz on Demand feeds `src/App.test.jsx` pins the
-  newest entry's date, tag, title, and pull request link, so adding an entry to one of
-  those means updating that test in the same commit.
+  Race Control, Attend, draftSpace, Diaz on Demand, Dealership Parts Demand Forecasting,
+  Shelter Flow, and Redline feeds `src/App.test.jsx` pins the newest entry's date, tag,
+  title, and pull request or commit link, so adding an entry to one of those means
+  updating that test in the same commit.
 - `src/content/latestSignal.js` drives the home page "Latest" block, and
   `src/App.test.jsx` asserts its heading, body phrases, and link targets. Changing that
   copy means updating that test in the same commit.
@@ -53,11 +54,12 @@ new status value, and treat `evidenceSignal` as an internal note whose text reac
 rendered surface, so editing it does not change the site. And a product with no screenshot
 should omit `image` and `visualAssets` rather than carry a placeholder path.
 
-Only six products are featured, the resume's: Oasis Race Control, Attend, Diaz on Demand,
-the Diaz Martial Arts website, Trackday Tuner, and Dragonglass AI, in that order. The older
-builds carry `featured: false`, which keeps their pages and `/products` rows but drops them
-from `flagshipProducts` and so from every featured surface; read the comment above
-`allProducts` in `src/content/projects.js` before featuring or retiring one.
+Nine products are featured, in the owner's order: Attend, Dealership Parts Demand
+Forecasting, Shelter Flow, Redline, Oasis Race Control, Trackday Tuner, HSNBA automation,
+the Diaz Martial Arts website, and Diaz on Demand. The older builds carry `featured: false`,
+which keeps their pages and `/products` rows but drops them from `flagshipProducts` and so
+from every featured surface; read the comment above `allProducts` in
+`src/content/projects.js` before featuring or retiring one.
 
 `liveUrl` and `repoUrl` are both optional and both render in the product hero as
 `Live at <host> ↗` and `Source on GitHub ↗`; `repoUrl` also adds a `Source ↗` link to the
@@ -94,11 +96,12 @@ The one deliberate exception is `firstmate-hook-prompt`, an open-source contribu
 else's project: its `subjects` is empty on the owner's decision, so its page has no `Related` block.
 Do not attach it to a product.
 
-`src/content/engagements.js` holds the two client engagements (Lambda Curry, HSNBA), which have no
-live app, no update feed and no product page. They are derived from their case studies rather than
-restating them, and they appear as rows in `/products` behind the `Engagements` filter, opening the
-case study instead. `ProductList` renders them because `stack` is optional and `href` / `ctaLabel`
-override the default product link.
+`src/content/engagements.js` holds the one client engagement (Lambda Curry), which has no
+live app, no update feed and no product page. It is derived from its case study rather than
+restating it, and it appears as a row in `/products` behind the `Engagements` filter, opening the
+case study instead. `ProductList` renders it because `stack` is optional and `href` / `ctaLabel`
+override the default product link. HSNBA is a product on the `hsnba` slug, which its case study
+and note still point at.
 
 ## Case study fields, and the diagram pages hung off them
 

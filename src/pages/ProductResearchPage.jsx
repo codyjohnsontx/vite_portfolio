@@ -7,6 +7,7 @@ import { getProductAnalysisBySlug } from '../content/productAnalyses';
 import { getProductBySlug } from '../content/projects';
 import { getProductResearchBySlug } from '../content/productResearch';
 import Shot from '../components/Shot';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
   { id: 'problem', label: '01 Problem' },
@@ -45,6 +46,7 @@ export default function ProductResearchPage() {
   const product = getProductBySlug(slug);
   const research = getProductResearchBySlug(slug);
   const analysis = getProductAnalysisBySlug(slug);
+  usePageTitle(product && research ? `${product.name} research` : undefined);
   const [activeSection, setActiveSection] = useState(SECTIONS[0].id);
   const [activePersona, setActivePersona] = useState(0);
   const archetypes = Array.isArray(research?.archetypes) ? research.archetypes : [];

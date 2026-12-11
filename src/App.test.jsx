@@ -13,8 +13,10 @@ import { blogPosts } from './content/blogPosts';
 import { caseStudies } from './content/caseStudies';
 import { engagements } from './content/engagements';
 import { KIND_LABEL, RELATED_HEADING, getRelatedForWriting, writing } from './content/writing';
+import { latestSignal } from './content/latestSignal';
 import { productAnalyses } from './content/productAnalyses';
 import { allProducts, conceptProducts, flagshipProducts, products } from './content/projects';
+import { SITE_TITLE } from './hooks/usePageTitle';
 
 function renderApp(initialEntry = '/') {
   return render(
@@ -35,8 +37,12 @@ describe('portfolio routes and metadata', () => {
     expect(screen.queryByRole('heading', { name: 'RideSense' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Wattsmith' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Attend' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Dealership Parts Demand Forecasting' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Shelter Flow' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Redline' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'HSNBA automation' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Diaz on Demand' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Dragonglass AI' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Dragonglass AI' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Diaz Martial Arts website' })).toBeTruthy();
     expect(screen.getByText('Ambiguous to shipped')).toBeTruthy();
     expect(
@@ -52,19 +58,27 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByText('Latest')).toBeTruthy();
     expect(
       screen.getByRole('heading', {
-        name: 'Dragonglass AI: vault search a small local model can answer from',
+        name: 'Two forecasts, each tested against the guess a manager would make anyway',
       }),
     ).toBeTruthy();
-    expect(screen.getAllByText(/runs on a BM25 index the plugin builds in memory/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/falls back to the whole vault and says so/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/real monthly sales of 2,509 car parts/i).length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(/every edit is still a diff the user approves/i).length,
+      screen.getAllByText(/come only from simulated shops and are labelled that way/i).length,
     ).toBeGreaterThan(0);
     expect(
-      screen
-        .getAllByRole('link', { name: /Read the build/i })
-        .some((link) => link.getAttribute('href') === '/products/dragonglass'),
-    ).toBe(true);
+      screen.getAllByText(/for dogs, or anything 8 weeks out, it says to keep the simple guess/i)
+        .length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('link', { name: /Read the parts forecast/i }).getAttribute('href'),
+    ).toBe('/products/parts-forecast');
+    expect(screen.getByRole('link', { name: /Read Shelter Flow/i }).getAttribute('href')).toBe(
+      '/products/shelter-flow',
+    );
+    expect(latestSignal.links.map((link) => link.to)).toEqual([
+      '/products/parts-forecast',
+      '/products/shelter-flow',
+    ]);
   });
 
   it('states the CTX Motoworks role as part-time and leads it with building Attend', () => {
@@ -196,28 +210,31 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* The overlay menu renders only the first three flagships, so inserting a card
-     above Attend silently drops it out of the site owner's own menu. */
+     above Shelter Flow silently drops it out of the site owner's own menu. */
   it('keeps the overlay menu on the first three flagship products', () => {
     expect(flagshipProducts.slice(0, 3).map((p) => p.slug)).toEqual([
-      'oasis-race-control',
       'ctx-chat',
-      'diaz-on-demand',
+      'parts-forecast',
+      'shelter-flow',
     ]);
   });
 
-  /* The featured work follows the resume. The older builds keep their pages and
-     their /products rows, but nothing featured links to them. */
-  it('features the resume projects and keeps the retired builds reachable', () => {
+  /* The featured work is the owner's ordered list. The older builds keep their
+     pages and their /products rows, but nothing featured links to them. */
+  it('features the owner\'s nine projects in order and keeps the retired builds reachable', () => {
     expect(flagshipProducts.map((p) => p.slug)).toEqual([
-      'oasis-race-control',
       'ctx-chat',
-      'diaz-on-demand',
-      'diaz-martial-arts',
+      'parts-forecast',
+      'shelter-flow',
+      'redline',
+      'oasis-race-control',
       'track-tuner',
-      'dragonglass',
+      'hsnba',
+      'diaz-martial-arts',
+      'diaz-on-demand',
     ]);
 
-    const retired = ['draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
+    const retired = ['dragonglass', 'draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
     for (const slug of retired) {
       expect(products.some((product) => product.slug === slug)).toBe(true);
     }
@@ -304,11 +321,76 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: /^Notes\.$/ })).toBeTruthy();
   });
 
-  it('pitches software engineering roles in the footer on every page', () => {
-    renderApp('/products');
+  /* Every project is described on its own merits. Nothing on the site, the
+     footer included, talks about job searching, applications, interviews,
+     recruiters or hiring; the footer line is a plain invitation. The scan
+     covers the featured records, the home page copy and index.html, where the
+     positioning lives, rather than every page, because the research pages and
+     the OncoPath note use "interview" and "recruiting" in their own senses, and
+     Shelter Flow's "foster recruitment" is a shelter's word, not a job board's. */
+  const BANNED_LANGUAGE =
+    /\b(hiring|hired|hire|recruiter\w*|job[- ]?search\w*|job[- ]?application\w*|interview\w*|applicant\w*)\b/i;
 
-    const footer = within(screen.getByRole('contentinfo'));
-    expect(footer.getByText('Open to software engineering roles')).toBeTruthy();
+  it('keeps the footer to a plain invitation and the featured copy free of hiring language', () => {
+    renderApp('/');
+
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByText('Get in touch')).toBeTruthy();
+    expect(footer.textContent).not.toMatch(BANNED_LANGUAGE);
+    expect(document.querySelector('main').textContent).not.toMatch(BANNED_LANGUAGE);
+    expect(JSON.stringify(flagshipProducts)).not.toMatch(BANNED_LANGUAGE);
+    expect(JSON.stringify(latestSignal)).not.toMatch(BANNED_LANGUAGE);
+    expect(readFileSync('index.html', 'utf8')).not.toMatch(BANNED_LANGUAGE);
+  });
+
+  it('writes the featured records with plain hyphens, never an em dash', () => {
+    expect(JSON.stringify(flagshipProducts)).not.toContain('\u2014');
+    expect(JSON.stringify(latestSignal)).not.toContain('\u2014');
+  });
+
+  /* Every route names itself in the browser tab, and the home page keeps the
+     title index.html ships. Lazy pages are awaited because the title is set
+     by the page component once it has loaded. */
+  const PAGE_TITLES = [
+    ['/', SITE_TITLE],
+    ['/products', 'Work | Cody Johnson'],
+    ['/products/parts-forecast', 'Dealership Parts Demand Forecasting | Cody Johnson'],
+    ['/products/track-tuner/analysis', 'Trackday Tuner product analysis | Cody Johnson'],
+    ['/products/track-tuner/research', 'Trackday Tuner research | Cody Johnson'],
+    ['/products/track-tuner/session-compare', 'Session Compare | Cody Johnson'],
+    ['/products/diaz-on-demand/video-first', 'Video-first browse and watch | Cody Johnson'],
+    ['/notes', 'Notes | Cody Johnson'],
+    [
+      '/case-studies/oasis-multi-tenancy',
+      'One database or many: picking a tenancy model for a sim racing platform | Cody Johnson',
+    ],
+    ['/case-studies/oasis-multi-tenancy/diagrams', 'One database or many | Cody Johnson'],
+    [
+      '/case-studies/track-tuner-atomic-save/diagrams',
+      'The save that could half-happen | Cody Johnson',
+    ],
+    [
+      '/blog/mvp-sequencing-memory-before-intelligence',
+      'MVP sequencing: memory before intelligence | Cody Johnson',
+    ],
+    ['/this-page-does-not-exist', 'Page not found | Cody Johnson'],
+    ['/products/not-a-real-product', 'Page not found | Cody Johnson'],
+  ];
+
+  it.each(PAGE_TITLES)('titles %s as %s', async (path, title) => {
+    renderApp(path);
+    await waitFor(() => expect(document.title).toBe(title));
+  });
+
+  it('restores the home title after leaving a product page', async () => {
+    renderApp('/products/redline');
+    await waitFor(() => expect(document.title).toBe('Redline | Cody Johnson'));
+    fireEvent.click(within(document.querySelector('.page-hero')).getByRole('link', { name: 'Index' }));
+    await waitFor(() => expect(document.title).toBe(SITE_TITLE));
+  });
+
+  it('ships the index.html title as the hook\'s site title', () => {
+    expect(readFileSync('index.html', 'utf8')).toContain(`<title>${SITE_TITLE}</title>`);
   });
 
   it('exposes Notes in the site navigation', () => {
@@ -346,17 +428,36 @@ describe('portfolio routes and metadata', () => {
      links its deployment there too, so a product with no live app (Dragonglass)
      still has somewhere to send a reader. */
   const REPO_LINKED = {
-    'track-tuner': 'https://github.com/codyjohnsontx/trackday_tuner',
-    'oasis-race-control': 'https://github.com/codyjohnsontx/oasisRaceControl',
     'ctx-chat': 'https://github.com/codyjohnsontx/ctxconnect',
-    'diaz-on-demand': 'https://github.com/codyjohnsontx/DiazOnDemand',
+    'parts-forecast': 'https://github.com/codyjohnsontx/parts-forecast',
+    'shelter-flow': 'https://github.com/codyjohnsontx/shelter-flow',
+    redline: 'https://github.com/codyjohnsontx/redline',
+    'oasis-race-control': 'https://github.com/codyjohnsontx/oasisRaceControl',
+    'track-tuner': 'https://github.com/codyjohnsontx/trackday_tuner',
+    hsnba: 'https://github.com/codyjohnsontx/HSNBA',
     'diaz-martial-arts': 'https://github.com/codyjohnsontx/DiazMartialArts',
+    'diaz-on-demand': 'https://github.com/codyjohnsontx/DiazOnDemand',
     dragonglass: 'https://github.com/codyjohnsontx/dragonglass',
   };
+  /* Attend's link lands on its demo login page rather than a route that bounces
+     a signed-out visitor there, Trackday Tuner's drops straight into the demo,
+     and Diaz on Demand lives on its own subdomain everywhere. */
   const LIVE_LINKED = {
-    'track-tuner': 'https://trackday-tuner.vercel.app',
-    'diaz-on-demand': 'https://diaz-on-demand-diaz-ondemand-web.vercel.app',
+    'ctx-chat': 'https://ctxconnect.vercel.app/login',
+    'parts-forecast': 'https://parts-forecast.vercel.app',
+    'shelter-flow': 'https://shelter-flow.vercel.app',
+    'oasis-race-control': 'https://oasis-race-control.vercel.app',
+    'track-tuner': 'https://trackday-tuner.vercel.app/demo',
     'diaz-martial-arts': 'https://www.diazmartialarts.com',
+    'diaz-on-demand': 'https://ondemand.diazmartialarts.com',
+  };
+  /* Redline has no public app until its results page ships, and the HSNBA
+     scripts run inside the shelter's own system, so each says so where the
+     live link would be. Nothing on the site may still point at the retired
+     Diaz on Demand host. */
+  const LIVE_NOTED = {
+    redline: 'Results page coming soon',
+    hsnba: /Runs inside the shelter’s own ShelterManager account/,
   };
 
   products.forEach((product) => {
@@ -381,16 +482,117 @@ describe('portfolio routes and metadata', () => {
         expect(hero.getByRole('link', { name: /^Live at / }).getAttribute('href')).toBe(
           product.liveUrl,
         );
+        expect(product.liveNote).toBeUndefined();
       } else {
         expect(hero.queryByRole('link', { name: /^Live at / })).toBeNull();
       }
+      if (LIVE_NOTED[product.slug]) {
+        expect(product.liveUrl).toBeUndefined();
+        expect(hero.getByText(LIVE_NOTED[product.slug])).toBeTruthy();
+      } else {
+        expect(document.querySelector('.page-hero .pd-links__note')).toBeNull();
+      }
     });
+  });
+
+  it('points every live link at a host the site still uses', () => {
+    expect(JSON.stringify(allProducts)).not.toContain('diaz-on-demand-diaz-ondemand-web');
+    expect(JSON.stringify(allProducts)).not.toContain('ctxconnect.vercel.app/inbox');
   });
 
   it('says Diaz on Demand is live', () => {
     renderApp('/products/diaz-on-demand');
 
     expect(screen.getByText(/live with its library, sign-in, and premium paths/i)).toBeTruthy();
+  });
+
+  /* The parts forecast keeps real and simulated results apart. Every profit
+     figure on the page comes from made-up shops and has to say so in the same
+     bullet, and the verified accuracy numbers are the study's own. The
+     renamed `03` section is pinned too, so a study never reads as an MVP. */
+  it('labels every simulated parts-forecast result and keeps the verified numbers', () => {
+    renderApp('/products/parts-forecast');
+    const main = within(document.querySelector('main'));
+
+    expect(main.getByRole('heading', { name: 'What the test found' })).toBeTruthy();
+    expect(main.getByText(/03 Findings/)).toBeTruthy();
+    expect(main.queryByText('What ships first')).toBeNull();
+    expect(main.getByText(/MASE 1\.15 against Croston 1\.20, SBA 1\.18 and TSB 1\.16/)).toBeTruthy();
+    expect(
+      main.getByText(/TSB needs 2\.80 units per part against 2\.86 for the 12-month average and 3\.33 for Croston/),
+    ).toBeTruthy();
+    expect(main.getAllByText(/2,509/).length).toBeGreaterThan(0);
+    expect(main.getAllByText(/75% of part-months have no sale/).length).toBeGreaterThan(0);
+
+    const scope = document.getElementById('scope');
+    const bullets = [...scope.querySelectorAll('li')].map((node) => node.textContent);
+    bullets
+      .filter((text) => /\$/.test(text))
+      .forEach((text) => expect(text).toMatch(/^\d+Simulated shops only:/));
+    expect(bullets.some((text) => /\$3,632/.test(text))).toBe(true);
+    expect(main.getByText(/not a measured result/)).toBeTruthy();
+  });
+
+  /* Shelter Flow says where the simple guess wins, in the findings and in the
+     headline above them, and the two verdicts the owner asked to see stated
+     plainly are pinned by their own words. */
+  it('states where the Shelter Flow forecast loses to the simple guess', () => {
+    renderApp('/products/shelter-flow');
+    const main = within(document.querySelector('main'));
+
+    expect(
+      main.getByRole('heading', { name: 'Where the forecast earns its place, and where it does not' }),
+    ).toBeTruthy();
+    expect(main.getAllByText(/173,812 intakes/).length).toBeGreaterThan(0);
+    expect(main.getByText(/average miss of 26 animals against 33/)).toBeTruthy();
+    expect(main.getByText(/average miss of 40 against 47/)).toBeTruthy();
+    expect(main.getByText(/average miss of 43 against 52/)).toBeTruthy();
+    expect(
+      main.getByText(/"same as today" was closer than the forecast every time, so the dashboard says to keep using today’s count for dogs/),
+    ).toBeTruthy();
+    expect(main.getByText(/so the dashboard says not to plan 8 weeks out from this forecast/)).toBeTruthy();
+    expect(main.getAllByText(/frozen study, not a live forecast/i).length).toBeGreaterThan(0);
+  });
+
+  /* Redline publishes no judge score until its results page ships; the page
+     says the page is coming and carries only the repository link. */
+  it('holds Redline to its repository and a results-page note, with no scores', () => {
+    renderApp('/products/redline');
+    const hero = within(document.querySelector('.page-hero'));
+
+    expect(hero.getByText('Results page coming soon')).toBeTruthy();
+    expect(hero.queryByRole('link', { name: /^Live at / })).toBeNull();
+    expect(hero.getByRole('link', { name: /Source on GitHub/ }).getAttribute('href')).toBe(
+      'https://github.com/codyjohnsontx/redline',
+    );
+    expect(document.querySelector('main').textContent).not.toMatch(/\b(F1|precision|recall)\b[^.]*\d+(\.\d+)?%/);
+    expect(screen.getByRole('heading', { name: 'What exists today' })).toBeTruthy();
+  });
+
+  /* HSNBA moved from an engagement row to a product on the same slug, so the
+     case study and the note that point at `hsnba` land on the product page,
+     and the product page lists them back. */
+  it('links the HSNBA product to its case study and note, and back', () => {
+    const fromProduct = renderApp('/products/hsnba');
+    const main = within(document.querySelector('main'));
+    expect(main.getByRole('heading', { name: 'Two jobs, safe to run again' })).toBeTruthy();
+    expect(
+      main.getAllByRole('link', { name: /Correcting a shelter’s records inside the system it already had/i })
+        .map((link) => link.getAttribute('href')),
+    ).toContain('/case-studies/hsnba-automation-and-gis');
+    expect(
+      main.getAllByRole('link', { name: /Operational friction is product scope/i })
+        .map((link) => link.getAttribute('href')),
+    ).toContain('/blog/operational-friction-is-product-scope');
+
+    fromProduct.unmount();
+    renderApp('/case-studies/hsnba-automation-and-gis');
+    expect(
+      within(document.querySelector('main'))
+        .getByRole('link', { name: /HSNBA automation/i })
+        .getAttribute('href'),
+    ).toBe('/products/hsnba');
+    expect(engagements.map((engagement) => engagement.slug)).toEqual(['lambda-curry']);
   });
 
   /* Each product's `updates` array is its own feed, and the newest entry has to sit
@@ -430,6 +632,24 @@ describe('portfolio routes and metadata', () => {
       meta: 'Nov 10, 2026 · DiazOnDemand PR #52',
       title: 'Restyled the web app on one token set and a shared component library',
       url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/52',
+    },
+    {
+      slug: 'parts-forecast',
+      meta: 'Dec 10, 2026 · Docs',
+      title: 'Rewrote the README for a business reader and tested every quoted number',
+      url: 'https://github.com/codyjohnsontx/parts-forecast/commit/60a9049',
+    },
+    {
+      slug: 'shelter-flow',
+      meta: 'Dec 10, 2026 · Build',
+      title: 'Published the Austin forecast: frozen results, plain-language docs and an Evidence dashboard',
+      url: 'https://github.com/codyjohnsontx/shelter-flow/commit/905a59c',
+    },
+    {
+      slug: 'redline',
+      meta: 'Oct 28, 2026 · PR #7',
+      title: 'Widened the build backend bound for the current uv',
+      url: 'https://github.com/codyjohnsontx/redline/pull/7',
     },
   ];
 

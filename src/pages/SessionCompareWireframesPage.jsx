@@ -6,11 +6,13 @@ import {
   DIRECTION_B_HTML,
 } from '../content/sessionCompareWireframes';
 import './SessionCompareWireframesPage.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function SessionCompareWireframesPage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
   const [direction, setDirection] = useState('A');
+  usePageTitle(product?.slug === 'track-tuner' ? 'Session Compare wireframes' : undefined);
 
   if (!product || product.slug !== 'track-tuner') {
     return <Navigate to="/not-found" replace />;

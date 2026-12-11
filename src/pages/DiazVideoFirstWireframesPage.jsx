@@ -8,6 +8,7 @@ import {
   WIREFRAME_GROUPS,
 } from '../content/diazVideoFirstWireframes';
 import './DiazVideoFirstWireframesPage.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const PRODUCT_SLUG = 'diaz-on-demand';
 
@@ -88,6 +89,7 @@ export default function DiazVideoFirstWireframesPage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
 
+  usePageTitle(product?.slug === PRODUCT_SLUG ? 'Video-first wireframes' : undefined);
   if (!product || product.slug !== PRODUCT_SLUG) {
     return <Navigate to="/not-found" replace />;
   }

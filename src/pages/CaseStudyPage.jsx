@@ -6,6 +6,7 @@ import { getCaseStudyBySlug } from '../content/caseStudies';
 import { getRelatedForWriting } from '../content/writing';
 import RelatedLinks from '../components/RelatedLinks';
 import Shot from '../components/Shot';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 function CaseSection({ num, title, body }) {
   return (
@@ -328,6 +329,7 @@ export default function CaseStudyPage() {
   const { slug } = useParams();
   const study = getCaseStudyBySlug(slug);
 
+  usePageTitle(study?.title);
   if (!study) return <Navigate to="/not-found" replace />;
   const c = study;
   const s = c.sections;

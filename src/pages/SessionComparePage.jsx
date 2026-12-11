@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { getProductBySlug } from '../content/projects';
 import SESSION_COMPARE_SLIDES from '../content/sessionCompareSlides';
 import './SessionComparePage.css';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const SLIDE_WIDTH = 1920;
 const SLIDE_HEIGHT = 1080;
@@ -55,6 +56,7 @@ export default function SessionComparePage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
 
+  usePageTitle(product?.slug === 'track-tuner' ? 'Session Compare' : undefined);
   if (!product || product.slug !== 'track-tuner') {
     return <Navigate to="/not-found" replace />;
   }
