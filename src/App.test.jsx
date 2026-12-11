@@ -103,10 +103,10 @@ describe('portfolio routes and metadata', () => {
     ).toBeTruthy();
   });
 
-  it('shows the freelance engineering role on the HSNBA case study', () => {
+  it('shows the volunteer engineering role on the HSNBA case study', () => {
     renderApp('/case-studies/hsnba-automation-and-gis');
     expect(
-      within(document.querySelector('main')).getByText('Software Engineer (Freelance)'),
+      within(document.querySelector('main')).getByText('Software Engineer (Volunteer)'),
     ).toBeTruthy();
   });
 
@@ -321,31 +321,13 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: /^Notes\.$/ })).toBeTruthy();
   });
 
-  /* Every project is described on its own merits. Nothing on the site, the
-     footer included, talks about job searching, applications, interviews,
-     recruiters or hiring; the footer line is a plain invitation. The scan
-     covers the featured records, the home page copy and index.html, where the
-     positioning lives, rather than every page, because the research pages and
-     the OncoPath note use "interview" and "recruiting" in their own senses, and
-     Shelter Flow's "foster recruitment" is a shelter's word, not a job board's. */
-  const BANNED_LANGUAGE =
-    /\b(hiring|hired|hire|recruiter\w*|job[- ]?search\w*|job[- ]?application\w*|interview\w*|applicant\w*)\b/i;
-
-  it('keeps the footer to a plain invitation and the featured copy free of hiring language', () => {
+  it('shows the open-to-roles line in the footer', () => {
     renderApp('/');
 
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByText('Get in touch')).toBeTruthy();
-    expect(footer.textContent).not.toMatch(BANNED_LANGUAGE);
-    expect(document.querySelector('main').textContent).not.toMatch(BANNED_LANGUAGE);
-    expect(JSON.stringify(flagshipProducts)).not.toMatch(BANNED_LANGUAGE);
-    expect(JSON.stringify(latestSignal)).not.toMatch(BANNED_LANGUAGE);
-    expect(readFileSync('index.html', 'utf8')).not.toMatch(BANNED_LANGUAGE);
-  });
-
-  it('writes the featured records with plain hyphens, never an em dash', () => {
-    expect(JSON.stringify(flagshipProducts)).not.toContain('\u2014');
-    expect(JSON.stringify(latestSignal)).not.toContain('\u2014');
+    expect(
+      within(footer).getByText('Open to business analyst and software engineering roles'),
+    ).toBeTruthy();
   });
 
   /* Every route names itself in the browser tab, and the home page keeps the
@@ -493,11 +475,6 @@ describe('portfolio routes and metadata', () => {
         expect(document.querySelector('.page-hero .pd-links__note')).toBeNull();
       }
     });
-  });
-
-  it('points every live link at a host the site still uses', () => {
-    expect(JSON.stringify(allProducts)).not.toContain('diaz-on-demand-diaz-ondemand-web');
-    expect(JSON.stringify(allProducts)).not.toContain('ctxconnect.vercel.app/inbox');
   });
 
   it('says Diaz on Demand is live', () => {

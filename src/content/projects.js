@@ -462,7 +462,7 @@ const allProducts = [
       'Cats, 4 weeks ahead: beats every simple guess, with an average miss of 40 against 47',
       'All animals, 2 weeks ahead: beats every simple guess, with an average miss of 43 against 52',
       'Dogs, at 2, 4 and 8 weeks: "same as today" was closer than the forecast every time, so the dashboard says to keep using today’s count for dogs',
-      '8 weeks ahead, for any group: "same as this time last year" did as well or better, so the dashboard says not to plan 8 weeks out from this forecast',
+      '8 weeks ahead, for cats and for all animals: "same as this time last year" did as well or better, so the dashboard says not to plan 8 weeks out from this forecast',
       'All animals, 4 weeks ahead: not proven, because the forecast won overall only on the strength of 2021, when the guesses based on last year were copying 2020',
       'The 80% range held the truth 89% of the time from 2021, a little too wide, and only 50% of the time in 2020, when intake collapsed and the forecast was caught out',
       'A model card with intended use, limits, failure modes and the ethics of animal-outcome data: counts only, names and breeds never read, no prediction of the kind of outcome, and a high forecast treated as a call for capacity rather than for choosing which animals leave',
@@ -1101,7 +1101,7 @@ const allProducts = [
     accent: 'oklch(0.72 0.15 150)',
     liveNote: 'Runs inside the shelter’s own ShelterManager account, so there is nothing public to open',
     repoUrl: 'https://github.com/codyjohnsontx/HSNBA',
-    role: 'Software Engineer (Freelance)',
+    role: 'Software Engineer (Volunteer)',
     stack: ['Python', 'Selenium', 'python-dotenv', 'ShelterManager'],
     scopeLabel: 'What was built',
     scopeHeading: 'Two jobs, safe to run again',
@@ -1133,13 +1133,6 @@ const allProducts = [
       'Keep the scripts working as the vendor changes its pages. Browser automation breaks when a page does, and an API would be the long-run approach if ShelterManager ever exposes one to the shelter. Until then the next backlog is another report-driven job in the same shape, with the same state checks before every write.',
     standaloneMockStatus: 'planned',
     updates: [
-      {
-        date: 'Oct 30, 2026',
-        tag: 'PR #2',
-        title: 'Removed a committed run log and ignored log files',
-        url: 'https://github.com/codyjohnsontx/HSNBA/pull/2',
-        body: 'A debug log from one October 2024 run had been committed to the public repository and carried one shelter record name. It was deleted in an ordinary commit, with no history rewrite, and log files are now ignored.',
-      },
       {
         date: 'Oct 29, 2026',
         tag: 'PR #1',

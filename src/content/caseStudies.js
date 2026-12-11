@@ -420,8 +420,8 @@ export const caseStudies = [
     slug: 'hsnba-automation-and-gis',
     subjects: ['hsnba'],
     company: 'Humane Society of New Braunfels Area (HSNBA)',
-    timeframe: 'Freelance automation work, 2024 - 2025',
-    role: 'Software Engineer (Freelance)',
+    timeframe: 'Volunteer automation work, 2024 - 2025',
+    role: 'Software Engineer (Volunteer)',
     team: 'Shelter staff who run ShelterManager day to day',
     title: 'Correcting a shelter’s records inside the system it already had',
     tagline:
