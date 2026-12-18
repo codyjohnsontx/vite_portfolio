@@ -290,8 +290,10 @@ commits unreviewed.
 `.hero__title` in `src/styles/pages.css` overrides the leading it would otherwise inherit
 from the shared `.display` rule in `src/styles/signal.css`. That override is deliberate and
 load-bearing - read the comment on the rule before touching either number, and do not
-"unify" it back onto `.display`, which is worn by 10+ headings that are upright and mostly
-single-line and so never collide.
+"unify" it back onto `.display`, which is worn by 10+ headings. The hero is the only known
+all-italic two-line display headline, and the only one where a descender meets the next line's
+tittle; other `.display` headings may contain italic spans, and some wrap, but they do not
+collide. Leave shared `.display` unchanged unless those headings are explicitly re-tested.
 
 Three things the markup does not say out loud:
 

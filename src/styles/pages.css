@@ -57,9 +57,11 @@
    0.26em below the baseline - at .display's 0.87 that leaves only 0.05em between
    it and the tittle of the "i" in "shipped" sitting directly beneath, which reads
    as one smudged mark at display size. 0.92 doubles the clearance to 0.10em and
-   is still tighter than every other heading on the site. The .display headings
-   elsewhere are upright and mostly single-line, so they never collide - leave
-   that rule alone. */
+   is still tighter than every other heading on the site. The hero is the only
+   known all-italic two-line display headline, and the only one where a descender
+   meets the next line's tittle. Other .display headings may contain italic spans,
+   and some wrap, but they do not collide - leave that rule alone unless those
+   headings are explicitly re-tested. */
 .hero__title {
   font-size: clamp(3rem, 9.4vw, 10rem);
   line-height: 0.92;
