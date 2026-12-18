@@ -202,7 +202,12 @@ button {
 
 .display {
   font-size: clamp(3.4rem, 11.5vw, 12.5rem);
-  line-height: 0.87;
+  /* Set for the headings that wrap. At 0.87 a descender on one line ran into
+     the ascender or capital beneath it on six pages, by up to 0.14em ("g" over
+     "h"). 1.02 is about the tightest leading that keeps every pair of lines
+     apart from 390px to 1920px, so re-measure the wrapped headings before
+     tightening it. .hero__title and .site-footer__headline set their own. */
+  line-height: 1.02;
   letter-spacing: -0.035em;
 }
 
