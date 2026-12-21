@@ -137,7 +137,7 @@ const allProducts = [
       'Deactivation and role changes that land on the next request instead of waiting for a session to expire',
       'Twilio SMS/MMS send and receive routes with webhook signature verification, opt-in/opt-out handling, and delivery failure alerts',
       'SMS consent recorded as an append-only ledger, with every outbound text passing through one send gate that refuses without a current grant',
-      'Production-ready deployment structure with Vercel, Neon Postgres, Prisma, and Auth.js',
+      'Deployment setup with Vercel, Neon Postgres, Prisma, and NextAuth, running as a public demo on seeded data',
       'Tests written against the behavior that would actually cost something: a revoked session losing access on the next request, the demo spend cap holding, message delivery, and role-based access to a conversation',
     ],
     evidenceSignal:
