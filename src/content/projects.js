@@ -1720,7 +1720,7 @@ const allProducts = [
     problem:
       'ClinicalTrials.gov records are public but written for researchers. Eligibility criteria, phases, and endpoints are hard for patients to parse, so relevant trials never make it into the appointment conversation.',
     coreWorkflow: [
-      'Enter basic context only: cancer type, age group, and location. Never records or identifiers.',
+      'Enter a cancer type, age group, and location, with optional stage, biomarkers, and prior treatments. No account and no name.',
       'Search public ClinicalTrials.gov records and open a trial to read a plain-English explanation: why it may be relevant, possible eligibility concerns, what information is missing, and questions to ask the oncology team.',
       'Explanations run behind a safety validator with a deterministic source-grounded fallback when the model is unavailable or its output fails checks.',
       'Save trials to a printable doctor discussion sheet, stored in the browser only.',
@@ -1728,7 +1728,7 @@ const allProducts = [
     mvpScope: [
       'ClinicalTrials.gov v2 API search with plain-English trial explanations',
       'Safety validator with a deterministic source-grounded fallback',
-      'Printable doctor discussion sheet and saved searches in localStorage, so no PHI is collected',
+      'Printable doctor discussion sheet and saved searches in localStorage, with no account',
       'Deliberate non-goals: no diagnosis, no treatment advice, no eligibility confirmation, no enrollment recommendations',
       'Faithfulness evaluation harness with a second-model judge and human calibration',
     ],
@@ -1769,7 +1769,7 @@ const allProducts = [
         tag: 'Deploy',
         title: 'Deployed OncoPath to production',
         url: 'https://onco-path.vercel.app',
-        body: 'OncoPath is now live and free at onco-path.vercel.app, deployed on Vercel with the repo connected for automatic deploys. Anyone can search public ClinicalTrials.gov records, read plain-English explanation notes, and print a discussion sheet. No accounts, no PHI collected, and the eval faithfulness number is still reported but not trusted.',
+        body: 'OncoPath is now live and free at onco-path.vercel.app, deployed on Vercel with the repo connected for automatic deploys. Anyone can search public ClinicalTrials.gov records, read plain-English explanation notes, and print a discussion sheet. No account and no name. Saved searches and the discussion sheet stay in the browser. A search itself goes to the app’s server and on to ClinicalTrials.gov, and the cancer type and age group go to the model provider that writes the explanation. No privacy or HIPAA review has been done. The eval faithfulness number is still reported but not trusted.',
       },
       {
         date: 'Current',
@@ -1783,7 +1783,7 @@ const allProducts = [
         tag: 'Prototype',
         title: 'Working prototype of the trial explainer and discussion sheet',
         url: 'https://github.com/codyjohnsontx/ocnoPath',
-        body: 'The first working build, run locally before it was deployed. Searches public ClinicalTrials.gov records, explains each trial in plain English behind a safety validator with a deterministic fallback, and saves trials to a printable doctor discussion sheet. Context stays in the browser, so the app collects no protected health information by design.',
+        body: 'The first working build, run locally before it was deployed. Searches public ClinicalTrials.gov records, explains each trial in plain English behind a safety validator with a deterministic fallback, and saves trials to a printable doctor discussion sheet. The discussion sheet stays in the browser.',
       },
     ],
   },
