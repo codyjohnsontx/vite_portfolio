@@ -320,10 +320,10 @@ export const caseStudies = [
     impactHighlights: [
       "Code that needs a schema the database doesn't have never gets published against it.",
       'It only looks. It never applies anything.',
-      'The gate is 261 lines, most of them the error message.',
+      'The gate is about 300 lines, nearly half of them comments.',
     ],
     featuredOutcome:
-      'The gate is 261 lines, most of them the error message. What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
+      'The gate is about 300 lines, nearly half of them comments. What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
     sections: {
       context:
         "Diaz on Demand's API was deployed early, while the product was still being built and tested. For a month, health checks passed, the catalogue loaded, webhooks arrived, and everything that ran was a read. Then the first real sign-in attempt returned 500, and it took a while to find out why, because the first two explanations were wrong. It wasn't the auth keys and it wasn't the connection pooler. It was the database: five migrations had never reached it, the oldest from 1 August. Reads had worked that whole month because reads only touch old, stable schema. Sign-in was the first write anything had attempted, and it hit the gap immediately.",
@@ -347,7 +347,7 @@ export const caseStudies = [
         "Measured on 6.19.2 against Postgres 17, it applied the migration and reported success, leaving the same migration recorded twice under different names. So for that particular failure, the gate isn't belt-and-braces over something Prisma already catches. It's the only check there is.",
       ],
       outcomes: [
-        'The gate is 261 lines, most of them the error message.',
+        'The gate is about 300 lines, nearly half of them comments.',
         'What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
       ],
     },

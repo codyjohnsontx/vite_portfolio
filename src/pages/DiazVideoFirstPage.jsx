@@ -170,10 +170,11 @@ export default function DiazVideoFirstPage() {
             </div>
             <p className="dvb-thread">
               <b>The thread</b>
-              All four landed with no database change. The two that could have forced one &mdash;
-              where a lesson&rsquo;s thumbnail comes from, and what picture a course row uses
-              &mdash; both went the derived way. Lesson, course, and program are untouched, so
-              none of this work has to queue behind a migration.
+              None of the four is built yet; the drawings are the proposal. As drawn, none needs a
+              database change: the two that could have forced one, where a lesson&rsquo;s
+              thumbnail comes from and what picture a course row uses, both go the derived way.
+              Lesson, course, and program stay untouched, so none of this work has to queue behind
+              a migration.
             </p>
           </section>
 

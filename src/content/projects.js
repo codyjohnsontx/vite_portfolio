@@ -1335,17 +1335,17 @@ const allProducts = [
       'Expo / React Native',
     ],
     oneLiner:
-      'Subscription training platform for structured martial arts courses across affiliate schools, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
+      'Subscription training platform for structured courses at one martial arts school, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
     audience:
       'Martial arts students, coaches, and admins who need premium training content with clear progression and access control.',
     jtbd:
       'When members train outside the gym, they need structured lessons and progress continuity while admins need scalable publishing control.',
     problem:
-      'Without a dedicated learning product, premium training content is hard to organize, monetize, and scale across schools.',
+      'Without a dedicated learning product, premium training content is hard to organize, monetize, and scale.',
     coreWorkflow: [
       'Member signs in and receives entitlement-based access. On mobile, that is an emailed code rather than a password, landing in the app shell.',
       'Learner enters a structured program and progresses through course lessons.',
-      'Video playback and progress state remain synced across sessions. Playback runs from a signed URL, so the underlying video identifier for a paid lesson never leaves the server, and a lesson that has not been filmed says so instead of opening a player that fails.',
+      'Video playback and progress state remain synced across sessions. Playback for a paid lesson runs from a signed URL, its playback id is withheld from anyone who is not signed in and entitled, and a lesson that has not been filmed says so instead of opening a player that fails.',
       'Billing events move access in both directions: a resubscribe restores it, a refund or chargeback removes it, a won dispute gives it back, and access granted by hand is protected from being overwritten.',
       'Admins publish and manage course content while subscriptions stay gated through billing rules.',
     ],
@@ -1361,7 +1361,7 @@ const allProducts = [
     evidenceSignal:
       'Auth, entitlement, Stripe, and Mux are integrated, so this is a working subscription product rather than a static content library. The latest cycle went after the paths where money moves and access does not follow: a returning customer who cancelled and resubscribed used to pay and receive nothing, refunds and chargebacks left access switched on, a member who won a chargeback dispute stayed locked out for good, and two simultaneous checkouts could double-charge. It also closed a developer authentication bypass that depended on a single environment variable nothing in the repo set, took the paid lesson video identifiers out of the payloads served to anyone who asked, leaving a signed URL as the only handle a member gets, and replaced the hard playback error on lessons that were never filmed with a state that says so. A mobile app has started as well: an emailed sign-in code and an app shell, running on the Expo SDK that store-installed Expo Go actually accepts. The web app is live at its library landing; there is no measured retention result yet.',
     nextStep:
-      'Fill the catalogue and run real payments through the proven billing paths. Onboarding and retention patterns across affiliate school cohorts, and the broader multi-academy LMS controls, can only be validated once members are paying.',
+      'Fill the catalogue and run real payments through the proven billing paths. Onboarding and retention patterns can only be validated once members are paying.',
     standaloneMockStatus: 'in-progress',
     visualAssets: {
       note:
@@ -1390,7 +1390,7 @@ const allProducts = [
         eyebrow: 'Design brief · Browse & watch',
         title: 'Video-first browse and watch',
         summary:
-          'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and all four landed with no database change.',
+          'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review. None is built yet; the drawings are the proposal.',
         links: [
           { label: 'Read the brief', href: '/products/diaz-on-demand/video-first' },
           {

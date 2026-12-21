@@ -727,7 +727,8 @@ describe('portfolio routes and metadata', () => {
     expect(main.getByText(/What picture does a course row use\?/)).toBeTruthy();
     expect(main.getByText(/Do unfilmed lessons appear in the library\?/)).toBeTruthy();
     expect(main.getByText(/Which typeface\?/)).toBeTruthy();
-    expect(main.getByText(/All four landed with no database change/i)).toBeTruthy();
+    expect(main.getByText(/None of the four is built yet; the drawings are the proposal/i)).toBeTruthy();
+    expect(main.queryByText(/All four landed/i)).toBeNull();
 
     /* One call is still the owner's and is not answered here. Pinned so a later
        copy pass cannot quietly resolve it. */
