@@ -32,7 +32,7 @@ export const profile = {
     {
       stat: 'Diaz on Demand',
       title: 'Subscription training architecture',
-      body: 'Built around memberships, progression, entitlement, Stripe billing, and Mux delivery so structured training scales beyond a single gym.',
+      body: 'Built around memberships, progression, entitlement, Stripe billing, and Mux delivery for one martial arts school.',
     },
     {
       stat: 'Strava concept',
