@@ -124,7 +124,7 @@ const PROOF = [
   },
   {
     label: 'Verified by tests',
-    body: 'Oasis Race Control is verified with 373 xUnit and 1,082 TypeScript tests. In CI, every pull request runs a 33-case RAG evaluation on Trackday Tuner and real-database billing tests on Diaz on Demand, and both forecasting studies are scored only on months and dates their methods never saw.',
+    body: 'Oasis Race Control runs 339 xUnit tests on the rig agent, 34 on its recorder, and 1,082 TypeScript tests on the web app, 207 of them against a real Postgres, all in CI. Every pull request also runs a 33-case RAG evaluation on Trackday Tuner and real-database billing tests on Diaz on Demand, and both forecasting studies are scored only on months and dates their methods never saw.',
   },
 ];
 
