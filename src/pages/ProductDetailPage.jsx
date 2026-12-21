@@ -161,7 +161,7 @@ export default function ProductDetailPage() {
               other place to carry these, so they sit in the hero for every
               product rather than only under the image. `liveNote` is the plain
               line a product with no public app shows in the live link's place,
-              such as a results page that is still being finished. */}
+              such as a results dashboard that is not yet hosted. */}
           {p.liveUrl || p.repoUrl || p.liveNote ? (
             <div
               className="pd-links"
