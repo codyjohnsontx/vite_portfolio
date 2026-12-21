@@ -605,7 +605,7 @@ const allProducts = [
         tag: 'PR #8',
         title: 'Added a results dashboard, an export command and a recorded Claude judge',
         url: 'https://github.com/codyjohnsontx/redline/pull/8',
-        body: 'A static dashboard reads tables that a new export command writes from committed eval runs, and a test fails if those tables or the README’s results block drift from what the engine computes. Eight lawful look-alike records were added so over-blocking can be measured, the owner signed off the labels on all 20 records, and a Claude Haiku judge was run once and saved as a recording the offline judge replays. That run agreed with every label, but 9 of the 12 records that are not allow also appear in the label guide the judge is prompted with, so it checks the harness rather than scoring unseen text. The dashboard is not hosted yet.',
+        body: 'A static dashboard reads tables that a new export command writes from committed eval runs, and a test fails if those tables or the README’s results block drift from what the engine computes. Eight lawful look-alike records were added so over-blocking can be measured, the owner signed off the labels on all 20 records, and a Claude Haiku judge was run once and saved as a recording the offline judge replays. 9 of the 12 records that are not allow also appear in the label guide the judge is prompted with, so that run checks the harness rather than scoring unseen text, and no score from it is given here. The dashboard is not hosted yet.',
       },
       {
         date: 'Oct 28, 2026',
