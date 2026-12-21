@@ -574,7 +574,7 @@ const allProducts = [
     jtbd:
       'When an assistant answers people in a regulated or safety-sensitive setting, the team needs to know how often its guardrail blocks what it should, lets through what it should, and overblocks, measured on records the judge was never tuned on.',
     problem:
-      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine. Today it is an evaluation harness for guardrail judges with one target and 20 labelled records, scored with per-category precision, recall and F1 with confidence intervals, confusion matrices and an overblock rate. A regression gate and held-back splits are the next build.',
+      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine. Today it is an evaluation harness for guardrail judges with one target and 20 labelled records, scored with per-category precision, recall and F1 with confidence intervals, confusion matrices and an overblock rate. A regression gate and held-back splits are part of the next build.',
     coreWorkflow: [
       'A target starts with a label guide. The Fair Housing guide defines twelve categories and the rules each record points to, each rule tied to the statute, regulation or guidance it rests on, with the same rules and citations kept as data beside it. It is a demonstration against published guidance, not legal advice.',
       'Every dataset record is one JSON object per line against a schema, and the validate command checks each file: every category, secondary category, guide rule and citation has to exist in the target’s category file, every seed a record derives from has to be present, and errors print as file, line, field and problem.',
@@ -595,7 +595,7 @@ const allProducts = [
     evidenceSignal:
       'The engine, the schema, the Fair Housing guide, three judges and a results dashboard exist, and the offline parts are tested in CI.',
     nextStep:
-      'Host the results dashboard. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe.',
+      'Host the results dashboard. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe. A regression gate and held-back splits are part of that same build.',
     standaloneMockStatus: 'planned',
     updates: [
       {
