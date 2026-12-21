@@ -433,12 +433,12 @@ describe('portfolio routes and metadata', () => {
     'diaz-martial-arts': 'https://www.diazmartialarts.com',
     'diaz-on-demand': 'https://ondemand.diazmartialarts.com',
   };
-  /* Redline has no public app until its results page ships, and the HSNBA
+  /* Redline has no public app until its results dashboard is hosted, and the HSNBA
      scripts run inside the shelter's own system, so each says so where the
      live link would be. Nothing on the site may still point at the retired
      Diaz on Demand host. */
   const LIVE_NOTED = {
-    redline: 'Results page coming soon',
+    redline: 'Results dashboard built, not yet hosted',
     hsnba: /Runs inside the shelter’s own ShelterManager account/,
   };
 
@@ -531,13 +531,14 @@ describe('portfolio routes and metadata', () => {
     expect(main.getAllByText(/frozen study, not a live forecast/i).length).toBeGreaterThan(0);
   });
 
-  /* Redline publishes no judge score until its results page ships; the page
-     says the page is coming and carries only the repository link. */
-  it('holds Redline to its repository and a results-page note, with no scores', () => {
+  /* Redline states no judge score: its one model score was measured on records
+     that also appear in the judge's prompt. The page says the dashboard is not
+     hosted and carries only the repository link. */
+  it('holds Redline to its repository and a results-dashboard note, with no scores', () => {
     renderApp('/products/redline');
     const hero = within(document.querySelector('.page-hero'));
 
-    expect(hero.getByText('Results page coming soon')).toBeTruthy();
+    expect(hero.getByText('Results dashboard built, not yet hosted')).toBeTruthy();
     expect(hero.queryByRole('link', { name: /^Live at / })).toBeNull();
     expect(hero.getByRole('link', { name: /Source on GitHub/ }).getAttribute('href')).toBe(
       'https://github.com/codyjohnsontx/redline',
@@ -623,9 +624,9 @@ describe('portfolio routes and metadata', () => {
     },
     {
       slug: 'redline',
-      meta: 'Oct 28, 2026 · PR #7',
-      title: 'Widened the build backend bound for the current uv',
-      url: 'https://github.com/codyjohnsontx/redline/pull/7',
+      meta: 'Dec 10, 2026 · PR #8',
+      title: 'Added a results dashboard, an export command and a recorded Claude judge',
+      url: 'https://github.com/codyjohnsontx/redline/pull/8',
     },
   ];
 

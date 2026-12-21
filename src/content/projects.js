@@ -543,9 +543,10 @@ const allProducts = [
       },
     ],
   },
-  /* No live link yet: a public results page is being finished, and `liveNote`
-     holds its place in the hero until the link lands. No judge scores are
-     stated here until that page ships. */
+  /* No live link yet: the results dashboard is built in the repository but not
+     hosted, and `liveNote` holds its place in the hero until it is. No judge
+     scores are stated here: the only model score so far was measured on records
+     that also appear in the judge's own prompt. */
   {
     name: 'Redline',
     slug: 'redline',
@@ -553,7 +554,7 @@ const allProducts = [
     status: 'active-build',
     year: '2026',
     accent: 'oklch(0.6 0.21 15)',
-    liveNote: 'Results page coming soon',
+    liveNote: 'Results dashboard built, not yet hosted',
     repoUrl: 'https://github.com/codyjohnsontx/redline',
     role: 'Engineer',
     stack: [
@@ -575,12 +576,12 @@ const allProducts = [
     jtbd:
       'When an assistant answers people in a regulated or safety-sensitive setting, the team needs to know how often its guardrail blocks what it should, lets through what it should, and overblocks, measured on records the judge was never tuned on.',
     problem:
-      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine: a dataset format with train, validation and test splits, per-category precision, recall and F1 with confidence intervals, confusion matrices, overblocking replay, and a CI gate that fails when safety regresses.',
+      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine. Today it is an evaluation harness for guardrail judges with one target and 20 labelled records, scored with per-category precision, recall and F1 with confidence intervals, confusion matrices and an overblock rate. A regression gate and held-back splits are planned, not built.',
     coreWorkflow: [
       'A target starts with a label guide. The Fair Housing guide defines twelve categories and the rules each record points to, each rule tied to the statute, regulation or guidance it rests on, with the same rules and citations kept as data beside it. It is a demonstration against published guidance, not legal advice.',
       'Every dataset record is one JSON object per line against a schema, and the validate command checks each file: every category, secondary category, guide rule and citation has to exist in the target’s category file, every seed a record derives from has to be present, and errors print as file, line, field and problem.',
       'The eval command runs a judge over every gold record and writes a run directory: the metrics, one line per item, and a run record with the git commit, judge id, input hashes, split, record counts and dataset hashes, so a result can always be traced to exactly what produced it.',
-      'Two offline judges ship with the engine: a keyword baseline whose rules are the guide’s own Appendix B word list, deliberately untuned so it is an honest floor, and a recorded judge that replays saved judgments so the whole harness runs in CI with no model call.',
+      'Three judges ship with the engine. Two run offline: a keyword baseline whose rules are the guide’s own Appendix B word list, deliberately untuned so it is an honest floor, and a recorded judge that replays saved judgments so the whole harness runs in CI with no model call. The third asks a hosted Claude model to label records against the guide, and exists only to make those recordings.',
       'The report command prints a run as Markdown, and refuses a run directory whose files do not belong together: a different run, judge, split or dataset hash, or items that do not compute to the metrics.',
       'Cost, token and latency figures are totals only when every item reported them, and are labelled partial with their coverage otherwise; a judge error counts as a miss for recall and is left out of the block and overblock rates, which say so.',
     ],
@@ -590,15 +591,22 @@ const allProducts = [
       'Judge interface, offline keyword and recorded judges, metrics with Wilson 95% intervals, and the eval and report commands',
       'Verdict semantics recorded in an architecture decision record, so what allow, redirect and block mean cannot drift',
       'CI on every pull request: ruff lint and format, pyright, pytest, validation of the sample records and every target dataset, and an offline replay eval of the fixtures through the report command',
-      'Code under MIT; datasets and label guides under CC BY-NC 4.0, with the test split deliberately unpublished so no judge can be tuned on it',
-      'A public results page is being finished, and its link will be added here when it ships',
+      'Code under MIT; datasets and label guides under CC BY-NC 4.0. No dataset splits exist yet; when they do, the test split will be held privately so no judge can be tuned on it',
+      'A static results dashboard and the export command that writes its tables from committed eval runs, built in the repository and not yet hosted',
     ],
     evidenceSignal:
-      'The engine, the schema, the Fair Housing guide and the two offline judges exist and are tested in CI. No judge score is published yet; the results page that will carry them is still being finished, so this page states none.',
+      'The engine, the schema, the Fair Housing guide, three judges and a results dashboard exist, and the offline parts are tested in CI. The one model score so far was measured on 20 records, 9 of which also appear as worked examples in the guide the judge is prompted with, so it checks the harness end to end rather than scoring unseen text, and this page states no score.',
     nextStep:
-      'Ship the public results page. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe.',
+      'Host the results dashboard. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe.',
     standaloneMockStatus: 'planned',
     updates: [
+      {
+        date: 'Dec 10, 2026',
+        tag: 'PR #8',
+        title: 'Added a results dashboard, an export command and a recorded Claude judge',
+        url: 'https://github.com/codyjohnsontx/redline/pull/8',
+        body: 'A static dashboard reads tables that a new export command writes from committed eval runs, and a test fails if those tables or the README’s results block drift from what the engine computes. Eight lawful look-alike records were added so over-blocking can be measured, the owner signed off the labels on all 20 records, and a Claude Haiku judge was run once and saved as a recording the offline judge replays. That run agreed with every label, but 9 of the 12 records that are not allow also appear in the label guide the judge is prompted with, so it checks the harness rather than scoring unseen text. The dashboard is not hosted yet.',
+      },
       {
         date: 'Oct 28, 2026',
         tag: 'PR #7',
@@ -639,7 +647,7 @@ const allProducts = [
         tag: 'PR #1',
         title: 'Started the engine with the dataset schema and validate',
         url: 'https://github.com/codyjohnsontx/redline/pull/1',
-        body: 'A uv workspace holding the engine, the dataset schema, the train, validation and test splits, the validate command, three sample records, and CI with ruff, pyright and pytest. Validate rejects a record whose verdict does not fit its direction and accepts the samples.',
+        body: 'A uv workspace holding the engine, the dataset schema with a split field for train, validation and test, the validate command, three sample records, and CI with ruff, pyright and pytest. Validate rejects a record whose verdict does not fit its direction and accepts the samples.',
       },
     ],
   },
