@@ -969,7 +969,11 @@ describe('portfolio routes and metadata', () => {
     expect(
       screen.getByText(/plain-English explanations of public clinical trials/i),
     ).toBeTruthy();
-    expect(screen.getAllByText(/no PHI/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(
+        /No account and no name\. Saved searches and the discussion sheet stay in the browser\. A search itself goes to the app’s server and on to ClinicalTrials\.gov, and the cancer type and age group go to the model provider that writes the explanation\. No privacy or HIPAA review has been done\./,
+      ),
+    ).toBeTruthy();
     const evalUpdateLink = screen.getByRole('link', {
       name: 'Built an accuracy-evaluation harness and a faithfulness judge',
     });
@@ -1012,7 +1016,30 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getAllByText(/0 percent usable/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/67/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/n=6/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/sidesteps HIPAA by design/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(
+        /A search itself goes to the app’s server and on to ClinicalTrials\.gov, and the cancer type and age group go to the model provider that writes the explanation\. No privacy or HIPAA review has been done\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('No accounts, local saves')).toBeTruthy();
+  });
+
+  // OncoPath sends each search to its server, so neither claim can come back on a page about it.
+  it.each([
+    '/',
+    '/products',
+    '/products/oncopath',
+    '/products/oncopath/analysis',
+    '/notes',
+    '/blog/is-an-ai-medical-summary-lying-to-you',
+  ])('never claims on %s that no PHI is collected or that HIPAA is sidestepped', (path) => {
+    const { container } = renderApp(path);
+
+    expect(screen.getAllByRole('heading').length).toBeGreaterThan(0);
+    const alts = [...container.querySelectorAll('img[alt]')].map((img) => img.alt).join(' ');
+    expect(`${container.textContent} ${alts}`).not.toMatch(
+      /\bno[- ]PHI\b|\bno protected health information\b|sidesteps? HIPAA/i,
+    );
   });
 
   /* The "Why this matters" box on every analysis page. It shipped as
