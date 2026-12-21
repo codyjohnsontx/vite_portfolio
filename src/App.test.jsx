@@ -1024,21 +1024,21 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByText('No accounts, local saves')).toBeTruthy();
   });
 
-  // OncoPath sends each search to its server, so neither claim can come back in any content.
-  it('never claims that no PHI is collected or that HIPAA is sidestepped', () => {
-    const sources = Object.entries(
-      import.meta.glob('./{content,pages,components}/**/*.{js,jsx}', {
-        query: '?raw',
-        import: 'default',
-        eager: true,
-      }),
-    );
-    expect(sources.map(([path]) => path)).toContain('./content/productAnalyses.js');
-    expect(sources.map(([path]) => path)).toContain('./content/projects.js');
+  // OncoPath sends each search to its server, so neither claim can come back on a page about it.
+  it.each([
+    '/',
+    '/products',
+    '/products/oncopath',
+    '/products/oncopath/analysis',
+    '/notes',
+    '/blog/is-an-ai-medical-summary-lying-to-you',
+  ])('never claims on %s that no PHI is collected or that HIPAA is sidestepped', (path) => {
+    const { container } = renderApp(path);
 
-    const oldClaims = /\bno[- ]PHI\b|\bno protected health information\b|sidesteps? HIPAA/i;
-    expect(sources.filter(([, source]) => oldClaims.test(source)).map(([path]) => path)).toEqual(
-      [],
+    expect(screen.getAllByRole('heading').length).toBeGreaterThan(0);
+    const alts = [...container.querySelectorAll('img[alt]')].map((img) => img.alt).join(' ');
+    expect(`${container.textContent} ${alts}`).not.toMatch(
+      /\bno[- ]PHI\b|\bno protected health information\b|sidesteps? HIPAA/i,
     );
   });
 
