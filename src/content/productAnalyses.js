@@ -249,7 +249,7 @@ export const productAnalyses = [
       secondary:
         'Managers and admin users reviewing response coverage, unread backlog, overdue follow-ups, and department exceptions.',
       buyer:
-        'The dealership GM or ownership team, planned as a single-store internal rollout before any broader expansion.',
+        'The dealership GM or ownership team, with a single-store internal rollout planned before any broader expansion.',
     },
     currentWorkflow: [
       'Customer communication is spread across dealer texting tools, personal phones, phone calls, email, and DMS notes.',

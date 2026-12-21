@@ -1085,7 +1085,7 @@ describe('portfolio routes and metadata', () => {
         ],
         [
           'Buyer',
-          'The dealership GM or ownership team, planned as a single-store internal rollout before any broader expansion.',
+          'The dealership GM or ownership team, with a single-store internal rollout planned before any broader expansion.',
         ],
       ],
     },
