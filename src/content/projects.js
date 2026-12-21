@@ -543,10 +543,8 @@ const allProducts = [
       },
     ],
   },
-  /* No live link yet: the results dashboard is built in the repository but not
-     hosted, and `liveNote` holds its place in the hero until it is. No judge
-     scores are stated here: the only model score so far was measured on records
-     that also appear in the judge's own prompt. */
+  /* No live link: `liveNote` names the results dashboard built in the
+     repository in the live link's place. No judge scores are stated here. */
   {
     name: 'Redline',
     slug: 'redline',
@@ -554,7 +552,7 @@ const allProducts = [
     status: 'active-build',
     year: '2026',
     accent: 'oklch(0.6 0.21 15)',
-    liveNote: 'Results dashboard built, not yet hosted',
+    liveNote: 'A static results dashboard built from committed eval runs',
     repoUrl: 'https://github.com/codyjohnsontx/redline',
     role: 'Engineer',
     stack: [
@@ -576,7 +574,7 @@ const allProducts = [
     jtbd:
       'When an assistant answers people in a regulated or safety-sensitive setting, the team needs to know how often its guardrail blocks what it should, lets through what it should, and overblocks, measured on records the judge was never tuned on.',
     problem:
-      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine. Today it is an evaluation harness for guardrail judges with one target and 20 labelled records, scored with per-category precision, recall and F1 with confidence intervals, confusion matrices and an overblock rate. A regression gate and held-back splits are planned, not built.',
+      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine. Today it is an evaluation harness for guardrail judges with one target and 20 labelled records, scored with per-category precision, recall and F1 with confidence intervals, confusion matrices and an overblock rate. A regression gate and held-back splits are the next build.',
     coreWorkflow: [
       'A target starts with a label guide. The Fair Housing guide defines twelve categories and the rules each record points to, each rule tied to the statute, regulation or guidance it rests on, with the same rules and citations kept as data beside it. It is a demonstration against published guidance, not legal advice.',
       'Every dataset record is one JSON object per line against a schema, and the validate command checks each file: every category, secondary category, guide rule and citation has to exist in the target’s category file, every seed a record derives from has to be present, and errors print as file, line, field and problem.',
@@ -591,11 +589,11 @@ const allProducts = [
       'Judge interface, offline keyword and recorded judges, metrics with Wilson 95% intervals, and the eval and report commands',
       'Verdict semantics recorded in an architecture decision record, so what allow, redirect and block mean cannot drift',
       'CI on every pull request: ruff lint and format, pyright, pytest, validation of the sample records and every target dataset, and an offline replay eval of the fixtures through the report command',
-      'Code under MIT; datasets and label guides under CC BY-NC 4.0. No dataset splits exist yet; when they do, the test split will be held privately so no judge can be tuned on it',
-      'A static results dashboard and the export command that writes its tables from committed eval runs, built in the repository and not yet hosted',
+      'Code under MIT; datasets and label guides under CC BY-NC 4.0',
+      'A static results dashboard and the export command that writes its tables from committed eval runs',
     ],
     evidenceSignal:
-      'The engine, the schema, the Fair Housing guide, three judges and a results dashboard exist, and the offline parts are tested in CI. The one model score so far was measured on 20 records, 9 of which also appear as worked examples in the guide the judge is prompted with, so it checks the harness end to end rather than scoring unseen text, and this page states no score.',
+      'The engine, the schema, the Fair Housing guide, three judges and a results dashboard exist, and the offline parts are tested in CI.',
     nextStep:
       'Host the results dashboard. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe.',
     standaloneMockStatus: 'planned',
@@ -605,7 +603,7 @@ const allProducts = [
         tag: 'PR #8',
         title: 'Added a results dashboard, an export command and a recorded Claude judge',
         url: 'https://github.com/codyjohnsontx/redline/pull/8',
-        body: 'A static dashboard reads tables that a new export command writes from committed eval runs, and a test fails if those tables or the README’s results block drift from what the engine computes. Eight lawful look-alike records were added so over-blocking can be measured, the owner signed off the labels on all 20 records, and a Claude Haiku judge was run once and saved as a recording the offline judge replays. 9 of the 12 records that are not allow also appear in the label guide the judge is prompted with, so that run checks the harness rather than scoring unseen text, and no score from it is given here. The dashboard is not hosted yet.',
+        body: 'A static dashboard reads tables that a new export command writes from committed eval runs, and a test fails if those tables or the README’s results block drift from what the engine computes. Eight lawful look-alike records were added so over-blocking can be measured, the owner signed off the labels on all 20 records, and a Claude Haiku judge was run once and saved as a recording the offline judge replays.',
       },
       {
         date: 'Oct 28, 2026',
