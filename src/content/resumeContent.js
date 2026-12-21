@@ -66,7 +66,7 @@ export const resumeContent = {
       dates: 'July 2025 - May 2026',
       bullets: [
         'Attend | Dealership Operations & Messaging Platform. TypeScript, React, Next.js, PostgreSQL, Prisma, Twilio, OpenAI.',
-        'Designed and developed Attend, a business application prototyped and tested at the dealership, connecting customer messaging, service workflows, follow-up tasks, and management reporting.',
+        'Designed and developed Attend, a business application built and tested at the dealership, connecting customer messaging, service workflows, follow-up tasks, and management reporting.',
         'Integrated Twilio SMS services with webhook signature verification, duplicate-message prevention, consent tracking, and access controls.',
         'Built AI-assisted workflows that analyze customer conversations, generate summaries, recommend next actions, and prioritize follow-up work.',
         'Worked directly with dealership staff to identify operational problems, gather requirements, and implement process improvements.',

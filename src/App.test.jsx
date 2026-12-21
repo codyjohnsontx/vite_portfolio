@@ -86,7 +86,7 @@ describe('portfolio routes and metadata', () => {
 
     expect(screen.getByText(/Assistant General Manager, E-commerce & Digital \(Part-time\)/i))
       .toBeTruthy();
-    expect(screen.getByText(/^Designed and developed Attend, a business application prototyped and tested at the dealership,/))
+    expect(screen.getByText(/^Designed and developed Attend, a business application built and tested at the dealership,/))
       .toBeTruthy();
     expect(screen.queryByText(/internal business application/)).toBeNull();
   });
