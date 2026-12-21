@@ -48,7 +48,7 @@ export const resumeContent = {
         'Built a lightweight C# application that reads simulator telemetry directly from shared memory and transmits lap data to a Next.js application, with minimal impact on simulator performance.',
         'Implemented local SQLite storage, automatic retries, and idempotent event processing to prevent data loss during network outages and application restarts.',
         'Developed a monitoring system with approximately 20 alert rules, Discord notifications, AI-assisted diagnostics, and GitHub issue integration to support remote troubleshooting.',
-        'Deployed and supported the system at a two-day event for Cavender Cadillac of San Antonio, where more than 100 guests participated in the racing experience.',
+        'Deployed and supported the system at a two-day event for Cavender Cadillac of San Antonio, where more than 100 guests signed up for the racing experience.',
         'Verified application functionality with 373 passing C# xUnit tests and 1,082 TypeScript tests, including database integration and failure-recovery scenarios.',
         'Diaz Martial Arts | Marketing Website. TypeScript, React, Next.js, NestJS, PostgreSQL, Stripe, Mux, Clerk, Expo.',
         "Worked directly with the business owner to gather requirements, design solutions, and develop web and mobile applications supporting the school's operations.",
@@ -66,7 +66,7 @@ export const resumeContent = {
       dates: 'July 2025 - May 2026',
       bullets: [
         'Attend | Dealership Operations & Messaging Platform. TypeScript, React, Next.js, PostgreSQL, Prisma, Twilio, OpenAI.',
-        'Designed and developed Attend, an internal business application connecting customer messaging, service workflows, follow-up tasks, and management reporting.',
+        'Designed and developed Attend, a business application prototyped and tested at the dealership, connecting customer messaging, service workflows, follow-up tasks, and management reporting.',
         'Integrated Twilio SMS services with webhook signature verification, duplicate-message prevention, consent tracking, and access controls.',
         'Built AI-assisted workflows that analyze customer conversations, generate summaries, recommend next actions, and prioritize follow-up work.',
         'Worked directly with dealership staff to identify operational problems, gather requirements, and implement process improvements.',

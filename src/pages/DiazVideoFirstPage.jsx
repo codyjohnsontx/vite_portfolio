@@ -170,7 +170,7 @@ export default function DiazVideoFirstPage() {
             </div>
             <p className="dvb-thread">
               <b>The thread</b>
-              None of the four is built yet; the drawings are the proposal. As drawn, none needs a
+              The drawings are the proposal for the next build. As drawn, none of the four needs a
               database change: the two that could have forced one, where a lesson&rsquo;s
               thumbnail comes from and what picture a course row uses, both go the derived way.
               Lesson, course, and program stay untouched, so none of this work has to queue behind
