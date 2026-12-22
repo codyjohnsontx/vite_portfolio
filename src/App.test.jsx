@@ -780,7 +780,7 @@ describe('portfolio routes and metadata', () => {
 
     expect(
       screen.getByText(
-        /Full-stack training analytics MVP that unifies TrainerRoad, Strava, and uploaded ride files/i,
+        /Full-stack training analytics MVP that unifies Strava and uploaded ride files/i,
       ),
     ).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Product screenshots' })).toBeTruthy();
@@ -837,10 +837,10 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByText('Builder workspace')).toBeTruthy();
     expect(screen.getByText('Reusable block palette')).toBeTruthy();
     expect(screen.getByText('Workout step editor')).toBeTruthy();
-    expect(screen.getAllByText(/Wattsmith is a local-first cycling training workspace/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Wattsmith is a cycling training workspace/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/self-coached riders and coach-led athletes/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/FTP, form, fatigue, TSS, and VO2 progress/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/analytics, AI-assisted insight, and workout creation/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/a workout builder with FTP history, estimated TSS and ride analysis/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/accounts, and an optional Strava link/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/export correctness is now verified in the codebase/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Read product analysis/i })).toBeTruthy();
   });
