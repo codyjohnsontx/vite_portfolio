@@ -249,7 +249,7 @@ export const productAnalyses = [
       secondary:
         'Managers and admin users reviewing response coverage, unread backlog, overdue follow-ups, and department exceptions.',
       buyer:
-        'The dealership GM or ownership team, starting with a single-store internal rollout before any broader expansion.',
+        'The dealership GM or ownership team, with a single-store internal rollout planned before any broader expansion.',
     },
     currentWorkflow: [
       'Customer communication is spread across dealer texting tools, personal phones, phone calls, email, and DMS notes.',
@@ -260,7 +260,7 @@ export const productAnalyses = [
       'A dealership-specific shared inbox can mirror the real roles of sales, service, and parts instead of flattening everything into one chat feed.',
       'Shared ownership, assignment, and follow-up state create a better accountability model than personal texting or generic vendor tools.',
       'Operational oversight becomes more valuable when unread, overdue, unassigned, and failed-message exceptions are visible in one command surface.',
-      'A single-store rollout keeps the scope narrow enough to validate workflow fit before adding heavier integrations.',
+      'A single-store rollout would keep the scope narrow enough to validate workflow fit before adding heavier integrations.',
     ],
     productBet:
       'A dealership-specific communication tool with clear ownership and next actions can outperform generic texting vendors when it matches the real workflow of the sales floor and service lane. The goal is not to be another inbox, but to make every conversation usable as a tracked operational object for the store.',
@@ -419,7 +419,7 @@ export const productAnalyses = [
     learnings: [
       'The product becomes more valuable when every message is tied to an owner, a department, a status, and a next action instead of just becoming another chat feed.',
       'Operational visibility is part of the core product, not just reporting layered on top later.',
-      'Single-store rollout discipline makes it easier to validate dealership-specific workflow fit before taking on heavier integrations.',
+      'Planning a single-store rollout first should make it easier to validate dealership-specific workflow fit before taking on heavier integrations.',
     ],
     nextIterations: [
       'Add SLA tracking and escalation rules around unread and overdue conversations.',

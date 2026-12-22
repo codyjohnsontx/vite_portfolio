@@ -86,8 +86,9 @@ describe('portfolio routes and metadata', () => {
 
     expect(screen.getByText(/Assistant General Manager, E-commerce & Digital \(Part-time\)/i))
       .toBeTruthy();
-    expect(screen.getByText(/^Designed and developed Attend, an internal business application/))
+    expect(screen.getByText(/^Designed and developed Attend, a business application built and tested at the dealership,/))
       .toBeTruthy();
+    expect(screen.queryByText(/internal business application/)).toBeNull();
   });
 
   /* The freelance engineering work leads, covering Oasis, Diaz Martial Arts and
@@ -99,7 +100,7 @@ describe('portfolio routes and metadata', () => {
     expect(within(firstRow).getByText('Software Engineer (Freelance)')).toBeTruthy();
     expect(within(firstRow).getByText('Apr 2024 - Present')).toBeTruthy();
     expect(
-      within(firstRow).getByText(/Cavender Cadillac of San Antonio where more than 100 guests drove/i),
+      within(firstRow).getByText(/Cavender Cadillac of San Antonio where more than 100 guests signed up to drive/i),
     ).toBeTruthy();
   });
 
@@ -727,7 +728,7 @@ describe('portfolio routes and metadata', () => {
     expect(main.getByText(/What picture does a course row use\?/)).toBeTruthy();
     expect(main.getByText(/Do unfilmed lessons appear in the library\?/)).toBeTruthy();
     expect(main.getByText(/Which typeface\?/)).toBeTruthy();
-    expect(main.getByText(/None of the four is built yet; the drawings are the proposal/i)).toBeTruthy();
+    expect(main.getByText(/The drawings are the proposal for the next build/i)).toBeTruthy();
     expect(main.queryByText(/All four landed/i)).toBeNull();
 
     /* One call is still the owner's and is not answered here. Pinned so a later
@@ -1084,7 +1085,7 @@ describe('portfolio routes and metadata', () => {
         ],
         [
           'Buyer',
-          'The dealership GM or ownership team, starting with a single-store internal rollout before any broader expansion.',
+          'The dealership GM or ownership team, with a single-store internal rollout planned before any broader expansion.',
         ],
       ],
     },
