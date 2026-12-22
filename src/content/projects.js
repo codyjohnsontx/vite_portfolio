@@ -721,7 +721,7 @@ const allProducts = [
     },
     visualAssets: {
       note:
-        'Screenshots from the live app at oasis-race-control.vercel.app, using seeded demo drivers and sample lap times. The live-timing board was captured mid-rotation at 1272x601, the resolution of the wall in the venue. The personal-best celebration is the real timing-board screen captured mid-celebration.',
+        'Screenshots from the live app at oasis-race-control.vercel.app. The live-timing board was captured mid-rotation at 1272x601, the resolution of the wall in the venue. The personal-best celebration is the real timing-board screen captured mid-celebration.',
       items: [
         {
           label: 'Landing',
