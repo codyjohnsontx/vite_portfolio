@@ -311,7 +311,7 @@ export const caseStudies = [
     company: 'Diaz on Demand',
     timeframe: 'Incident and fix, September 2026',
     role: 'Software Engineer (Freelance)',
-    team: 'Solo; I build and operate the product',
+    team: 'I design, build and operate the product',
     title: 'A build that refuses to ship',
     tagline:
       "Diaz on Demand's API was deployed early, while the product was still being built and tested. For a month, health checks passed, the catalogue loaded, webhooks arrived, and everything that ran was a read.",

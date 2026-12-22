@@ -109,7 +109,7 @@ export const blogPosts = [
       {
         heading: 'The feature is not the model',
         body: [
-          'When I added AI-shaped workflows to Trackday Tuner and RideSense, the model was never the whole feature. The real feature was the loop around it: what context gets loaded, what the user is trying to decide, what evidence can support that decision, and what a bad answer could cost.',
+          'When Trackday Tuner and RideSense got AI-shaped workflows, the model was never the whole feature. The real feature was the loop around it: what context gets loaded, what the user is trying to decide, what evidence can support that decision, and what a bad answer could cost.',
           'For Trackday Tuner, Race Engineer should not behave like a generic motorsports chatbot. The useful version reasons from session history, setup changes, track conditions, and rider or driver feedback. If that evidence is not there, the product should not pretend. It should stay general, ask for more context, or refuse to give a setup recommendation that sounds more personal than the data supports.',
           'That makes the scope less flashy and more important. Session history, recommendation feedback, refusal behavior, repeated-prompt handling, and request observability are part of the feature. Without them, the AI is just language sitting on top of weak product judgment.',
         ],
