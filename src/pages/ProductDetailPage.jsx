@@ -593,7 +593,7 @@ export default function ProductDetailPage() {
                   maxWidth: '60ch',
                 }}
               >
-                Pull requests, notes, and decisions as they happen. Updated weekly.
+                Pull requests, notes, and decisions from the build.
               </p>
               {(p.updates ?? []).map((u, i) => (
                 <Reveal
