@@ -226,7 +226,7 @@ const allProducts = [
         tag: 'Fix',
         title: 'Fixed production deploys to run database migrations',
         url: 'https://github.com/codyjohnsontx/ctxconnect/commit/8ddfefb',
-        body: 'A fully tested feature still returned server errors in production. The build compiled the app but never applied the database migrations, so production ran new code against an old schema and every page that touched the changed tables threw. I traced it to the deploy pipeline and made migrations run as part of the build, so the schema and the code ship together. The build being green is not the same as it working for a user.',
+        body: 'A feature that worked locally still returned server errors in production. The build compiled the app but never applied the database migrations, so production ran new code against an old schema and every page that touched the changed tables threw. The fix made migrations run as part of the build, so the schema and the code ship together. The build being green is not the same as it working for a user.',
       },
       {
         date: 'Jul 13, 2026',
@@ -783,7 +783,7 @@ const allProducts = [
         tag: 'PR #21',
         title: 'Fitted the wall board to the venue’s real screen',
         url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/21',
-        body: 'The front-of-store board was built at fixed pixel sizes tuned near 1920x1080, and the wall in the venue renders it at 1272x601, so rows bunched together and car names printed as two letters and an ellipsis. Every length on the board now comes from one unit derived from the screen, the columns divide the width proportionally, and a row can no longer shrink below the text it holds. I measured it in the browser at exactly 1272x601 and at seven other viewports: every board type in the rotation shows ten rows with no overlapping rows and no clipped text. Layout only, nothing about the queries or the rotation changed.',
+        body: 'The front-of-store board was built at fixed pixel sizes tuned near 1920x1080, and the wall in the venue renders it at 1272x601, so rows bunched together and car names printed as two letters and an ellipsis. Every length on the board now comes from one unit derived from the screen, the columns divide the width proportionally, and a row can no longer shrink below the text it holds. Measured in the browser at exactly 1272x601 and at seven other viewports: every board type in the rotation shows ten rows with no overlapping rows and no clipped text. Layout only, nothing about the queries or the rotation changed.',
       },
       {
         date: 'Aug 24, 2026',
@@ -804,7 +804,7 @@ const allProducts = [
         tag: 'PR #15',
         title: 'Built league night from nothing',
         url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/15',
-        body: 'There was no league, season, round, or event anywhere in the schema before this. I added weekly rounds that roll into monthly seasons, driver participation, season standings, a staff control that closes one month and opens the next in a single transaction, a league board for the wall screen, and full-field expandable lap comparison sized for a phone so drivers can compare their laps against the field right after a race.',
+        body: 'There was no league, season, round, or event anywhere in the schema before this. This added weekly rounds that roll into monthly seasons, driver participation, season standings, a staff control that closes one month and opens the next in a single transaction, a league board for the wall screen, and full-field expandable lap comparison sized for a phone so drivers can compare their laps against the field right after a race.',
       },
       {
         date: 'Aug 01, 2026',
@@ -2027,7 +2027,7 @@ const allProducts = [
         tag: 'PR #10',
         title: 'Wattsmith automated export verification',
         url: 'https://github.com/codyjohnsontx/wattSmith/pull/10',
-        body: 'Wattsmith exports cycling workouts as .mrc/.erg files for training apps, so those files have to be exactly right. I replaced a manual testing step that relied on a third-party desktop app with automated checks in the codebase. The tests read each exported file back into a workout timeline and confirm it matches the original: durations, power targets, ramps, repeats, and cues. Golden-file checks flag unintended export-format changes. Export correctness is now checked automatically on every change; third-party app acceptance remains a separate optional check. Test count moved from 84 to 119.',
+        body: 'Wattsmith exports cycling workouts as .mrc/.erg files for training apps, so those files have to be exactly right. Automated checks in the codebase replaced a manual testing step that relied on a third-party desktop app. The tests read each exported file back into a workout timeline and confirm it matches the original: durations, power targets, ramps, repeats, and cues. Golden-file checks flag unintended export-format changes. Export correctness is now checked automatically on every change; third-party app acceptance remains a separate optional check. Test count moved from 84 to 119.',
       },
       {
         date: 'Jun 29, 2026',
