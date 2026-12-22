@@ -790,7 +790,7 @@ export const productAnalyses = [
       problem:
         'The export milestone was blocked by a manual verification step that depended on a third-party desktop app. When that app was too buggy to log into, the product could not rely on it as the source of truth.',
       decision:
-        'I verified the file format directly in the codebase: generate each .mrc/.erg export, parse it back into a workout timeline, compare it to the source workout, and keep committed sample exports under golden-file checks.',
+        'The file format is verified directly in the codebase: generate each .mrc/.erg export, parse it back into a workout timeline, compare it to the source workout, and keep committed sample exports under golden-file checks.',
       outcome:
         'Export correctness is now checked automatically on every change. The milestone is closed, test count moved from 84 to 119, and human visual checks are optional app-acceptance checks instead of the gate.',
     },
