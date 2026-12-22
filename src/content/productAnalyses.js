@@ -431,7 +431,7 @@ export const productAnalyses = [
     slug: 'wattsmith',
     title: 'Wattsmith product analysis',
     tagline:
-      'A local-first cycling workout builder that prioritizes a reliable manual workflow before AI generation or platform sync.',
+      'A cycling workout builder that prioritizes a reliable manual workflow before AI generation or platform sync.',
     summary:
       'Wattsmith is built around a practical product decision: make the manual builder trustworthy before AI/RAG. PR #10 tightened the moment of truth for the app: exported .mrc/.erg files are now verified in-repo by parsing them back into workout timelines and checking them against the source workout. The builder is still local-first and composable, but export correctness no longer depends on a flaky third-party desktop app.',
     problem:
@@ -453,7 +453,6 @@ export const productAnalyses = [
       'Export testing previously depended on importing files into a third-party desktop app and visually checking the result, which stalled the milestone when the app was too buggy to log into.',
     ],
     opportunity: [
-      'A local-first builder can make the whole workflow usable without accounts, integrations, or cloud storage.',
       'The manual block model creates the structured foundation AI generation will need later.',
       'A 60-block reusable starter palette can reduce repeated setup for common warmups, endurance work, intervals, recovery steps, cooldowns, and general notes.',
       'Drag/drop composition can make the builder feel faster only if explicit drop joints show where a block can safely land.',

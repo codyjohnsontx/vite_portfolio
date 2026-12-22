@@ -190,7 +190,7 @@ export const caseStudies = [
         'Playwright runs a desktop project and a 390 pixel mobile project on every pull request, and CodeRabbit reviews each one once.',
       ],
       outcomes: [
-        'The site is live at https://www.diazmartialarts.com and the owner publishes through it.',
+        'The site is live at https://www.diazmartialarts.com and publishes what the owner sends.',
         'What a visitor sees now: one typeface, one red on a white page, the gym’s own photo, headings with nothing stacked around them, and a free-trial button first on the screen at every width.',
         'The only numbers in this study are the ones measured in the browser and recorded in the commits.',
         'Source: https://github.com/codyjohnsontx/DiazMartialArts',

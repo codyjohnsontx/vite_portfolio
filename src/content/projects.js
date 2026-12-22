@@ -109,11 +109,9 @@ const allProducts = [
       'Demo mode',
       'Vercel cron',
       'Product analytics',
-      'Experimentation',
-      'PWA',
     ],
     oneLiner:
-      'AI-assisted shared inbox for a dealership service team: customer texting, follow-ups, service updates and accountability in one place, with a background pass that briefs every open conversation and ranks the inbox by what needs attention rather than by what arrived last.',
+      'AI-assisted shared inbox for a dealership service team: customer texting, follow-ups, service updates and accountability in one place, with a daily background pass, also runnable on demand, that briefs open conversations and ranks the inbox by what needs attention rather than by what arrived last.',
     audience:
       'Service advisors working a lane full of open threads first, then sales and parts staff, with general managers and assistant GMs reviewing daily dealership communication performance.',
     jtbd:
@@ -124,7 +122,7 @@ const allProducts = [
       'Staff signs in through secure role-based access for sales, service, parts, managers, and admins. Deactivating an account, or changing its role or department, takes effect on that person’s next request.',
       'Staff manages customer conversations from a shared inbox with linked vehicles, assignments, templates, internal notes, notifications, and SMS/MMS delivery status.',
       'Staff creates follow-up tasks, sends service updates, reassigns ownership, and handles opt-in or opt-out states without leaving the customer thread.',
-      'A background pass writes an AI Ops Brief for every open conversation, so the inbox ranks by what those briefs found rather than by recency, and a line above the list reports how much of the queue is briefed and how old the newest brief is. Anyone can run a pass on demand, and a brief written before the latest messages is labelled as an earlier one.',
+      'A daily background pass, also runnable on demand, writes AI Ops Briefs for open conversations, so the inbox ranks by what those briefs found rather than by recency, and a line above the list reports how much of the queue is briefed and how old the newest brief is. Anyone can run a pass on demand, and a brief written before the latest messages is labelled as an earlier one.',
       'Staff reads the brief for a thread, the summary, customer need, risk level, escalation recommendation, and suggested reply, then accepts, dismisses, copies the reply, or converts it into a note or follow-up. A person approves every brief before anything reaches a customer.',
       'Managers review Command Center metrics for unread conversations, overdue follow-ups, unassigned threads, failed messages, and department exceptions, plus AI Ops Analytics for how the team actually uses the briefs.',
     ],
@@ -191,7 +189,7 @@ const allProducts = [
         tag: 'PR #43',
         title: 'Sent every outbound text through one consent gate',
         url: 'https://github.com/codyjohnsontx/ctxconnect/pull/43',
-        body: 'Consent used to be a flag on the customer record. It is now an append-only ledger: every grant and revocation is an event with its method, its evidence, who recorded it, and when, and the database refuses to update or delete one. The inbound webhook locks the customer row and dates each text from the database clock, so a STOP and an ordinary text arriving together land in a fixed order. This follow-up then made that ledger the only way out: one module holds the Twilio client, every outbound text passes through one gate that refuses a send with no consent, a revoked one, or a grant that has lapsed, with a quiet-hours window wired in, and the decision and the message write happen in one transaction under the customer’s row lock. A refused send is recorded in the audit log without the message body. The composer shows the gate’s own reason, when texting opens again, and what to do next, and a test fails the build if any other module imports Twilio. Consent is a hard rule enforced by plain code, with no model involved.',
+        body: 'Consent used to be a flag on the customer record. It is now an append-only ledger: every grant and revocation is an event with its method, its evidence, who recorded it, and when, and the database refuses to update or delete one. The inbound webhook locks the customer row and dates each text from the database clock, so a STOP and an ordinary text arriving together land in a fixed order. This follow-up then made that ledger the only way out: one module holds the Twilio client, every outbound text passes through one gate that refuses a send with no consent, a revoked one, or a grant that has lapsed, and the decision and the message write happen in one transaction under the customer’s row lock. A refused send is recorded in the audit log without the message body. The composer shows the gate’s own reason, when texting opens again, and what to do next, and a test fails the build if any other module imports Twilio. Consent is a hard rule enforced by plain code, with no model involved.',
       },
       {
         date: 'Aug 14, 2026',
@@ -894,7 +892,7 @@ const allProducts = [
       'Refusal guardrails so thin retrieved context yields no answer rather than a plausible one, with the scoring, vehicle filtering, and dedupe covered by unit tests instead of checked by eye',
       'A 33-case evaluation suite that runs the production prompt, retrieval, model call, and policy in CI and fails a pull request when any case regresses against the committed baseline',
       'A service book per bike: due rules computed from readings, honest-history labels on every entry, receipt and photo attachments, read-only share links, PDF export, and handover to a buyer when the bike is sold',
-      'Production monitoring built against a real outage: handled errors reported to Sentry, a health endpoint probed every fifteen minutes, and a schema-contract check that fails before an unapplied migration loses a rider’s save',
+      'Production monitoring built against a real outage: handled errors reported to Sentry, a health endpoint probed by a scheduled GitHub Actions job, and a schema-contract check that fails before an unapplied migration loses a rider’s save',
       'Playwright end-to-end suite on every pull request against a local Supabase, on the iPhone Safari and Android Chrome projects',
     ],
     evidenceSignal:
@@ -1196,7 +1194,7 @@ const allProducts = [
     oneLiner:
       'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
     audience:
-      'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who publishes schedules, flyers, and announcements without an engineer.',
+      'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who sends the schedules, flyers, and announcements the site publishes.',
     jtbd:
       'When someone searches for a martial arts school nearby, they need to see the programs, the schedule, and how to get started, on a phone, without the page being out of date.',
     problem:
@@ -1218,7 +1216,7 @@ const allProducts = [
       'Duplicate Vercel host redirected onto the custom domain',
     ],
     evidenceSignal:
-      'The site is live at www.diazmartialarts.com and the owner publishes through it. The recent fixes are the kind a live site accumulates: a schedule list that silently went empty when every entry aged out of its window, event times shifting to the visitor’s time zone, program pages prerendering as an empty shell, and a time column too narrow for its own text.',
+      'The site is live at www.diazmartialarts.com and publishes the owner’s schedules, flyers, and events. The recent fixes are the kind a live site accumulates: a schedule list that silently went empty when every entry aged out of its window, event times shifting to the visitor’s time zone, program pages prerendering as an empty shell, and a time column too narrow for its own text.',
     nextStep:
       'Keep the schedule and events honest with no engineer in the loop. The next question is whether the owner adopts the calendar feed for events, which would retire the hand-maintained fallback list and its expiry test, or whether the monthly flyer stays the source of truth.',
     standaloneMockStatus: 'planned',
@@ -1498,7 +1496,7 @@ const allProducts = [
       'Switching providers keeps the conversation, including earlier tool calls, and the next message goes to the new provider with the whole history.',
     ],
     mvpScope: [
-      'Four streaming provider integrations, Ollama, OpenAI, Anthropic, and Gemini, plus support for any custom OpenAI-compatible endpoint',
+      'Four streaming provider integrations, Ollama, OpenAI, Anthropic, and Gemini, plus support for any custom OpenAI-compatible endpoint; run live against a local Ollama model, with the hosted wire formats tested against the official API shapes',
       'Tool calling with shared conversation history across providers',
       'A cancellable agent loop with input validation and execution limits',
       'Read tools: list, read, search, metadata with links and backlinks, and related notes, plus web search and page reading through Tavily with each search approved first',
@@ -1650,11 +1648,11 @@ const allProducts = [
       'A whiteboard treats every box as equal. Architecture does not: data sits under services, services under clients. On a flat canvas that structure lives entirely in the arrows, so the one connection that skips a layer looks exactly like all the others.',
     coreWorkflow: [
       'Draw on an infinite canvas the way you would on any whiteboard: rectangles, ellipses, diamonds, selection, movement, resizing, clipboard, undo and redo, saved locally in the browser.',
-      'Give an element a node kind and a layer, data, services, or clients, and it renders as a datastore, queue, service, or decision instead of a plain box.',
+      'An element with a node kind and a layer, data, services, or clients, renders as a datastore, queue, service, or decision instead of a plain box.',
       'Wire two shapes together with the connector tool on the flat canvas: hovering shows the port a press would take, the edge routes live while you drag, and once it exists you can select it, restyle it, put arrowheads on either end, and label it. Routing is computed once as a pure function and drawn by both views, so the flat board and the tilted one cannot disagree.',
       'Duplicate, copy, and paste a group and the connectors inside it come along, rebound to the copies and undone in one step. An edge with only one end in the selection is dropped rather than left pointing at the original.',
       'Tilt the space and the tiers physically separate, so any connector crossing a layer reads as a diagonal.',
-      'Keep editing while tilted: select, drag on the tier plane with grid snapping, create connectors, delete. Every action runs through the same command store, so undo, autosave, and the live room work there too.',
+      'Keep editing while tilted: select, drag on the tier plane with grid snapping, create connectors, delete. Every action runs through the same command store, so undo and autosave work there too.',
       'Open a temporary approval-based live room for cursors and shared edits when walking someone through the board.',
     ],
     mvpScope: [
@@ -1666,7 +1664,7 @@ const allProducts = [
       'Connector tool on the flat canvas with port snapping, a live routed preview, selection on the routed line, per-edge stroke and width, arrowheads at either end, and labels placed along the route',
       'Duplicate, copy, and paste that carry the connectors inside a selection and rebind them to the copies',
       'Node kit rendering datastores, queues, services, and decisions from the shared shape factory, still carrying user styling',
-      'Temporary approval-based live rooms for cursors and shared edits without uploading a durable copy of the board',
+      'Temporary approval-based live rooms for cursors and shared edits without uploading a durable copy of the board, built and tested against a local relay',
     ],
     evidenceSignal:
       'The 3D view is a working prototype rather than a demo reel: it shares the board document, the selection, the style inspector, and the command store with the 2D canvas, so undo, autosave, and live collaboration work in it with no new plumbing. Connectors were deliberately kept outside the existing element type so the 21 places that consume that type did not have to change; they are now first-class on the flat canvas too, drawn with their own tool, selectable on the routed line, stylable, and carried through duplicate and paste. Covered by 219 unit tests and 69 end-to-end tests, including one that seeds an architecture board, toggles to 3D, drags a node, and asserts the move landed in storage and shows up unchanged in the 2D view. No users and no measured result yet.',
@@ -1808,13 +1806,12 @@ const allProducts = [
       'Next.js',
       'TypeScript',
       'FastAPI',
-      'Supabase Postgres',
+      'SQLite',
       'Strava OAuth',
-      'TrainerRoad ingest',
       'Grounded AI',
     ],
     oneLiner:
-      'Full-stack training analytics MVP that unifies TrainerRoad, Strava, and uploaded ride files into one canonical activity timeline with workload trends and grounded AI Q&A.',
+      'Full-stack training analytics MVP that unifies Strava and uploaded ride files into one canonical activity timeline with workload trends and grounded AI Q&A.',
     audience:
       'Enthusiast and competitive cyclists who use multiple platforms, log structured intervals, and want decision-support for the next training block.',
     jtbd:
@@ -1822,7 +1819,7 @@ const allProducts = [
     problem:
       'Cyclists often split training history across TrainerRoad, Strava, head-unit exports, and manual files, making it hard to trust load trends, avoid duplicate activities, and understand what their recent work actually signals.',
     coreWorkflow: [
-      'Connect Strava through OAuth, bring in TrainerRoad activity context, or upload GPX, TCX, and FIT ride files.',
+      'Connect Strava through OAuth, or upload GPX, TCX, and FIT ride files.',
       'Normalize provider data into one activity pipeline, then merge overlapping efforts into a canonical timeline.',
       'Apply deterministic analytics for weekly load, form, fatigue, freshness, category breakdowns, and trend detection.',
       'Explore the dashboard through accessible charts with hover readouts, keyboard support, mobile interactions, and screen reader copy.',
@@ -1831,7 +1828,7 @@ const allProducts = [
     mvpScope: [
       'Next.js dashboard UI with FastAPI backend',
       'Strava OAuth, sync hardening, and UTC-safe date range filtering',
-      'TrainerRoad, Strava, and uploaded file activity ingestion into a canonical timeline',
+      'Strava and uploaded file activity ingestion into a canonical timeline',
       'Deterministic training analytics for workload trends, readiness signals, category breakdowns, and rolling date windows',
       'Accessible dashboard visualizations with hover readouts, live metric explanations, keyboard support, and mobile behavior',
       'Grounded AI Q&A with safer fallback behavior when model responses are malformed',
@@ -1840,7 +1837,7 @@ const allProducts = [
     evidenceSignal:
       'The MVP now demonstrates production-shaped product judgment across ingestion, deduplication, deterministic analytics, accessible visualization, AI guardrails, local development ergonomics, and public demo documentation.',
     nextStep:
-      "Validate the seeded demo flow against real rider history, tighten TrainerRoad ingestion depth, and use the dashboard's load, form, fatigue, freshness, and grounded Q&A signals to drive the next round of user interviews.",
+      "Validate the seeded demo flow against real rider history, build out TrainerRoad ingestion, and use the dashboard's load, form, fatigue, freshness, and grounded Q&A signals to drive the next round of user interviews.",
     visualAssets: {
       note: 'Public screenshots use seeded demo data, not private athlete data.',
       items: [
@@ -1979,7 +1976,7 @@ const allProducts = [
       'Vitest',
     ],
     oneLiner:
-      'Wattsmith is a local-first cycling training workspace for self-coached riders and coach-led athletes. It connects performance markers like FTP, form, fatigue, TSS, and VO2 progress with analytics, AI-assisted insight, and workout creation; the current builder supports reusable FTP-based blocks, load inspection, and verified .mrc/.erg exports.',
+      'Wattsmith is a cycling training workspace for self-coached riders and coach-led athletes: a workout builder with FTP history, estimated TSS and ride analysis, accounts, and an optional Strava link. The current builder supports reusable FTP-based blocks, load inspection, and verified .mrc/.erg exports.',
     audience:
       'Cyclists who train with FTP-based structured workouts and want to build reusable sessions before riding them in external training platforms.',
     jtbd:
@@ -2158,7 +2155,7 @@ const allProducts = [
       'Open the dashboard. Every saved spot shows current wind, a session-score badge (fire / good / maybe / poor / sketchy), and the best upcoming window.',
       'Tap a spot for the full 48-hour hourly forecast with per-hour scores and the reasoning behind each label.',
       'Switch to the map for an animated wind-particle overlay, score-colored pins at each saved spot, and tap-anywhere ephemeral forecasts.',
-      'Swap forecast sources in Settings (mock for demos, Open-Meteo for real data). All providers are interface-compatible.',
+      'Choose the forecast source at build time (mock for demos, Open-Meteo for real data); Settings shows which one is in use. All providers are interface-compatible.',
     ],
     mvpScope: [
       'Dashboard view sorted by current safety and confidence.',
@@ -2166,7 +2163,7 @@ const allProducts = [
       'Interactive Leaflet map with animated wind-particle overlay and tap-to-forecast.',
       'Spot CRUD with 48-hour hourly forecast detail.',
       'Pluggable forecast-provider interface (mock + Open-Meteo) with response caching.',
-      'Unit toggles (mph / knots / m/s, F / C).',
+      'Wind unit toggle (mph / knots / m/s).',
       'Local persistence with JSON import/export for spot backup.',
     ],
     evidenceSignal:
