@@ -71,7 +71,7 @@ export const blogPosts = [
         ],
       },
       {
-        heading: 'Step 4: I built a faithfulness judge',
+        heading: 'Step 4: a faithfulness judge',
         body: [
           'A second model (a different, larger one, so it is not grading its own family) reads the source trial and each claim in the explanation, and labels every claim: supported, partially supported, unsupported, or overstated.',
           '"Overstated" is the sneaky one: taking an exclusion criterion ("patients with heart failure are excluded") and quietly turning it into a medical risk ("you may be at risk of heart complications"). That is more dangerous than an obvious hallucination because it sounds responsible.',

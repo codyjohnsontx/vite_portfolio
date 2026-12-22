@@ -240,7 +240,7 @@ const allProducts = [
         tag: 'Build',
         title: 'Shipped a one-click demo with per-risk guardrails',
         url: 'https://github.com/codyjohnsontx/ctxconnect/commit/179b769',
-        body: 'Added a View demo button that signs visitors into a pre-set demo account with no credentials. I priced each risk separately: the AI ops brief still runs live but a soft daily cap, default 20 briefs per rolling 24 hours, keeps expected OpenAI spend to an estimated ~$0.40/day; real SMS sending is blocked in demo, because the risk there is compliance, not cost. A Cloudflare Turnstile check gates the demo and fails closed in production, a nightly Vercel cron resets the demo data, and I removed the demo credentials that used to be printed on the login page.',
+        body: 'Added a View demo button that signs visitors into a pre-set demo account with no credentials. I priced each risk separately: the AI ops brief still runs live but a soft daily cap, default 20 briefs per rolling 24 hours, keeps expected OpenAI spend to an estimated ~$0.40/day; real SMS sending is blocked in demo, because the risk there is compliance, not cost. A Cloudflare Turnstile check gates the demo and fails closed in production, a nightly Vercel cron resets the demo data, and the demo credentials that used to be printed on the login page are gone.',
       },
       {
         date: 'Jul 10, 2026',
