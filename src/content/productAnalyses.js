@@ -433,7 +433,7 @@ export const productAnalyses = [
     tagline:
       'A cycling workout builder that prioritizes a reliable manual workflow before AI generation or platform sync.',
     summary:
-      'Wattsmith is built around a practical product decision: make the manual builder trustworthy before AI/RAG. PR #10 tightened the moment of truth for the app: exported .mrc/.erg files are now verified in-repo by parsing them back into workout timelines and checking them against the source workout. The builder is still local-first and composable, but export correctness no longer depends on a flaky third-party desktop app.',
+      'Wattsmith is built around a practical product decision: make the manual builder trustworthy before AI/RAG. PR #10 tightened the moment of truth for the app: exported .mrc/.erg files are now verified in-repo by parsing them back into workout timelines and checking them against the source workout. The builder is composable, and export correctness no longer depends on a flaky third-party desktop app.',
     problem:
       'Cyclists can describe a structured workout in plain language, but turning that idea into a clean workout file is still fiddly. Rebuilding common workout pieces by hand creates friction, and export is where trust either holds or breaks: if the file is wrong, the rider gets the wrong workout on the trainer. Riders need reusable pieces, valid insertion points, understandable nested structures, and confidence that the exported file matches the visible workout before sending it to another platform.',
     users: {
@@ -896,7 +896,7 @@ export const productAnalyses = [
       'Export readiness should be visible, not just encoded in helper functions or disabled buttons.',
       'Export confidence should not depend on a single third-party app. The source of truth belongs in tests that prove the file reconstructs the intended workout.',
       'A chart is not just visualization; it is a trust surface when export files need to match watts, %FTP, zones, and interval structure.',
-      'Local-first can be a product advantage early because it lets the workout workflow work without accounts, sync, or integration dependencies.',
+      'Starting local-first was a product advantage because the workout workflow could settle before accounts and an optional Strava link were added.',
     ],
     nextIterations: [
       'Optional: run a one-time visual acceptance check in an ERG/MRC-capable app if app-specific confidence is needed.',
