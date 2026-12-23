@@ -44,8 +44,8 @@
   padding-inline: var(--gutter);
 }
 
-/* Legacy interior surfaces were opaque cream cards; on the aurora they need
-   to read as glass instead so the field shows through. */
+/* Legacy interior surfaces were opaque cream cards; here they read as glass
+   on the canvas instead. */
 .prod-feature,
 .update,
 .exp-row,

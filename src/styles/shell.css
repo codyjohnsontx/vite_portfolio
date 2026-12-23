@@ -168,7 +168,7 @@ main,
 /* ---------------------------- top fade ----------------------------
    Content dissolves into the page background before it reaches the bar,
    instead of sliding under it or butting against a divider rule. Sits
-   above main and the row preview, below the bar and the menu. */
+   above main, below the bar and the menu. */
 
 .topfade {
   position: fixed;

@@ -17,7 +17,7 @@
   background: #08090b;
   color: #f3f0e8;
   font-family: 'Barlow', system-ui, -apple-system, sans-serif;
-  /* The site TopBar is fixed and 80px tall, so the backbar starts below it. */
+  /* The backbar starts below the 80px strip painted behind the fixed TopBar. */
   padding: 96px clamp(18px, 4vw, 56px) 120px;
 }
 

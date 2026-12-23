@@ -27,7 +27,7 @@ export const caseStudies = [
     // Opens straight onto the home page figure and then the numbered
     // sections, like the two studies below it: no `tagline`, `team`,
     // `challenge` or `impactHighlights`. `role`, `deck` and
-    // `featuredOutcome` feed the home page card and the /notes row.
+    // `featuredOutcome` feed the home page tile and the /notes row.
     role: 'Designer and developer',
     title: 'A gym site that stopped explaining itself',
     deck: 'Diaz Martial Arts got a front door that looks like the gym. Most of the design work was deciding what not to put on it.',
@@ -221,7 +221,7 @@ export const caseStudies = [
     // Same shape as the firstmate study below: no `tagline`, `team`,
     // `challenge` or `impactHighlights`, so the page goes from the title and
     // the drawing straight to the numbered sections. `role`, `deck` and
-    // `featuredOutcome` feed the home page card and the /notes row.
+    // `featuredOutcome` feed the home page tile and the /notes row.
     role: 'Software engineer',
     title: 'The save that could half-happen',
     deck: 'My app promised it would never lose a session without telling you. Four review rounds in, I realized I was patching that promise instead of keeping it.',
@@ -273,7 +273,7 @@ export const caseStudies = [
     // No `team`, `challenge`, `impactHighlights` or `tagline`, on the owner's
     // review of the rendered page: it goes straight from the title to the
     // numbered sections. `role`, `deck` and `featuredOutcome` stay because the
-    // home page card and the /notes row read them; CaseStudyPage draws the
+    // home page tile and the /notes row read them; CaseStudyPage draws the
     // Role / Team / Outcome row only when all three of its values exist.
     role: 'Contributor',
     title: 'A prompt nobody could answer',

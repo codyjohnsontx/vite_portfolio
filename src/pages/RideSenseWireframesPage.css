@@ -17,7 +17,7 @@
   font-family: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Noteworthy', cursive;
   color: var(--wf-ink);
   -webkit-font-smoothing: antialiased;
-  /* The site TopBar is fixed and 80px tall, so the page head starts below it. */
+  /* The page head starts below the 80px strip painted behind the fixed TopBar. */
   padding: 96px 40px 80px;
 }
 
@@ -570,7 +570,7 @@
 
 @media (max-width: 720px) {
   .wf-page {
-    /* Top padding still has to clear the fixed 80px TopBar here, so this
+    /* Top padding still has to clear the 80px TopBar strip here, so this
        breakpoint narrows the gutters but not the headroom. 88px is what the
        same breakpoint uses in OasisTenancyDiagramsPage.css. */
     padding: 88px 18px 64px;

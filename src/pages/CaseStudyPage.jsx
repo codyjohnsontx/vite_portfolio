@@ -178,7 +178,7 @@ function CaseStat({ label, value, delay }) {
 /* Everything between the title and the numbered sections. Each block is drawn
    only from fields the entry carries, so a study can open straight onto `01`.
    The stats row is a three-up and needs all three values: an entry can keep
-   `role` and `featuredOutcome` for its home page card and still skip the row by
+   `role` and `featuredOutcome` for its home page tile and still skip the row by
    leaving `team` out. */
 function CaseSummary({ study: c }) {
   const hasStats = Boolean(c.role && c.team && c.featuredOutcome);

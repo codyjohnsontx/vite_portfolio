@@ -2420,8 +2420,8 @@ export const conceptProducts = products.filter((product) => product.tier === 'co
 /* The product wall is a drawn layout, not a list: its first tile is the large one beside
    the page's headline, and the two products with no screenshot sit together at the end.
    So the wall has its own order, separate from the owner's featured order above. A
-   featured product missing from this list is appended rather than dropped, so featuring
-   a product can never leave it off the wall. */
+   featured product missing from this list is appended to `wallProducts`, but
+   ProductsPage.jsx draws exactly nine tiles, so a tenth needs a place in that layout. */
 const WALL_ORDER = [
   'oasis-race-control',
   'ctx-chat',
