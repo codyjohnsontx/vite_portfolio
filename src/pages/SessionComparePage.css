@@ -13,7 +13,7 @@
    which is unreadable over this page's dark ground in light theme. `main` sits
    below the bar's stacking context, so a fixed strip declared here lands behind
    the bar rather than over it, and --void is the ground the bar was drawn for.
-   In dark theme it matches this page's background, so nothing shows. */
+   In dark theme both are near-black, so the strip barely shows. */
 .sc-page::before {
   content: '';
   position: fixed;

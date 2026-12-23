@@ -88,8 +88,8 @@ export function useReveal({ delay = 0, y = 26, duration = 1, start = 'top 86%' }
   return ref;
 }
 
-/* Magnetic pull toward the cursor with spring return. Applied to pills and
-   buttons. */
+/* Magnetic pull toward the cursor with spring return. Applied to the
+   footer's email pill. */
 export function useMagnetic({ strength = 0.32, radius = 90 } = {}) {
   const ref = useRef(null);
 

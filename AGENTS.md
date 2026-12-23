@@ -93,7 +93,7 @@ prefix.
 product slugs from `projects.js` or engagement slugs from `engagements.js`, read in both directions
 by `getWritingForSubject` and `getSubjectsForWriting`. It is what puts the `06 Decisions & writing`
 block on a product page and the `Related` block on a case study or note. Adding a piece of writing
-without `subjects` silently orphans it from the work index.
+without `subjects` silently orphans it from the work it came out of.
 The one deliberate exception is `firstmate-hook-prompt`, an open-source contribution to someone
 else's project: its `subjects` is empty on the owner's decision, so its page has no `Related` block.
 Do not attach it to a product.
@@ -293,7 +293,7 @@ commits unreviewed.
 `.hero__title` in `src/styles/pages.css` overrides the leading it would otherwise inherit
 from the shared `.display` rule in `src/styles/signal.css`. That override is deliberate and
 load-bearing - read the comment on the rule before touching either number, and do not
-"unify" it back onto `.display`, which is worn by 10+ headings that are upright and mostly
+"unify" it back onto `.display`, which is worn by the interior page and footer headings, which are upright and mostly
 single-line and so never collide.
 
 Three things the markup does not say out loud:

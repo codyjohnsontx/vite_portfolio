@@ -20,7 +20,7 @@
    `main` sits below the bar's stacking context, so a fixed strip declared here
    lands behind the bar rather than over it, and painting it with --void keeps
    the pairing the shell already ships in both themes. In dark theme --void and
-   this page's background are the same colour, so nothing shows. */
+   this page's background are both near-black, so the strip barely shows. */
 .dvb-page::before {
   content: '';
   position: fixed;

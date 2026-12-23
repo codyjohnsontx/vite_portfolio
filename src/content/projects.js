@@ -1521,7 +1521,7 @@ const allProducts = [
     ],
   },
   /* Off the featured surfaces since the owner's ordered list above left it out; the
-     page and the /products row stay. The screenshots are the plugin built from its
+     page and its row in the older work list stay. The screenshots are the plugin built from its
      repository and run in a throwaway Obsidian vault of made-up notes against a local
      Ollama model; every chat reply in them is the model's real output. */
   {
