@@ -41,15 +41,15 @@
       content="Cody Johnson's portfolio: the headline Ambiguous to shipped over a violet and amber gradient field."
     />
     <title>Cody Johnson | Full Stack Software Engineer</title>
-    <meta name="theme-color" content="#08080a" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eeece7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0a12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#edecf2" media="(prefers-color-scheme: light)" />
     <!-- Applies the stored theme before first paint. React sets the same
          attribute after mount, but that is a frame too late: a visitor who
-         chose light would otherwise get a dark flash on every load. Keep the
-         key and the accepted values in sync with SiteLayout. -->
+         chose dark would otherwise get a light flash on every load. Keep the
+         key, the default and the accepted values in sync with SiteLayout. -->
     <script>
       (function () {
-        var theme = 'dark';
+        var theme = 'light';
         try {
           var stored = window.localStorage.getItem('cj-theme');
           if (stored === 'paper') stored = 'light';

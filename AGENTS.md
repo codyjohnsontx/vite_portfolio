@@ -19,7 +19,7 @@ that are easy to get wrong:
   title, and pull request or commit link, so adding an entry to one of those means
   updating that test in the same commit.
 - `src/content/latestSignal.js` drives the home page "Latest" block, and
-  `src/App.test.jsx` asserts its heading, body phrases, and link targets. Changing that
+  `src/App.test.jsx` asserts its heading, body, and link targets. Changing that
   copy means updating that test in the same commit.
 - `ProductDetailPage.jsx` splits `nextStep` on the first period and renders that sentence
   as the `05 What's next` headline, then repeats the whole field below it. So the first
@@ -43,8 +43,8 @@ that are easy to get wrong:
   `.eyebrow` comment in `src/styles/legacy.css` says why the promoted tag needs its line box back.
 
 For the per-product record shape, which fields exist and which are optional, read
-`src/content/projects.js` alongside the `ProductList` propTypes in
-`src/components/ProductList.jsx`. For the supported `status` values, read
+`src/content/projects.js` alongside the `ProductTile` propTypes in
+`src/components/Tiles.jsx`. For the supported `status` values, read
 `src/content/productHelpers.js`.
 
 Two things those files will not tell you. Nothing currently renders `status` or
@@ -57,13 +57,14 @@ should omit `image` and `visualAssets` rather than carry a placeholder path.
 Nine products are featured, in the owner's order: Attend, Dealership Parts Demand
 Forecasting, Shelter Flow, Redline, Oasis Race Control, Trackday Tuner, HSNBA automation,
 the Diaz Martial Arts website, and Diaz on Demand. The older builds carry `featured: false`,
-which keeps their pages and `/products` rows but drops them from `flagshipProducts` and so
-from every featured surface; read the comment above `allProducts` in
-`src/content/projects.js` before featuring or retiring one.
+which keeps their pages and a row in the `Older work` list under the `/products` wall but
+drops them from `flagshipProducts` and so from every featured surface; read the comment above
+`allProducts` in `src/content/projects.js` before featuring or retiring one. The wall and the
+home page's three product tiles are drawn layouts with their own orders, `WALL_ORDER` and
+`HOME_TILES` at the foot of that file, and `src/App.test.jsx` pins both.
 
 `liveUrl` and `repoUrl` are both optional and both render in the product hero as
-`Live at <host> ↗` and `Source on GitHub ↗`; `repoUrl` also adds a `Source ↗` link to the
-expanded row on `/products`. `src/App.test.jsx` pins the exact values for the resume's
+`Live at <host> ↗` and `Source on GitHub ↗`. `src/App.test.jsx` pins the exact values for the resume's
 projects, so a changed deployment or a renamed repository means updating that test.
 
 ## Notes: one index, two kinds
@@ -77,8 +78,9 @@ strongest work to the bottom. The merged list keeps each source array's own orde
 first and then the notes, and the index numbers rows by position across the whole list, so array
 order in both source files is content. Within `caseStudies.js` that order is newest first, so a new
 case study goes at the top of that array; `src/App.test.jsx` pins that order plus the leading `01`
-numeral on the first row of `/notes`, and the home page's case studies section renders the same
-array order, so a new study changes that test in the same commit.
+numeral on the first row of `/notes`, so a new study changes that test in the same commit. The home
+page draws the studies in its own order, `HOME_ORDER` in `caseStudies.js`: the first is the wide
+tile, a study missing from the list is appended, and the same test pins that order too.
 
 Two things not to undo. The `Case study` / `Note` tag on each row and the pinning of case studies
 above the notes are the only signals separating a tenancy decision from a short essay, because both
@@ -98,9 +100,8 @@ Do not attach it to a product.
 
 `src/content/engagements.js` holds the one client engagement (Lambda Curry), which has no
 live app, no update feed and no product page. It is derived from its case study rather than
-restating it, and it appears as a row in `/products` behind the `Engagements` filter, opening the
-case study instead. `ProductList` renders it because `stack` is optional and `href` / `ctaLabel`
-override the default product link. HSNBA is a product on the `hsnba` slug, which its case study
+restating it, and it appears as a row in the `Older work` list under the `/products` wall, where
+its `href` opens the case study instead. HSNBA is a product on the `hsnba` slug, which its case study
 and note still point at.
 
 ## Case study fields, and the diagram pages hung off them
@@ -135,8 +136,9 @@ Role / Team / Outcome row (only when all three values exist), `challenge`, and
 `impactHighlights`. `firstmate-hook-prompt`, `track-tuner-atomic-save` and
 `diaz-martial-arts-design` omit them, the first on the owner's review of the rendered page
 and the others by following it, and carry `deck` instead of `tagline`, which
-`getCaseStudyDeck` hands to the `/notes` row and the home card; their `role` and
-`featuredOutcome` stay because that card prints them.
+`getCaseStudyDeck` hands to the `/notes` row and the home page's wide tile; their `role` and
+`featuredOutcome` stay because the home tiles print them, through `getCaseStudyTile`, which
+prefers a study's shorter `tile` fields where it carries them.
 `src/App.test.jsx` pins the full block on every other study.
 
 Several pages render wireframes from raw HTML strings in a content module, with React owning
@@ -161,13 +163,13 @@ hand-maintained stylesheets and the RideSense page's inline style name `'Segoe P
 'Bradley Hand', 'Noteworthy'` before the generic `cursive` keyword, because bare `cursive`
 is Comic Sans MS on Windows; `src/content/sessionCompareWireframes.js` deliberately does
 not, because it is generated from a Claude Design export and kept byte-faithful to it.
-The site TopBar is `position: fixed`, 80px tall, and draws shell-palette chrome with no
-background of its own, so it is unreadable over any page that brings its own ground - a
+The site TopBar is `position: fixed`, its pills end 69px down the page, and it draws
+shell-palette chrome with no background of its own, so it is unreadable over any page that brings its own ground - a
 light paper canvas in dark theme, a dark canvas in light theme. The fix used by the pages
 that carry it is a `::before` strip, `inset: 0 0 auto`, 80px, painted `var(--void)`, which
 `main`'s stacking context puts behind the bar, plus 96px of top padding so the page's own
 backbar clears it. A breakpoint that rewrites that page-root padding has to keep clearing
-the 80px bar; `RideSenseWireframesPage.css` and `OasisTenancyDiagramsPage.css` are the only
+the 80px strip; `RideSenseWireframesPage.css` and `OasisTenancyDiagramsPage.css` are the only
 two that override it at 720px, and both use 88px there. All six standalone pages carry the
 strip: `OasisTenancyDiagramsPage.css`, `SessionComparePage.css`, `DiazVideoFirstPage.css`,
 `DiazVideoFirstWireframesPage.css`, `SessionCompareWireframesPage.css`, and
@@ -232,8 +234,9 @@ for the lift to work, and stay true:
 
 The home page renders the positioning and experience from `src/content/experience.js`
 (company, role, dates, `summary`, `tags` only, never `evidence`), the hardcoded hero
-eyebrow, `HERO_LINES`, and `PROOF` array in `src/pages/HomePage.jsx`, the positioning line
-in `src/components/Preloader.jsx`, and `profile.heroSupport`. The titles and descriptions
+chip and `HERO_LINES` in `src/pages/HomePage.jsx`, the tile copy in `src/content/wall.js`
+(shared with `/products`), the positioning line in `src/components/Preloader.jsx`, and
+`profile.heroSupport`. The titles and descriptions
 in `index.html` carry it too. In `src/content/profile.js`, only `heroSupport` and
 `contactLinks` have a consumer.
 

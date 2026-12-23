@@ -11,8 +11,14 @@ import dmaWhyAfter390 from '../assets/diaz-martial-arts/design-why-after-390.jpg
    writing and the work it came out of, and it is read in both directions - the
    subject's page lists its writing, and the writing lists its subject. */
 export const caseStudies = [
-  // Newest first. Add a new case study at the top of this array; both the
-  // /notes index and the home page render it in plain array order.
+  // Newest first. Add a new case study at the top of this array; the /notes
+  // index renders it in plain array order. The home page draws the studies as
+  // tiles in the order HOME_ORDER gives at the foot of this file.
+  //
+  // `tile` is what a study's home page tile prints where the full field does
+  // not fit: a shorter `company`, `role` or `title`, and `line`, which restates
+  // `featuredOutcome` (and for one study its deck) shorter. It may drop detail
+  // but must never say more than the fields it is cut from.
   {
     slug: 'diaz-martial-arts-design',
     subjects: ['diaz-martial-arts'],
@@ -25,6 +31,9 @@ export const caseStudies = [
     role: 'Designer and developer',
     title: 'A gym site that stopped explaining itself',
     deck: 'Diaz Martial Arts got a front door that looks like the gym. Most of the design work was deciding what not to put on it.',
+    tile: {
+      line: 'One typeface, one red, the gym’s own photo, live at diazmartialarts.com.',
+    },
     featuredOutcome:
       'One typeface, one red, the gym’s own photo, and headings with nothing stacked around them, live at diazmartialarts.com.',
     /* Every screenshot is captured at 2x in Chromium at its `width`. The
@@ -269,6 +278,9 @@ export const caseStudies = [
     role: 'Contributor',
     title: 'A prompt nobody could answer',
     deck: "For about two weeks, half my code review wasn't happening and I didn't notice.",
+    tile: {
+      line: "For about two weeks, half my code review wasn't happening. Every second review since has started clean.",
+    },
     featuredOutcome: 'Every second review since has started clean.',
     diagrams: {
       eyebrow: 'How it broke and how we fixed it',
@@ -322,6 +334,10 @@ export const caseStudies = [
       'It only looks. It never applies anything.',
       'The gate is about 300 lines, nearly half of them comments.',
     ],
+    tile: {
+      role: 'Freelance',
+      line: 'A gate of about 300 lines that stops a deployment that reads fine for a month and breaks on its first write.',
+    },
     featuredOutcome:
       'The gate is about 300 lines, nearly half of them comments. What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
     sections: {
@@ -369,6 +385,11 @@ export const caseStudies = [
       'Chose shared, on reversibility: shared to separate is a partition you can run, separate to shared is a merge of driver identities with no email address to match on.',
       'Separated the four questions that mattered from the dozen that did not, so nothing gets built before it needs to be.',
     ],
+    tile: {
+      role: 'Freelance',
+      title: 'One database or many',
+      line: 'One shared database with a venue column, decided and written down with the argument attached.',
+    },
     featuredOutcome:
       'One shared database with a venue column, decided and written down with the argument attached. The schema work is three to four weeks and is not scheduled, because there is still only one venue.',
     diagrams: {
@@ -428,6 +449,11 @@ export const caseStudies = [
       'Selenium automation that signs into the shelter’s ShelterManager back office, works through its own maintenance reports, and corrects records with logging and state checks on the checkbox and flags it sets, so a rerun does not stack a change already made.',
     challenge:
       'HSNBA keeps its animal records in ShelterManager, a browser-based cloud application with no API available to the shelter. Movement records filed as Offsite Adoption or Working Cat needed correcting, and uploaded images sat unnamed, so staff cleaned both up by hand, one record and one page load at a time, in the gaps between the work the shelter actually exists to do.',
+    tile: {
+      company: 'HSNBA',
+      role: 'Volunteer',
+      line: 'Two report-driven cleanup jobs run end to end, and a rerun leaves an already-correct record alone.',
+    },
     featuredOutcome:
       'Two report-driven cleanup jobs run end to end against the live system, with sign-in, navigation, and every movement change logged, and a rerun that leaves an already-correct record alone.',
     impactHighlights: [
@@ -480,6 +506,10 @@ export const caseStudies = [
       'Turned competing stakeholder asks into scoped product work across healthcare, consumer, e-commerce, and B2B applications, using requirements, acceptance criteria, backlog priorities, and release metrics to guide delivery.',
     challenge:
       'Multiple product lines and stakeholder requests were competing for the same delivery capacity. The work required clarifying what was actually needed, defining ready-to-build scope, sequencing the backlog, and making sure launches were measured by business and user outcomes instead of output alone.',
+    tile: {
+      title: 'Multi-product delivery, scope to launch',
+      line: 'Requirements and success measures for a checkout redesign that contributed to a 12 percent first-week sales increase.',
+    },
     featuredOutcome:
       'Defined the requirements and success measures for a checkout redesign that contributed to a 12 percent first-week sales increase.',
     impactHighlights: [
@@ -539,7 +569,7 @@ export const caseStudies = [
   },
 ];
 
-/* The one line a /notes row and a home page card print under the title. It is
+/* The one line a /notes row and the home page's wide tile print under the title. It is
    the `tagline` for every study that has one, which also opens its page; a
    study whose page opens without that line carries `deck` instead. */
 export function getCaseStudyDeck(study) {
@@ -549,3 +579,33 @@ export function getCaseStudyDeck(study) {
 export function getCaseStudyBySlug(slug) {
   return caseStudies.find((study) => study.slug === slug);
 }
+
+/* What a study's home page tile prints: the short form where the study carries
+   one, the full field where it does not. */
+export function getCaseStudyTile(study) {
+  return {
+    company: study.tile?.company ?? study.company,
+    role: study.tile?.role ?? study.role,
+    title: study.tile?.title ?? study.title,
+    line: study.tile?.line ?? study.featuredOutcome,
+  };
+}
+
+/* The home page is a drawn layout: one study leads as the wide tile with a
+   screenshot beside it, and the rest follow in the order they were drawn. A
+   study missing from this list is appended, so a new case study shows up on
+   the home page before anyone decides where it belongs. */
+const HOME_ORDER = [
+  'track-tuner-atomic-save',
+  'diaz-deploy-gate',
+  'oasis-multi-tenancy',
+  'diaz-martial-arts-design',
+  'firstmate-hook-prompt',
+  'hsnba-automation-and-gis',
+  'lambda-curry-scope-monitoring',
+];
+
+export const homeCaseStudies = [
+  ...HOME_ORDER.map((slug) => caseStudies.find((study) => study.slug === slug)).filter(Boolean),
+  ...caseStudies.filter((study) => !HOME_ORDER.includes(study.slug)),
+];

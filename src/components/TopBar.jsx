@@ -1,46 +1,56 @@
 import PropTypes from 'prop-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { gsap, prefersReducedMotion, startScroll, stopScroll } from '../motion/motion';
-import { useMagnetic } from '../motion/hooks';
 import { profile } from '../content/profile';
-import { flagshipProducts } from '../content/projects';
 
+/* /notes is one merged index and /case-studies redirects to it, so "Case
+   studies" is not a second index: it jumps to the case study tiles on the home
+   page, the way "Experience" jumps to the work history. `match` says which
+   pages a tab is lit on. */
 const NAV = [
-  { to: '/products', label: 'Work' },
-  { to: '/notes', label: 'Notes' },
+  { to: '/products', label: 'Work', match: (path) => path.startsWith('/products') },
+  {
+    to: '/#case-studies',
+    label: 'Case studies',
+    match: (path) => path.startsWith('/case-studies/'),
+  },
+  {
+    to: '/notes',
+    label: 'Notes',
+    match: (path) => path === '/notes' || path.startsWith('/blog/'),
+  },
+  { to: '/#experience', label: 'Experience', match: () => false },
 ];
 
+const EMAIL = profile.contactLinks.find((link) => link.href.startsWith('mailto:'));
+
 function ThemeToggle({ theme, onToggle }) {
-  const ref = useMagnetic({ strength: 0.3 });
   const isDark = theme === 'dark';
   return (
     <button
-      ref={ref}
       type="button"
       className="topbar__icon-btn"
       onClick={onToggle}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      aria-pressed={!isDark}
     >
       <span className={'topbar__theme-glyph' + (isDark ? '' : ' is-light')} aria-hidden="true" />
     </button>
   );
 }
 
-export default function TopBar({ theme, onToggleTheme, scrolled }) {
+export default function TopBar({ theme, onToggleTheme, wall }) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const overlayRef = useRef(null);
   const btnRef = useRef(null);
   const firstLinkRef = useRef(null);
-  const menuMagnet = useMagnetic({ strength: 0.28 });
 
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     close();
-  }, [location.pathname, close]);
+  }, [location.pathname, location.hash, close]);
 
   // overlay open/close: scroll lock, focus, escape, inert background
   useEffect(() => {
@@ -53,6 +63,8 @@ export default function TopBar({ theme, onToggleTheme, scrolled }) {
     if (!open) return undefined;
 
     stopScroll();
+    // read now: the cleanup hands focus back to the button that opened it
+    const opener = btnRef.current;
     const backdrop = [document.querySelector('main'), document.querySelector('.site-footer')].filter(
       Boolean,
     );
@@ -61,7 +73,15 @@ export default function TopBar({ theme, onToggleTheme, scrolled }) {
     const onKey = (e) => {
       if (e.key === 'Escape') close();
     };
+    /* The menu only exists below the width where the bar fits. A window
+       widened past it while the menu is open would leave the page locked
+       behind an overlay whose close button is no longer drawn. */
+    const wide = window.matchMedia?.('(min-width: 900px)');
+    const onWide = (e) => {
+      if (e.matches) close();
+    };
     window.addEventListener('keydown', onKey);
+    wide?.addEventListener?.('change', onWide);
     firstLinkRef.current?.focus();
 
     let ctx;
@@ -72,49 +92,68 @@ export default function TopBar({ theme, onToggleTheme, scrolled }) {
           .fromTo(
             overlay,
             { clipPath: 'inset(0% 0% 100% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.85, ease: 'expo.inOut' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut' },
           )
           .from(
             '.menu__link-inner',
-            { yPercent: 115, duration: 0.9, ease: 'expo.out', stagger: 0.055 },
-            '-=0.45',
+            { yPercent: 115, duration: 0.8, ease: 'expo.out', stagger: 0.05 },
+            '-=0.35',
           )
-          .from(
-            '.menu__pill',
-            { opacity: 0, y: 14, duration: 0.6, ease: 'expo.out', stagger: 0.035 },
-            '-=0.6',
-          )
-          .from(
-            '.menu__card',
-            { opacity: 0, y: 24, duration: 0.7, ease: 'expo.out', stagger: 0.07 },
-            '-=0.65',
-          )
-          .from('.menu__foot > *', { opacity: 0, duration: 0.5, stagger: 0.05 }, '-=0.5');
+          .from('.menu__email', { opacity: 0, y: 14, duration: 0.5, ease: 'expo.out' }, '-=0.5');
       }, overlay);
+    } else {
+      overlay.style.clipPath = 'none';
     }
 
     return () => {
       window.removeEventListener('keydown', onKey);
+      wide?.removeEventListener?.('change', onWide);
       backdrop.forEach((el) => el.removeAttribute('inert'));
       ctx?.revert();
+      overlay.style.clipPath = '';
       startScroll();
-      btnRef.current?.focus();
+      opener?.focus();
     };
   }, [open, close]);
 
+  const isActive = (item) => item.match(location.pathname);
+
   return (
     <>
-      <header
-        className={'topbar' + (open ? ' is-open' : '') + (scrolled && !open ? ' is-scrolled' : '')}
-      >
-        <div className="topbar__slot topbar__slot--start">
+      <header className={'topbar' + (wall ? ' topbar--wall' : '') + (open ? ' is-open' : '')}>
+        <Link to="/" className="topbar__wordmark" aria-label="Cody Johnson, home">
+          Cody Johnson
+        </Link>
+
+        <nav className="topbar__nav" aria-label="Primary">
+          <ul>
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  className={'topbar__tab' + (isActive(item) ? ' is-active' : '')}
+                  aria-current={
+                    location.pathname === item.to ? 'page' : isActive(item) ? 'true' : undefined
+                  }
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="topbar__end">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          {EMAIL ? (
+            <a href={EMAIL.href} className="topbar__email">
+              Email me
+            </a>
+          ) : null}
           <button
-            ref={(node) => {
-              btnRef.current = node;
-              menuMagnet.current = node;
-            }}
+            ref={btnRef}
             type="button"
-            className="pill topbar__menu"
+            className="topbar__menu"
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={() => setOpen((v) => !v)}
@@ -126,110 +165,47 @@ export default function TopBar({ theme, onToggleTheme, scrolled }) {
             </span>
           </button>
         </div>
-
-        <div className="topbar__slot topbar__slot--center">
-          <Link to="/" className="topbar__wordmark" aria-label="Cody Johnson, home">
-            Cody Johnson
-          </Link>
-        </div>
-
-        <div className="topbar__slot topbar__slot--end topbar__cluster">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          <a
-            href="mailto:codyjohnsontx@gmail.com"
-            className="topbar__icon-btn"
-            aria-label="Email Cody"
-          >
-            <svg viewBox="0 0 20 16" width="15" height="12" aria-hidden="true" fill="none">
-              <rect x="0.6" y="0.6" width="18.8" height="14.8" rx="2.4" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M1.6 2.4 10 8.6l8.4-6.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-            </svg>
-          </a>
-        </div>
       </header>
 
+      {/* The same links as the bar, for the widths where the bar cannot hold
+          them. Hidden from assistive tech and from the tab order until it is
+          opened. */}
       <div
         id="site-menu"
         ref={overlayRef}
         className={'menu' + (open ? ' is-open' : '')}
         aria-hidden={!open}
       >
-        <div className="menu__grid">
-          <nav className="menu__nav" aria-label="Primary">
+        <div className="menu__inner">
+          <nav className="menu__nav" aria-label="Menu">
             <ul>
               {NAV.map((item, i) => (
                 <li key={item.to}>
-                  <NavLink
+                  <Link
                     to={item.to}
                     ref={i === 0 ? firstLinkRef : undefined}
                     tabIndex={open ? 0 : -1}
-                    className={({ isActive }) => 'menu__link' + (isActive ? ' is-active' : '')}
+                    className={'menu__link' + (isActive(item) ? ' is-active' : '')}
+                    aria-current={
+                      location.pathname === item.to ? 'page' : isActive(item) ? 'true' : undefined
+                    }
+                    /* A link to where the reader already is changes no
+                       location, so nothing else would close the menu. */
+                    onClick={close}
                   >
                     <span className="menu__link-mask">
                       <span className="menu__link-inner">{item.label}</span>
                     </span>
-                  </NavLink>
+                  </Link>
                 </li>
               ))}
             </ul>
           </nav>
-
-          <div className="menu__side">
-            <span className="mono">Selected builds</span>
-            <div className="menu__pills">
-              {flagshipProducts.map((p) => (
-                <Link
-                  key={p.slug}
-                  to={`/products/${p.slug}`}
-                  className="pill menu__pill"
-                  tabIndex={open ? 0 : -1}
-                >
-                  {p.name}
-                </Link>
-              ))}
-              <Link
-                to="/products"
-                className="pill menu__pill pill--solid"
-                tabIndex={open ? 0 : -1}
-              >
-                All work
-              </Link>
-            </div>
-          </div>
-
-          <div className="menu__cards">
-            {flagshipProducts.slice(0, 3).map((p) => {
-              const latest = p.updates?.[0];
-              return (
-                <Link
-                  key={p.slug}
-                  to={`/products/${p.slug}`}
-                  className="card menu__card"
-                  tabIndex={open ? 0 : -1}
-                >
-                  <span className="mono">{p.name}</span>
-                  <p className="body">{latest?.title || p.oneLiner}</p>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="menu__foot">
-            {profile.contactLinks.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                target={l.external ? '_blank' : undefined}
-                rel={l.external ? 'noreferrer' : undefined}
-                className="menu__foot-link mono"
-                tabIndex={open ? 0 : -1}
-              >
-                {l.label}
-                {l.external ? <span aria-hidden="true"> ↗</span> : null}
-              </a>
-            ))}
-            <span className="mono">Austin, Texas</span>
-          </div>
+          {EMAIL ? (
+            <a href={EMAIL.href} className="menu__email" tabIndex={open ? 0 : -1} onClick={close}>
+              Email me
+            </a>
+          ) : null}
         </div>
       </div>
     </>
@@ -244,5 +220,7 @@ ThemeToggle.propTypes = {
 TopBar.propTypes = {
   theme: PropTypes.string.isRequired,
   onToggleTheme: PropTypes.func.isRequired,
-  scrolled: PropTypes.bool,
+  /** true on the home page and the product wall, whose tiles sit on a
+      narrower gutter than the interior pages */
+  wall: PropTypes.bool,
 };

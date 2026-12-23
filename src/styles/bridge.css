@@ -46,7 +46,6 @@
 
 /* Legacy interior surfaces were opaque cream cards; on the aurora they need
    to read as glass instead so the field shows through. */
-.prod-card,
 .prod-feature,
 .update,
 .exp-row,

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import AuroraField from '../webgl/AuroraField';
 import Cursor from './Cursor';
 import Footer from './Footer';
-import Grain from './Grain';
 import Preloader from './Preloader';
 import TopBar from './TopBar';
 import {
@@ -16,7 +14,7 @@ import {
 const STORAGE_KEY = 'cj-theme';
 
 function getInitialTheme() {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const stored = window.localStorage?.getItem?.(STORAGE_KEY);
     // migrate the previous paper/ink naming
@@ -26,11 +24,15 @@ function getInitialTheme() {
   } catch {
     /* private mode - fall through to the default */
   }
-  // Dark is the art direction this site was designed in, so it is the
+  // Light is the art direction the tile pages were drawn in, so it is the
   // default for first-time visitors regardless of OS preference. The
-  // toggle persists whatever they pick from there.
-  return 'dark';
+  // switch in the top bar persists whatever they pick from there.
+  return 'light';
 }
+
+/* The two pages built as a wall of tiles. They sit on a narrower gutter than
+   the interior pages and end on their own closing row. */
+const WALL_PATHS = ['/', '/products'];
 
 export default function SiteLayout() {
   const [theme, setTheme] = useState(getInitialTheme);
@@ -77,7 +79,7 @@ export default function SiteLayout() {
     }
   }, [theme]);
 
-  const isHome = location.pathname === '/';
+  const isWall = WALL_PATHS.includes(location.pathname);
 
   const onLoaded = useCallback(() => {
     setLoaded(true);
@@ -88,11 +90,6 @@ export default function SiteLayout() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
 
-      {/* The field is a hero device. Interior pages are reading surfaces, so
-          it sits back to a dim wash there instead of competing with body
-          copy. */}
-      <AuroraField intensity={loaded ? (isHome ? 1 : 0.3) : 0.24} />
-      <Grain />
       <Cursor />
       <Preloader onDone={onLoaded} />
 
@@ -100,7 +97,7 @@ export default function SiteLayout() {
           bar, so nothing ever slides up and collides with it. */}
       <div className={'topfade' + (scrolled ? ' is-on' : '')} aria-hidden="true" />
 
-      <TopBar theme={theme} onToggleTheme={toggleTheme} scrolled={scrolled} />
+      <TopBar theme={theme} onToggleTheme={toggleTheme} wall={isWall} />
 
       {/* tabIndex -1 so the skip link can actually move focus here; without
           it browsers scroll to the target but leave focus behind. */}
@@ -108,7 +105,7 @@ export default function SiteLayout() {
         <Outlet context={{ loaded }} />
       </main>
 
-      <Footer />
+      <Footer compact={isWall} />
     </>
   );
 }
