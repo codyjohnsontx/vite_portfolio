@@ -290,16 +290,17 @@ commits unreviewed.
 `.hero__title` in `src/styles/pages.css` overrides the leading it would otherwise inherit
 from the shared `.display` rule in `src/styles/signal.css`. That override is deliberate and
 load-bearing - read the comment on the rule before touching either number, and do not
-"unify" it back onto `.display`, which is worn by 10+ headings that are upright and mostly
-single-line and so never collide.
+"unify" it back onto `.display`, which is worn by 10+ headings. The hero is the only
+all-italic two-line `.display` heading. Some other `.display` headings wrap, and some of those
+collide line to line (a known, separate defect), so do not change the shared `.display` leading
+without re-testing them.
 
 Three things the markup does not say out loud:
 
 - `.hero__line:last-child { font-style: italic }` reads as though it italicises only
   "to shipped", but each `.hero__line` is the only child of its own `.hero__line-mask`, so
   it matches both lines and the whole headline is italic. Italic Source Serif 4 drops "g"
-  0.26em below the baseline, which is why the hero is the one place on the site where a
-  descender can reach the line beneath it.
+  0.26em below the baseline, far enough to reach the line beneath it.
 - Descenders are clipped in two places, not one: `.hero__line-mask` and, while motion is
   allowed, the `.kt-word` each character sits in. Each buys room below the line with a
   `padding-bottom` / negative `margin-bottom` pair at no net layout cost, and a box's cut
