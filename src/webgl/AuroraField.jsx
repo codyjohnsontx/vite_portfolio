@@ -126,8 +126,14 @@ export default function AuroraField() {
     };
 
     const resize = () => {
-      // a breakpoint that moves the copy also resizes the tile
-      open = readOpen(canvas);
+      /* The stylesheet moves the open range at a breakpoint, and the tile can
+         cross one without its backing store changing size, so a new range
+         asks for a repaint itself. */
+      const next = readOpen(canvas);
+      if (next[0] !== open[0] || next[1] !== open[1]) {
+        open = next;
+        requestFrame();
+      }
       const r = dpr();
       const w = Math.round(canvas.clientWidth * r);
       const h = Math.round(canvas.clientHeight * r);
