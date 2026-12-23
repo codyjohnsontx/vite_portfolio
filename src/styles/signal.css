@@ -361,18 +361,6 @@ button.pill--solid:hover {
   opacity: 0.86;
 }
 
-@keyframes pulse-dot {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--ember) 60%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
 .card {
   border-radius: var(--radius);
   background: var(--glass);
