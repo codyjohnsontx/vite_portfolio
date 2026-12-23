@@ -22,8 +22,10 @@ function ScrollManager() {
          for a target that sets none. */
       const lenis = getLenis();
       const ownMargin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-      if (lenis) lenis.scrollTo(target, { offset: ownMargin ? 0 : -100, force: true });
-      else {
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(target, { offset: ownMargin ? 0 : -100, force: true });
+      } else {
         target.scrollIntoView({
           behavior: prefersReducedMotion() ? 'auto' : 'smooth',
           block: 'start',

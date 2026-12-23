@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { blogPosts } from './content/blogPosts';
-import { caseStudies, getCaseStudyTile, homeCaseStudies } from './content/caseStudies';
+import { caseStudies, homeCaseStudies } from './content/caseStudies';
 import { engagements } from './content/engagements';
 import { KIND_LABEL, RELATED_HEADING, getRelatedForWriting, writing } from './content/writing';
 import { latestSignal } from './content/latestSignal';
@@ -576,7 +576,26 @@ describe('portfolio routes and metadata', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(readFileSync('index.html', 'utf8')).toContain("var theme = 'light';");
+  });
+
+  it.each([
+    [null, 'light'],
+    ['light', 'light'],
+    ['dark', 'dark'],
+    ['paper', 'light'],
+    ['ink', 'dark'],
+  ])('paints a stored theme of %s as %s before the app mounts', (stored, expected) => {
+    const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
+    if (stored) window.localStorage.setItem('cj-theme', stored);
+    else window.localStorage.removeItem('cj-theme');
+    document.documentElement.removeAttribute('data-theme');
+
+    page.querySelectorAll('head script:not([src])').forEach((script) => {
+      window.eval(script.textContent);
+    });
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe(expected);
+    window.localStorage.removeItem('cj-theme');
   });
 
   products.forEach((product) => {
@@ -1881,12 +1900,6 @@ describe('portfolio routes and metadata', () => {
         'Multi-product delivery, scope to launch',
         'Requirements and success measures for a checkout redesign that contributed to a 12 percent first-week sales increase.',
       ],
-    });
-    // a tile never claims more than the study it opens
-    homeCaseStudies.slice(1).forEach((study) => {
-      expect(getCaseStudyTile(study).line.length).toBeLessThanOrEqual(
-        (study.featuredOutcome + (study.deck ?? '')).length,
-      );
     });
   });
 

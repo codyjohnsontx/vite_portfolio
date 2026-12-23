@@ -38,13 +38,11 @@ export default function ProductsPage() {
   usePageTitle('Work');
   const github = profile.contactLinks.find((link) => link.label === 'GitHub');
   /* The wall is drawn for nine: one beside the headline, a row of three, two
-     beside the tests tile, and a wide one with the last two. Anything past
-     nine flows into a plain row of three under them. */
+     beside the tests tile, and a wide one with the last two. */
   const [lead, ...rest] = wallProducts;
   const three = rest.slice(0, 3);
   const pair = rest.slice(3, 5);
   const last = rest.slice(5, 8);
-  const more = rest.slice(8);
 
   return (
     <div className="wall">
@@ -96,14 +94,6 @@ export default function ProductsPage() {
             <ProductTile key={product.slug} product={product} sizes={SIZES.wide} />
           ))}
         </WallRow>
-
-        {more.length ? (
-          <WallRow className="wall__row--more">
-            {more.map((product) => (
-              <ProductTile key={product.slug} product={product} sizes={SIZES.third} />
-            ))}
-          </WallRow>
-        ) : null}
 
         <section className="older" aria-labelledby="older-title">
           <h2 className="older__title" id="older-title">

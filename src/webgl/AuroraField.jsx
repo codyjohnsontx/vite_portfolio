@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { useEffect, useRef } from 'react';
 import { FRAG, VERT } from './auroraShaders';
 
@@ -44,7 +43,7 @@ function readOpen(el) {
 
 /* The field fills whatever positioned box it is put in; the hero tiles give it
    one. */
-export default function AuroraField({ className = '' }) {
+export default function AuroraField() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -232,12 +231,8 @@ export default function AuroraField({ className = '' }) {
   }, []);
 
   return (
-    <div className={'aurora' + (className ? ` ${className}` : '')} aria-hidden="true">
+    <div className="aurora" aria-hidden="true">
       <canvas ref={canvasRef} className="aurora__canvas" />
     </div>
   );
 }
-
-AuroraField.propTypes = {
-  className: PropTypes.string,
-};
