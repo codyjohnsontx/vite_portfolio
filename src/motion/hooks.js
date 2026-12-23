@@ -89,7 +89,7 @@ export function useReveal({ delay = 0, y = 26, duration = 1, start = 'top 86%' }
 }
 
 /* Magnetic pull toward the cursor with spring return. Applied to pills and
-   buttons; the element also reports itself to the custom cursor. */
+   buttons. */
 export function useMagnetic({ strength = 0.32, radius = 90 } = {}) {
   const ref = useRef(null);
 

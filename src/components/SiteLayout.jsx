@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import Cursor from './Cursor';
 import Footer from './Footer';
 import Preloader from './Preloader';
 import TopBar from './TopBar';
@@ -90,7 +89,6 @@ export default function SiteLayout() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
 
-      <Cursor />
       <Preloader onDone={onLoaded} />
 
       {/* Dissolves page content into the background as it approaches the

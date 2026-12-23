@@ -1,5 +1,5 @@
 /* =========================================================================
-   SHELL - aurora tile, cursor, preloader, top bar, menu overlay, footer
+   SHELL - aurora tile, preloader, top bar, menu overlay, footer
    ========================================================================= */
 
 /* ---------------------------- aurora ---------------------------- */
@@ -47,59 +47,6 @@ main,
 .menu {
   position: relative;
   z-index: 4;
-}
-
-/* ---------------------------- cursor ---------------------------- */
-
-.cursor {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  pointer-events: none;
-}
-
-.cursor__dot,
-.cursor__ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  will-change: transform;
-}
-
-.cursor__dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-/* Fixed size, always. Hover only changes colour - the ring must never grow
-   over the thing it is pointing at. */
-.cursor__ring {
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-  border-radius: 50%;
-  border: 1px solid var(--ink-4);
-  transition: border-color 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
-}
-
-.cursor__ring[data-state='hover'] {
-  border-color: var(--ink-2);
-  background: color-mix(in srgb, var(--ink) 9%, transparent);
-}
-
-/* hide the native cursor only once ours is actually running */
-.has-custom-cursor,
-.has-custom-cursor a,
-.has-custom-cursor button {
-  cursor: none;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .cursor { display: none; }
 }
 
 /* ---------------------------- preloader ---------------------------- */
