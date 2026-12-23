@@ -2415,13 +2415,10 @@ export const products = allProducts.filter((product) => !product.archived);
 export const flagshipProducts = products.filter(
   (product) => product.tier === 'flagship' && product.featured !== false,
 );
-export const conceptProducts = products.filter((product) => product.tier === 'concept');
 
 /* The product wall is a drawn layout, not a list: its first tile is the large one beside
    the page's headline, and the two products with no screenshot sit together at the end.
-   So the wall has its own order, separate from the owner's featured order above. A
-   featured product missing from this list is appended to `wallProducts`, but
-   ProductsPage.jsx draws exactly nine tiles, so a tenth needs a place in that layout. */
+   So the wall has its own order, separate from the owner's featured order above. */
 const WALL_ORDER = [
   'oasis-race-control',
   'ctx-chat',
@@ -2434,12 +2431,9 @@ const WALL_ORDER = [
   'hsnba',
 ];
 
-export const wallProducts = [
-  ...WALL_ORDER.map((slug) => flagshipProducts.find((product) => product.slug === slug)).filter(
-    Boolean,
-  ),
-  ...flagshipProducts.filter((product) => !WALL_ORDER.includes(product.slug)),
-];
+export const wallProducts = WALL_ORDER.map((slug) =>
+  flagshipProducts.find((product) => product.slug === slug),
+).filter(Boolean);
 
 /* The three tiles the home page shows beside its link to the wall. */
 const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'shelter-flow'];

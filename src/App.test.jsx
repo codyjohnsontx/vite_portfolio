@@ -17,7 +17,6 @@ import { latestSignal } from './content/latestSignal';
 import { productAnalyses } from './content/productAnalyses';
 import {
   allProducts,
-  conceptProducts,
   flagshipProducts,
   homeProducts,
   olderProducts,
@@ -1603,19 +1602,6 @@ describe('portfolio routes and metadata', () => {
     expect(document.querySelector('main .case-grid-2')).toBeNull();
     expect(main.queryByText('Contributor')).toBeNull();
     expect(main.getAllByRole('heading', { level: 2 })[0].textContent).toBe('Context');
-  });
-
-
-
-  /* Every concept product is archived, so there is no concepts section. */
-  it('hides the concepts section on the home page when there are no concept products', () => {
-    expect(conceptProducts).toEqual([]);
-    renderApp('/');
-
-    const main = document.querySelector('main');
-    expect(within(main).queryByText('Smaller bets, sharper questions.')).toBeNull();
-    expect(within(main).queryByText('Concepts & prototypes')).toBeNull();
-    expect(main.querySelector('#concepts')).toBeNull();
   });
 
   /* The notes index prints a study's deck. Its home tile is smaller, so it
