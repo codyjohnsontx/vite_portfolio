@@ -1192,7 +1192,7 @@ const allProducts = [
       'Playwright',
     ],
     oneLiner:
-      'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
+      'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule with upcoming events, and contact and waitlist forms that land in the owner’s inbox.',
     audience:
       'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who sends the schedules, flyers, and announcements the site publishes.',
     jtbd:
