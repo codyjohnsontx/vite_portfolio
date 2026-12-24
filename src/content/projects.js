@@ -1210,7 +1210,7 @@ const allProducts = [
     mvpScope: [
       'Programs, coaches, FAQ, and announcements from typed content files',
       'Weekly schedule table plus printable schedule flyers',
-      'Upcoming events from a Google Calendar ICS feed with a hand-maintained fallback',
+      'Upcoming events from a hand-maintained list, with support for a Google Calendar ICS feed',
       'Lead capture through Formspree-backed contact and waitlist forms',
       'SEO metadata, LocalBusiness and Event structured data, robots, and sitemap',
       'Duplicate Vercel host redirected onto the custom domain',
