@@ -589,17 +589,17 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* The retired key was written on every visit, chosen or not, so it says
-     nothing about what the visitor wants: it is removed without being read. */
+     nothing about what the visitor wants: the app ignores it. */
   it.each(['dark', 'light', 'ink', 'paper'])(
-    'opens light and removes the retired theme key when it holds %s',
+    'opens light and stores no choice when the retired theme key holds %s',
     (retired) => {
       clearStoredTheme();
       window.localStorage.setItem(RETIRED_THEME_KEY, retired);
       renderApp('/');
 
       expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-      expect(window.localStorage.getItem(RETIRED_THEME_KEY)).toBeNull();
       expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBeNull();
+      clearStoredTheme();
     },
   );
 

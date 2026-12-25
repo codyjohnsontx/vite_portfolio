@@ -11,12 +11,9 @@ import {
 } from '../motion/motion';
 
 /* The theme is stored only when the visitor uses the switch, so the stored
-   value is always a choice. The key before this one was written on every
-   visit, chosen or not, and it holds the old dark default for anyone who came
-   by then; it is never read, and it is removed. Keep both keys and the
-   accepted values in sync with the script in index.html. */
+   value is always a choice. Keep the key, the default and the accepted values
+   in sync with the script in index.html, which also removes the retired key. */
 const CHOICE_KEY = 'cj-theme-choice';
-const RETIRED_KEY = 'cj-theme';
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'light';
@@ -52,16 +49,6 @@ export default function SiteLayout() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
-
-  // index.html removes the retired key before first paint; this covers a
-  // mount that did not come through that script.
-  useEffect(() => {
-    try {
-      window.localStorage?.removeItem?.(RETIRED_KEY);
-    } catch {
-      /* storage blocked - nothing to remove */
-    }
-  }, []);
 
   useEffect(() => {
     initSmoothScroll();
