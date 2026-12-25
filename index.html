@@ -43,22 +43,28 @@
     <title>Cody Johnson | Full Stack Software Engineer</title>
     <meta name="theme-color" content="#0b0a12" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#edecf2" media="(prefers-color-scheme: light)" />
-    <!-- Applies the stored theme before first paint. React sets the same
+    <!-- Applies the chosen theme before first paint. React sets the same
          attribute after mount, but that is a frame too late: a visitor who
-         chose dark would otherwise get a light flash on every load. Keep the
-         key, the default and the accepted values in sync with SiteLayout. -->
+         chose dark would otherwise get a light flash on every load. Only the
+         switch writes cj-theme-choice, so it always holds a choice. cj-theme
+         is the retired key, written on every visit whether chosen or not, so
+         it is removed unread. Keep the keys, the default and the accepted
+         values in sync with SiteLayout. -->
     <script>
       (function () {
         var theme = 'light';
         try {
-          var stored = window.localStorage.getItem('cj-theme');
-          if (stored === 'paper') stored = 'light';
-          else if (stored === 'ink') stored = 'dark';
-          if (stored === 'light' || stored === 'dark') theme = stored;
+          var chosen = window.localStorage.getItem('cj-theme-choice');
+          if (chosen === 'light' || chosen === 'dark') theme = chosen;
         } catch (e) {
-          /* private mode - fall through to the default */
+          /* storage blocked - fall through to the default */
         }
         document.documentElement.setAttribute('data-theme', theme);
+        try {
+          window.localStorage.removeItem('cj-theme');
+        } catch (e) {
+          /* storage blocked - nothing to remove */
+        }
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

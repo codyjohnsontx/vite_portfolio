@@ -29,6 +29,26 @@ import { SITE_TITLE } from './hooks/usePageTitle';
 const tileFor = (href, root = document) =>
   root.querySelector(`a.tile__link[href="${href}"]`)?.closest('.tile') ?? null;
 
+/* The theme is stored under one key, written only by the switch. The other
+   is the key the site used to write on every visit; nothing reads it now. */
+const THEME_CHOICE_KEY = 'cj-theme-choice';
+const RETIRED_THEME_KEY = 'cj-theme';
+
+function clearStoredTheme() {
+  window.localStorage.removeItem(THEME_CHOICE_KEY);
+  window.localStorage.removeItem(RETIRED_THEME_KEY);
+}
+
+/* Runs the inline scripts in index.html the way a page load does, before the
+   app mounts, so the theme the first paint gets can be read off the root. */
+function paintBeforeMount() {
+  const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
+  document.documentElement.removeAttribute('data-theme');
+  page.querySelectorAll('head script:not([src])').forEach((script) => {
+    window.eval(script.textContent);
+  });
+}
+
 function renderApp(initialEntry = '/') {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
@@ -173,7 +193,9 @@ describe('portfolio routes and metadata', () => {
     expect(source.getAttribute('href')).toBe('https://github.com/codyjohnsontx/HSNBA');
   });
 
-  it('falls back when localStorage is unavailable during initial render', () => {
+  /* Blocked storage throws on access. The page still opens light and the
+     switch still flips it; only remembering the choice is lost. */
+  it('opens light with a working switch when localStorage is blocked', () => {
     const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -184,25 +206,11 @@ describe('portfolio routes and metadata', () => {
 
     try {
       expect(() => renderApp('/')).not.toThrow();
-    } finally {
-      Object.defineProperty(window, 'localStorage', descriptor);
-    }
-  });
-
-  it('migrates the legacy dark theme preference to the dark art direction', () => {
-    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
-    Object.defineProperty(window, 'localStorage', {
-      configurable: true,
-      value: {
-        getItem: () => 'dark',
-        setItem: () => {},
-      },
-    });
-
-    try {
-      renderApp('/');
-
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
       expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     } finally {
       Object.defineProperty(window, 'localStorage', descriptor);
     }
@@ -564,37 +572,94 @@ describe('portfolio routes and metadata', () => {
     expect(document.activeElement).toBe(toggle);
   });
 
-  /* Light is what the tile pages were drawn in, so it is what a first visit
-     gets; the switch in the top bar flips it and names the mode it will go to. */
+  /* Light is what the tile pages were drawn in, so it is what everyone gets
+     until they pick; the switch in the top bar flips it and names the mode it
+     will go to. Opening the page stores nothing. */
   it('opens in the light theme and switches to dark from the top bar', () => {
-    window.localStorage.removeItem('cj-theme');
+    clearStoredTheme();
     renderApp('/');
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    clearStoredTheme();
+  });
+
+  /* The retired key was written on every visit, chosen or not, so it says
+     nothing about what the visitor wants: it is removed without being read. */
+  it.each(['dark', 'light', 'ink', 'paper'])(
+    'opens light and removes the retired theme key when it holds %s',
+    (retired) => {
+      clearStoredTheme();
+      window.localStorage.setItem(RETIRED_THEME_KEY, retired);
+      renderApp('/');
+
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      expect(window.localStorage.getItem(RETIRED_THEME_KEY)).toBeNull();
+      expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBeNull();
+    },
+  );
+
+  it.each([
+    ['dark', 'Switch to dark mode'],
+    ['light', 'Switch to light mode'],
+  ])('remembers a choice of %s made with the switch across a reload', (choice, label) => {
+    clearStoredTheme();
+    // start from the other theme so that choosing this one is a real switch
+    if (choice === 'light') window.localStorage.setItem(THEME_CHOICE_KEY, 'dark');
+    const first = renderApp('/');
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBe(choice);
+    expect(window.localStorage.getItem(RETIRED_THEME_KEY)).toBeNull();
+
+    first.unmount();
+    paintBeforeMount();
+    expect(document.documentElement.getAttribute('data-theme')).toBe(choice);
+    renderApp('/');
+    expect(document.documentElement.getAttribute('data-theme')).toBe(choice);
+    clearStoredTheme();
   });
 
   it.each([
-    [null, 'light'],
-    ['light', 'light'],
-    ['dark', 'dark'],
-    ['paper', 'light'],
-    ['ink', 'dark'],
-  ])('paints a stored theme of %s as %s before the app mounts', (stored, expected) => {
-    const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
-    if (stored) window.localStorage.setItem('cj-theme', stored);
-    else window.localStorage.removeItem('cj-theme');
-    document.documentElement.removeAttribute('data-theme');
+    [{}, 'light'],
+    [{ [RETIRED_THEME_KEY]: 'dark' }, 'light'],
+    [{ [RETIRED_THEME_KEY]: 'light' }, 'light'],
+    [{ [RETIRED_THEME_KEY]: 'ink' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'dark' }, 'dark'],
+    [{ [THEME_CHOICE_KEY]: 'light' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'sepia' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'light', [RETIRED_THEME_KEY]: 'dark' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'dark', [RETIRED_THEME_KEY]: 'light' }, 'dark'],
+  ])('paints storage of %o as %s before the app mounts', (stored, expected) => {
+    clearStoredTheme();
+    Object.entries(stored).forEach(([key, value]) => window.localStorage.setItem(key, value));
 
-    page.querySelectorAll('head script:not([src])').forEach((script) => {
-      window.eval(script.textContent);
-    });
+    paintBeforeMount();
 
     expect(document.documentElement.getAttribute('data-theme')).toBe(expected);
-    window.localStorage.removeItem('cj-theme');
+    expect(window.localStorage.getItem(RETIRED_THEME_KEY)).toBeNull();
+    expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBe(stored[THEME_CHOICE_KEY] ?? null);
+    clearStoredTheme();
+  });
+
+  it('paints light before the app mounts when localStorage is blocked', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('localStorage is blocked');
+      },
+    });
+
+    try {
+      expect(() => paintBeforeMount()).not.toThrow();
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    } finally {
+      Object.defineProperty(window, 'localStorage', descriptor);
+    }
   });
 
   products.forEach((product) => {

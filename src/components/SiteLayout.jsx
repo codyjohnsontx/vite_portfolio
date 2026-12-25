@@ -10,22 +10,24 @@ import {
   scrollToTop,
 } from '../motion/motion';
 
-const STORAGE_KEY = 'cj-theme';
+/* The theme is stored only when the visitor uses the switch, so the stored
+   value is always a choice. The key before this one was written on every
+   visit, chosen or not, and it holds the old dark default for anyone who came
+   by then; it is never read, and it is removed. Keep both keys and the
+   accepted values in sync with the script in index.html. */
+const CHOICE_KEY = 'cj-theme-choice';
+const RETIRED_KEY = 'cj-theme';
 
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'light';
   try {
-    const stored = window.localStorage?.getItem?.(STORAGE_KEY);
-    // migrate the previous paper/ink naming
-    if (stored === 'paper') return 'light';
-    if (stored === 'ink') return 'dark';
-    if (stored === 'light' || stored === 'dark') return stored;
+    const chosen = window.localStorage?.getItem?.(CHOICE_KEY);
+    if (chosen === 'light' || chosen === 'dark') return chosen;
   } catch {
-    /* private mode - fall through to the default */
+    /* storage blocked - fall through to the default */
   }
-  // Light is the art direction the tile pages were drawn in, so it is the
-  // default for first-time visitors regardless of OS preference. The
-  // switch in the top bar persists whatever they pick from there.
+  // Light is the art direction the tile pages were drawn in, so it is what
+  // everyone gets until they pick, regardless of OS preference.
   return 'light';
 }
 
@@ -49,12 +51,17 @@ export default function SiteLayout() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    try {
-      window.localStorage?.setItem?.(STORAGE_KEY, theme);
-    } catch {
-      /* ignore */
-    }
   }, [theme]);
+
+  // index.html removes the retired key before first paint; this covers a
+  // mount that did not come through that script.
+  useEffect(() => {
+    try {
+      window.localStorage?.removeItem?.(RETIRED_KEY);
+    } catch {
+      /* storage blocked - nothing to remove */
+    }
+  }, []);
 
   useEffect(() => {
     initSmoothScroll();
@@ -70,6 +77,12 @@ export default function SiteLayout() {
 
   const toggleTheme = useCallback(() => {
     const next = theme === 'dark' ? 'light' : 'dark';
+    // the one place the theme is stored: here it is a choice
+    try {
+      window.localStorage?.setItem?.(CHOICE_KEY, next);
+    } catch {
+      /* storage blocked - the switch still works for this visit */
+    }
     // View Transitions gives the theme flip a real cross-fade for free
     if (document.startViewTransition) {
       document.startViewTransition(() => setTheme(next));
