@@ -9,9 +9,10 @@
 :root {
   /* ---- canvas + ink ----
      These are the dark values. Light is the art direction the site is drawn
-     in and the default for a first visit (SiteLayout and the inline script in
-     index.html both set data-theme), so the block below is what most visitors
-     see; this one is its dark counterpart, built from the same two colours. */
+     in and the default until a visitor uses the theme switch (SiteLayout and
+     the inline script in index.html both set data-theme), so the block below
+     is what most visitors see; this one is its dark counterpart, built from
+     the same two colours. */
   --void: #0b0a12;
   --void-2: #12111b;
   --void-3: #1b1926;
