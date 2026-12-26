@@ -1,8 +1,8 @@
 /* Load order is deliberate:
    1. legacy      - existing interior-page layout, kept intact
    2. signal      - tokens, reset, type scale, glass primitives
-   3. shell       - aurora, cursor, preloader, top bar, menu, footer
-   4. pages       - hero, marquee, work index, cards, timeline
+   3. shell       - aurora, preloader, top bar, menu, footer
+   4. pages       - the tile wall: the home page and /products
    5. bridge      - aliases legacy tokens onto the Signal palette
 
    signal/shell/pages come after legacy so equal-specificity rules win. */

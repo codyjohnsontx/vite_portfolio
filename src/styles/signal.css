@@ -1,40 +1,71 @@
 /* =========================================================================
    SIGNAL - design system for the Cody Johnson portfolio
-   Dark-glass canvas, even-stroke transitional serif display, live WebGL aurora.
-   Art-directed light + dark. Every surface is a token; nothing is hardcoded.
+   A lavender canvas carrying white tiles, a violet accent and a near-black,
+   with an even-stroke transitional serif for display. Art-directed light and
+   dark from the same violet and near-black. Every surface is a token; nothing
+   is hardcoded.
    ========================================================================= */
 
 :root {
-  /* ---- canvas + ink (dark is the default art direction) ---- */
-  --void: #08080a;
-  --void-2: #0e0e12;
-  --void-3: #15151b;
+  /* ---- canvas + ink ----
+     These are the dark values. Light is the art direction the site is drawn
+     in and the default until a visitor uses the theme switch (SiteLayout and
+     the inline script in index.html both set data-theme), so the block below
+     is what most visitors see; this one is its dark counterpart, built from
+     the same two colours. */
+  --void: #0b0a12;
+  --void-2: #12111b;
+  --void-3: #1b1926;
   --ink: #f4f2ef;
-  --ink-2: rgba(244, 242, 239, 0.68);
-  --ink-3: rgba(244, 242, 239, 0.42);
-  --ink-4: rgba(244, 242, 239, 0.22);
+  --ink-2: #b6bdcb;
+  --ink-3: #8d94a3;
+  --ink-4: rgba(244, 242, 239, 0.24);
 
-  /* ---- glass ---- */
+  /* ---- glass: the interior pages' cards and hairlines ---- */
   --glass: rgba(255, 255, 255, 0.055);
   --glass-2: rgba(255, 255, 255, 0.09);
-  --glass-line: rgba(255, 255, 255, 0.11);
-  --glass-line-2: rgba(255, 255, 255, 0.055);
+  --glass-line: rgba(255, 255, 255, 0.13);
+  --glass-line-2: rgba(255, 255, 255, 0.07);
   --glass-blur: 20px;
   --shadow-lift: 0 24px 70px -28px rgba(0, 0, 0, 0.9);
 
-  /* ---- accents: aurora violet + his ember ---- */
-  --violet: oklch(0.66 0.2 288);
+  /* ---- tiles: the home page and the product wall ----
+     Every text colour here is measured against --tile at 4.5:1 or better, the
+     AA bar for the 11px labels. */
+  --tile: #17151f;
+  --tile-ink: #f4f2ef;
+  --tile-muted: #b0b6c4;
+  --tile-faint: #8d94a3;
+  --tile-line: #2a2835;
+  --tile-chip: #262431;
+  /* the one tile set against all the others: near-black on the light canvas,
+     and the light tile on the dark one */
+  --night: #edecf2;
+  --night-ink: #12141a;
+  --night-muted: #5f6673;
+  --night-line: #cfd2da;
+
+  /* ---- accents ----
+     --accent-fill is the violet as a surface with white type on it, and is
+     the same in both themes. --violet is the violet as type, rules and focus
+     rings, so it lightens on the dark canvas to stay readable. */
+  --accent-fill: #5a3fb0;
+  --accent-fill-ink: #ffffff;
+  --violet: #a996f0;
   --ember: oklch(0.7 0.19 42);
   --accent: var(--violet);
-  --accent-ink: #ffffff;
+  --accent-ink: #0b0a12;
 
-  /* ---- aurora field (linear RGB, fed straight to the shader) ----
-     The base stop is near-black on purpose: the violet and ember stops
-     should read as blooms lighting a dark room, not as a purple page. */
-  --aurora-a: 0.30 0.20 0.62;
-  --aurora-b: 0.031 0.031 0.039; /* must equal --void so the field can fade into it */
-  --aurora-c: 0.74 0.37 0.21;
-  --aurora-lift: 0.0;
+  /* ---- aurora field (0..1 sRGB triples, fed straight to the shader) ----
+     The field is a dark tile with white copy on it in both themes, so these
+     do not change with the theme. In palette order: a deep indigo, the
+     violet, the hot ribbon, and the near-black that closes the cycle. They
+     are the design's own stops, recovered by fitting the shader's output to
+     the frame the design was drawn with. */
+  --aurora-1: 0.102 0.075 0.247;
+  --aurora-2: 0.353 0.247 0.69;
+  --aurora-3: 0.765 0.396 0.255;
+  --aurora-4: 0.043 0.039 0.071;
 
   /* ---- type ---- */
   --display: 'Source Serif 4', 'Source Serif Pro', 'Iowan Old Style', Georgia, serif;
@@ -44,6 +75,8 @@
   /* ---- rhythm ---- */
   --shell: 1440px;
   --gutter: clamp(20px, 4.2vw, 72px);
+  /* the tile pages' own gutter: 40px at the 1440px the wall was drawn at */
+  --wall-gutter: clamp(16px, 2.78vw, 40px);
   --bay: clamp(88px, 12vw, 190px);
   --radius: 14px;
   --radius-pill: 999px;
@@ -56,30 +89,36 @@
   color-scheme: dark;
 }
 
-/* ---- art-directed light mode: bone paper, ink type, pastel aurora ---- */
+/* ---- light: the art direction the tile pages were drawn in ---- */
 [data-theme='light'] {
-  --void: #eeece7;
-  --void-2: #e6e3dc;
-  --void-3: #dcd8cf;
-  --ink: #0d0d10;
-  --ink-2: rgba(13, 13, 16, 0.7);
-  --ink-3: rgba(13, 13, 16, 0.46);
-  --ink-4: rgba(13, 13, 16, 0.16);
+  --void: #edecf2;
+  --void-2: #e4e2eb;
+  --void-3: #dad8e3;
+  --ink: #12141a;
+  --ink-2: #4d5360;
+  --ink-3: #646a78;
+  --ink-4: rgba(18, 20, 26, 0.2);
 
-  --glass: rgba(13, 13, 16, 0.045);
-  --glass-2: rgba(13, 13, 16, 0.08);
-  --glass-line: rgba(13, 13, 16, 0.12);
-  --glass-line-2: rgba(13, 13, 16, 0.06);
-  --shadow-lift: 0 24px 70px -30px rgba(40, 34, 24, 0.4);
+  --glass: rgba(18, 20, 26, 0.04);
+  --glass-2: rgba(18, 20, 26, 0.07);
+  --glass-line: rgba(18, 20, 26, 0.13);
+  --glass-line-2: rgba(18, 20, 26, 0.07);
+  --shadow-lift: 0 24px 70px -30px rgba(30, 26, 54, 0.4);
 
-  --violet: oklch(0.5 0.19 288);
+  --tile: #ffffff;
+  --tile-ink: #12141a;
+  --tile-muted: #5f6673;
+  --tile-faint: #676d7b;
+  --tile-line: #e3e6eb;
+  --tile-chip: #edecf2;
+  --night: #0b0a12;
+  --night-ink: #ffffff;
+  --night-muted: #b6bdcb;
+  --night-line: #2b303b;
+
+  --violet: #5a3fb0;
   --ember: oklch(0.58 0.18 42);
   --accent-ink: #ffffff;
-
-  --aurora-a: 0.70 0.65 0.93;
-  --aurora-b: 0.933 0.925 0.906; /* must equal --void so the field can fade into it */
-  --aurora-c: 0.97 0.79 0.63;
-  --aurora-lift: 1.0;
 
   color-scheme: light;
 }
@@ -273,10 +312,6 @@ button {
   padding-inline: var(--gutter);
 }
 
-.bay {
-  padding-block: var(--bay);
-}
-
 .bay--tight {
   padding-block: calc(var(--bay) * 0.55);
 }
@@ -315,14 +350,6 @@ button.pill:hover {
   border-color: var(--glass-line);
 }
 
-.pill--mono {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  padding: 8px 14px;
-}
-
 .pill--solid {
   background: var(--ink);
   color: var(--void);
@@ -335,72 +362,12 @@ button.pill--solid:hover {
   opacity: 0.86;
 }
 
-.pill--live {
-  color: var(--ink);
-}
-.pill--live .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ember);
-  box-shadow: 0 0 0 0 color-mix(in oklch, var(--ember) 70%, transparent);
-  animation: pulse-dot 2.4s var(--ease-out) infinite;
-}
-
-@keyframes pulse-dot {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--ember) 60%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
 .card {
   border-radius: var(--radius);
   background: var(--glass);
   border: 1px solid var(--glass-line-2);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-}
-
-/* ========================== links ========================== */
-
-.arrow-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9375rem;
-  color: var(--ink);
-  letter-spacing: -0.008em;
-  padding-bottom: 3px;
-  position: relative;
-}
-.arrow-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: currentColor;
-  transform-origin: right;
-  transform: scaleX(0);
-  transition: transform 0.5s var(--ease-out);
-}
-.arrow-link:hover::after {
-  transform-origin: left;
-  transform: scaleX(1);
-}
-.arrow-link .glyph {
-  display: inline-block;
-  transition: transform 0.5s var(--ease-out);
-}
-.arrow-link:hover .glyph {
-  transform: translateX(4px);
 }
 
 /* ========================== kinetic type ========================== */
@@ -432,49 +399,6 @@ button.pill--solid:hover {
   will-change: transform, opacity;
 }
 
-/* ========================== grain + vignette ========================== */
-
-/* One 160x160 turbulence tile, rasterised once and repeated. Animating the
-   transform of a tiled background is cheap; filtering the whole viewport is
-   not (it re-rasterises every frame and stalls the compositor). */
-.grain {
-  position: fixed;
-  inset: -100px;
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0.34;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  will-change: transform;
-  animation: grain-drift 5s steps(5) infinite;
-}
-[data-theme='light'] .grain {
-  opacity: 0.2;
-  mix-blend-mode: multiply;
-}
-
-@keyframes grain-drift {
-  0%   { transform: translate3d(0, 0, 0); }
-  20%  { transform: translate3d(-24px, -32px, 0); }
-  40%  { transform: translate3d(-48px, 16px, 0); }
-  60%  { transform: translate3d(24px, -40px, 0); }
-  80%  { transform: translate3d(-16px, 48px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-
-.vignette {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: radial-gradient(
-    120% 90% at 50% 42%,
-    transparent 38%,
-    color-mix(in srgb, var(--void) 72%, transparent) 100%
-  );
-}
-
 /* ========================== reduced motion ========================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -485,8 +409,5 @@ button.pill--solid:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-  .grain {
-    animation: none;
   }
 }

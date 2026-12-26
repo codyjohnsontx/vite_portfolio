@@ -10,13 +10,44 @@ import { describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { blogPosts } from './content/blogPosts';
-import { caseStudies } from './content/caseStudies';
+import { caseStudies, homeCaseStudies } from './content/caseStudies';
 import { engagements } from './content/engagements';
 import { KIND_LABEL, RELATED_HEADING, getRelatedForWriting, writing } from './content/writing';
 import { latestSignal } from './content/latestSignal';
 import { productAnalyses } from './content/productAnalyses';
-import { allProducts, conceptProducts, flagshipProducts, products } from './content/projects';
+import {
+  allProducts,
+  flagshipProducts,
+  homeProducts,
+  olderProducts,
+  products,
+  wallProducts,
+} from './content/projects';
 import { SITE_TITLE } from './hooks/usePageTitle';
+
+/* A linked tile is an <article> whose name is its one link. */
+const tileFor = (href, root = document) =>
+  root.querySelector(`a.tile__link[href="${href}"]`)?.closest('.tile') ?? null;
+
+/* The theme is stored under one key, written only by the switch. The other
+   is the key the site used to write on every visit; nothing reads it now. */
+const THEME_CHOICE_KEY = 'cj-theme-choice';
+const RETIRED_THEME_KEY = 'cj-theme';
+
+function clearStoredTheme() {
+  window.localStorage.removeItem(THEME_CHOICE_KEY);
+  window.localStorage.removeItem(RETIRED_THEME_KEY);
+}
+
+/* Runs the inline scripts in index.html the way a page load does, before the
+   app mounts, so the theme the first paint gets can be read off the root. */
+function paintBeforeMount() {
+  const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
+  document.documentElement.removeAttribute('data-theme');
+  page.querySelectorAll('head script:not([src])').forEach((script) => {
+    window.eval(script.textContent);
+  });
+}
 
 function renderApp(initialEntry = '/') {
   return render(
@@ -27,48 +58,59 @@ function renderApp(initialEntry = '/') {
 }
 
 describe('portfolio routes and metadata', () => {
-  it('renders the editorial homepage with hero and active builds', () => {
+  it('renders the homepage as a wall of tiles: hero, three builds, proof, latest and contact', () => {
     renderApp('/');
 
-    expect(screen.getAllByRole('heading', { level: 1 }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { name: 'Trackday Tuner' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Oasis Race Control' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'OncoPath' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'RideSense' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Wattsmith' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Attend' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Dealership Parts Demand Forecasting' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Shelter Flow' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Redline' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'HSNBA automation' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Diaz on Demand' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Dragonglass AI' })).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Diaz Martial Arts website' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
     expect(screen.getByText('Ambiguous to shipped')).toBeTruthy();
     expect(
       screen.getByText(/Full stack software engineer · C#\/\.NET · TypeScript · React · SQL · Austin, TX/i),
     ).toBeTruthy();
     expect(
-      screen.getByText(/I build business applications, third-party integrations, and operational systems/i),
+      screen.getByText(
+        'I build business applications, third-party integrations and operational systems that hold up under failure: gathering the requirements, designing the solution, implementing the APIs and supporting it through deployment.',
+      ),
     ).toBeTruthy();
-    expect(screen.getByText('Requirements to API')).toBeTruthy();
-    expect(screen.getByText('Integrations that hold')).toBeTruthy();
-    expect(screen.getByText('Reliability under failure')).toBeTruthy();
-    expect(screen.getByText('Verified by tests')).toBeTruthy();
+
+    /* Three of the nine builds are drawn on the home page; the rest are one
+       link away on the wall. */
+    expect(screen.getByRole('heading', { name: 'Oasis Race Control' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Attend' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Shelter Flow' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
+    expect(screen.getByText('Active builds · 09')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
+    ).toBe('/products');
+    for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Dragonglass AI']) {
+      expect(screen.queryByRole('heading', { name })).toBeNull();
+    }
+
+    const tests = within(
+      screen.getByRole('region', { name: 'Verified by tests, all in CI' }),
+    );
+    expect(tests.getByText('1,082')).toBeTruthy();
+    expect(
+      tests.getByText('TypeScript tests on the Oasis web app, 207 against a real Postgres'),
+    ).toBeTruthy();
+    expect(tests.getByText('339')).toBeTruthy();
+    expect(tests.getByText('xUnit tests on the rig agent')).toBeTruthy();
+    expect(tests.getByText('33')).toBeTruthy();
+    expect(
+      tests.getByText('RAG evaluation cases on every Trackday Tuner pull request'),
+    ).toBeTruthy();
+
     expect(screen.getByText('Latest')).toBeTruthy();
     expect(
       screen.getByRole('heading', {
         name: 'Two forecasts, each tested against the guess a manager would make anyway',
       }),
     ).toBeTruthy();
-    expect(screen.getAllByText(/real monthly sales of 2,509 car parts/i).length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(/come only from simulated shops and are labelled that way/i).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(/for dogs, or anything 8 weeks out, it says to keep the simple guess/i)
-        .length,
-    ).toBeGreaterThan(0);
+      screen.getByText(
+        'Both shipped as dashboards this month, and both say where the simple guess wins.',
+      ),
+    ).toBeTruthy();
     expect(
       screen.getByRole('link', { name: /Read the parts forecast/i }).getAttribute('href'),
     ).toBe('/products/parts-forecast');
@@ -79,6 +121,37 @@ describe('portfolio routes and metadata', () => {
       '/products/parts-forecast',
       '/products/shelter-flow',
     ]);
+
+    const contact = within(screen.getByRole('region', { name: 'Get in touch' }));
+    expect(contact.getByRole('link', { name: 'Email' }).getAttribute('href')).toMatch(/^mailto:/);
+    expect(contact.getByRole('link', { name: 'LinkedIn' }).getAttribute('href')).toBe(
+      'https://www.linkedin.com/in/codyjohnsontx/',
+    );
+    expect(contact.getByRole('link', { name: 'GitHub' }).getAttribute('href')).toBe(
+      'https://github.com/codyjohnsontx',
+    );
+  });
+
+  /* The home page is drawn in this order. The work history is the one tile the
+     drawing does not have: it sits above the closing row, and the top bar's
+     Experience link lands on it. */
+  it('lays the home page out as hero, builds, case studies, experience, then the closing row', () => {
+    renderApp('/');
+
+    const wall = document.querySelector('main .wall');
+    const order = [...wall.children].map((node) => {
+      if (node.matches('.hero')) return 'hero';
+      if (node.id) return node.id;
+      if (node.querySelector('#experience')) return 'experience';
+      if (node.matches('.wall__row--proof')) return 'proof';
+      return node.className;
+    });
+    expect(order).toEqual(['hero', 'work', 'case-studies', 'experience', 'proof']);
+
+    const experience = document.getElementById('experience');
+    expect(experience.querySelector('h2').textContent).toBe('Where the reps came from.');
+    expect(experience.getAttribute('tabindex')).toBe('-1');
+    expect(document.getElementById('case-studies').getAttribute('tabindex')).toBe('-1');
   });
 
   it('states the CTX Motoworks role as part-time and leads it with building Attend', () => {
@@ -120,7 +193,9 @@ describe('portfolio routes and metadata', () => {
     expect(source.getAttribute('href')).toBe('https://github.com/codyjohnsontx/HSNBA');
   });
 
-  it('falls back when localStorage is unavailable during initial render', () => {
+  /* Blocked storage throws on access. The page still opens light and the
+     switch still flips it; only remembering the choice is lost. */
+  it('opens light with a working switch when localStorage is blocked', () => {
     const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -131,74 +206,81 @@ describe('portfolio routes and metadata', () => {
 
     try {
       expect(() => renderApp('/')).not.toThrow();
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     } finally {
       Object.defineProperty(window, 'localStorage', descriptor);
     }
   });
 
-  it('migrates the legacy dark theme preference to the dark art direction', () => {
-    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
-    Object.defineProperty(window, 'localStorage', {
-      configurable: true,
-      value: {
-        getItem: () => 'dark',
-        setItem: () => {},
-      },
+  it('renders the product wall with its headline, intro and tests tile', () => {
+    renderApp('/products');
+    const main = within(document.querySelector('main'));
+
+    expect(main.getByRole('heading', { level: 1 }).textContent).toBe('Products I own end to end.');
+    expect(main.getByText('Active builds · 09')).toBeTruthy();
+    expect(
+      main.getByText(
+        'Each one is live code with a real scope decision behind it. Open any tile for the build log, the decisions behind it, and what comes next.',
+      ),
+    ).toBeTruthy();
+    expect(main.getByRole('link', { name: 'Read the case studies' }).getAttribute('href')).toBe(
+      '/#case-studies',
+    );
+    expect(main.getByRole('heading', { name: 'Verified by tests, all in CI' })).toBeTruthy();
+    expect(main.getByRole('heading', { name: /Trackday Tuner/ })).toBeTruthy();
+    // the filter pills went with the list they filtered
+    expect(main.queryByRole('group', { name: 'Filter work' })).toBeNull();
+  });
+
+  /* The whole tile is the link. The anchor is the tile's name and CSS
+     stretches it over the tile, so each tile holds exactly one link, that
+     link's accessible name is the name alone, and the screenshot beside it is
+     decorative. */
+  it('makes every tile one link named for what it opens', () => {
+    const wall = renderApp('/products');
+    expect(wallProducts.length).toBe(9);
+    wallProducts.forEach((product) => {
+      const tile = tileFor(`/products/${product.slug}`);
+      const name = product.tile?.name ?? product.name;
+      expect(tile.tagName).toBe('ARTICLE');
+      expect(within(tile).getAllByRole('link').length).toBe(1);
+      expect(within(tile).getByRole('link', { name }).closest('h2')).toBeTruthy();
+      expect(within(tile).queryByRole('button')).toBeNull();
+      tile.querySelectorAll('img').forEach((img) => expect(img.getAttribute('alt')).toBe(''));
     });
 
-    try {
-      renderApp('/');
-
-      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    } finally {
-      Object.defineProperty(window, 'localStorage', descriptor);
-    }
+    wall.unmount();
+    renderApp('/');
+    homeProducts.forEach((product) => {
+      const tile = tileFor(`/products/${product.slug}`);
+      expect(within(tile).getAllByRole('link').length).toBe(1);
+      expect(
+        within(tile).getByRole('link', { name: product.tile?.name ?? product.name }).closest('h3'),
+      ).toBeTruthy();
+    });
+    homeCaseStudies.forEach((study) => {
+      const tile = tileFor(`/case-studies/${study.slug}`);
+      expect(within(tile).getAllByRole('link').length).toBe(1);
+      expect(within(tile).getByRole('link').closest('h3')).toBeTruthy();
+    });
   });
 
-  it('renders the products index with filter pills', () => {
+  /* A product with a screenshot is drawn around it; one without gets a text
+     tile with a chip where the screenshot would be. */
+  it('draws a text tile for the two builds that have no screenshot', () => {
     renderApp('/products');
 
-    expect(screen.getByText(/Active builds first/i)).toBeTruthy();
-    expect(screen.getByText(/scoped workflow/i)).toBeTruthy();
-    expect(screen.getByText(/delivery decisions/i)).toBeTruthy();
-    expect(screen.getAllByText(/validation logic/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /^all$/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /apps/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /product features/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Trackday Tuner/ })).toBeTruthy();
-  });
-
-  /* The expand control is its own <button>, so the project link and the
-     Source link are never nested inside a role=button element. Clicking the
-     row still toggles it for mouse users, and following a link inside the open
-     row leaves it open. */
-  it('expands a product card from its own button and keeps links out of it', () => {
-    renderApp('/products');
-    const toggle = screen.getByRole('button', { name: 'Expand Trackday Tuner' });
-    const card = toggle.closest('.prod-card');
-    expect(card.getAttribute('role')).toBeNull();
-    expect(within(card).queryByRole('link', { name: /Open project/i })).toBeTruthy();
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(toggle.getAttribute('aria-label')).toBe('Collapse Trackday Tuner');
-    expect(card.className).toContain('is-open');
-    expect(document.getElementById(toggle.getAttribute('aria-controls'))).toBeTruthy();
-
-    fireEvent.click(card);
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-
-    /* keyDown rather than click: a click on the Link navigates the memory
-       router away from /products, which would unmount the card. */
-    const projectLink = within(card).getByRole('link', { name: /Open project/i });
-    expect(within(toggle).queryByRole('link')).toBeNull();
-    /* The button precedes the links it reveals, so a forward Tab from it
-       reaches them instead of leaving the row. */
-    expect(toggle.compareDocumentPosition(projectLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    fireEvent.keyDown(projectLink, { key: 'Enter' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const redline = tileFor('/products/redline');
+    expect(redline.querySelector('img')).toBeNull();
+    expect(within(redline).getByText('Work in progress')).toBeTruthy();
+    const hsnba = tileFor('/products/hsnba');
+    expect(hsnba.querySelector('img')).toBeNull();
+    expect(within(hsnba).getByText('Source on GitHub')).toBeTruthy();
+    expect(tileFor('/products/oasis-race-control').querySelector('img')).toBeTruthy();
   });
 
   it('keeps archived concepts outside the visible product exports', () => {
@@ -210,18 +292,40 @@ describe('portfolio routes and metadata', () => {
     expect(products.some((product) => product.slug === 'instagram-comment-gif-vault')).toBe(false);
   });
 
-  /* The overlay menu renders only the first three flagships, so inserting a card
-     above Shelter Flow silently drops it out of the site owner's own menu. */
-  it('keeps the overlay menu on the first three flagship products', () => {
-    expect(flagshipProducts.slice(0, 3).map((p) => p.slug)).toEqual([
+  /* The wall and the home page are drawn layouts, so each has its own order,
+     separate from the featured order the product pages and the footer use. */
+  it('draws the wall and the home tiles in the order they were designed', () => {
+    const wallOrder = [
+      'oasis-race-control',
       'ctx-chat',
       'parts-forecast',
       'shelter-flow',
-    ]);
+      'track-tuner',
+      'diaz-on-demand',
+      'diaz-martial-arts',
+      'redline',
+      'hsnba',
+    ];
+    expect(wallProducts.map((p) => p.slug)).toEqual(wallOrder);
+    expect([...wallProducts.map((p) => p.slug)].sort()).toEqual(
+      [...flagshipProducts.map((p) => p.slug)].sort(),
+    );
+    expect(homeProducts.map((p) => p.slug)).toEqual(['oasis-race-control', 'ctx-chat', 'shelter-flow']);
+
+    const wall = renderApp('/products');
+    expect(
+      [...document.querySelectorAll('main a.tile__link')].map((link) => link.getAttribute('href')),
+    ).toEqual(wallOrder.map((slug) => `/products/${slug}`));
+
+    wall.unmount();
+    renderApp('/');
+    expect(
+      [...document.querySelectorAll('#work a.tile__link')].map((link) => link.getAttribute('href')),
+    ).toEqual(['/products/oasis-race-control', '/products/ctx-chat', '/products/shelter-flow']);
   });
 
   /* The featured work is the owner's ordered list. The older builds keep their
-     pages and their /products rows, but nothing featured links to them. */
+     pages and a plain row under the wall, but nothing featured links to them. */
   it('features the owner\'s nine projects in order and keeps the retired builds reachable', () => {
     expect(flagshipProducts.map((p) => p.slug)).toEqual([
       'ctx-chat',
@@ -239,12 +343,31 @@ describe('portfolio routes and metadata', () => {
     for (const slug of retired) {
       expect(products.some((product) => product.slug === slug)).toBe(true);
     }
+    expect(olderProducts.map((product) => product.slug).sort()).toEqual([...retired].sort());
 
-    renderApp('/');
+    const home = renderApp('/');
     const work = document.querySelector('#work');
     for (const slug of retired) {
       expect(work.querySelector(`a[href="/products/${slug}"]`)).toBeNull();
     }
+
+    home.unmount();
+    renderApp('/products');
+    const older = within(screen.getByRole('region', { name: 'Older work' }));
+    olderProducts.forEach((product) => {
+      expect(older.getByRole('link', { name: product.name }).getAttribute('href')).toBe(
+        `/products/${product.slug}`,
+      );
+      expect(older.getByText(product.oneLiner)).toBeTruthy();
+      // an older build is a row in the list, never a tile on the wall
+      expect(tileFor(`/products/${product.slug}`)).toBeNull();
+    });
+    // every product with a page is linked from the work index, exactly once
+    products.forEach((product) => {
+      expect(
+        document.querySelectorAll(`main a[href="/products/${product.slug}"]`).length,
+      ).toBe(1);
+    });
   });
 
   it('does not expose Overlap on primary public product surfaces', () => {
@@ -270,9 +393,9 @@ describe('portfolio routes and metadata', () => {
     });
   });
 
-  it('lists the case studies newest first on the index and the home page', () => {
-    // The order is authored, not derived, so it is pinned here: both surfaces
-    // render src/content/caseStudies.js in plain array order.
+  it('lists the case studies newest first on the index and in the drawn order on the home page', () => {
+    // The order is authored, not derived, so it is pinned here: the index
+    // renders src/content/caseStudies.js in plain array order.
     const newestFirst = [
       '/case-studies/diaz-martial-arts-design',
       '/case-studies/track-tuner-atomic-save',
@@ -296,9 +419,22 @@ describe('portfolio routes and metadata', () => {
     indexPage.unmount();
     renderApp('/');
 
+    // The home page is a drawn layout: one study leads as the wide tile, and
+    // the other six follow in two rows of three. Every study is on it.
+    const drawn = [
+      '/case-studies/track-tuner-atomic-save',
+      '/case-studies/diaz-deploy-gate',
+      '/case-studies/oasis-multi-tenancy',
+      '/case-studies/diaz-martial-arts-design',
+      '/case-studies/firstmate-hook-prompt',
+      '/case-studies/hsnba-automation-and-gis',
+      '/case-studies/lambda-curry-scope-monitoring',
+    ];
     expect(hrefs(document.querySelectorAll('#case-studies a[href^="/case-studies/"]'))).toEqual(
-      newestFirst,
+      drawn,
     );
+    expect([...drawn].sort()).toEqual([...newestFirst].sort());
+    expect(tileFor(drawn[0]).className).toContain('tile--featured');
   });
 
   /* The two kinds share the same row markup, so the tag and the order are the
@@ -376,26 +512,154 @@ describe('portfolio routes and metadata', () => {
     expect(readFileSync('index.html', 'utf8')).toContain(`<title>${SITE_TITLE}</title>`);
   });
 
-  it('exposes Notes in the site navigation', () => {
+  /* /notes is one merged index and /case-studies redirects to it, so the Case
+     studies link is not a second index: it lands on the home page's case study
+     tiles, the way Experience lands on the work history. The menu is the same
+     five links for the widths where the bar cannot hold them. */
+  it('puts the same five links in the top bar and in the menu', () => {
     renderApp('/notes');
 
-    // The overlay menu is hidden from assistive tech until it is opened, so
-    // the persistent path to every section is the footer index.
     const footerNotesLink = within(screen.getByRole('contentinfo')).getByRole('link', {
       name: 'Notes',
     });
     expect(footerNotesLink.getAttribute('href')).toBe('/notes');
 
-    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+    const expected = [
+      ['Work', '/products'],
+      ['Case studies', '/#case-studies'],
+      ['Notes', '/notes'],
+      ['Experience', '/#experience'],
+    ];
+    const links = (nav) =>
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]);
 
-    const primary = within(screen.getByRole('navigation', { name: 'Primary' }));
-    const menuNotesLink = primary.getByRole('link', { name: 'Notes' });
-    expect(menuNotesLink.getAttribute('href')).toBe('/notes');
-    expect(menuNotesLink.className).toContain('is-active');
+    const banner = screen.getByRole('banner');
+    const primary = within(banner).getByRole('navigation', { name: 'Primary' });
+    expect(links(primary)).toEqual(expected);
+    expect(within(primary).getByRole('link', { name: 'Notes' }).className).toContain('is-active');
+    expect(within(primary).queryByRole('link', { name: 'Blog' })).toBeNull();
+    expect(within(banner).getByRole('link', { name: 'Email me' }).getAttribute('href')).toMatch(
+      /^mailto:/,
+    );
 
-    // Two words, not three: the retired sections are gone from the nav.
-    expect(primary.queryByRole('link', { name: 'Case Studies' })).toBeNull();
-    expect(primary.queryByRole('link', { name: 'Blog' })).toBeNull();
+    // Closed, the menu is hidden from assistive tech and out of the tab order.
+    const toggle = within(banner).getByRole('button', { name: /menu/i });
+    const overlay = document.getElementById(toggle.getAttribute('aria-controls'));
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(overlay.getAttribute('aria-hidden')).toBe('true');
+    overlay.querySelectorAll('a').forEach((link) => expect(link.tabIndex).toBe(-1));
+
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(overlay.getAttribute('aria-hidden')).toBe('false');
+    const menu = within(overlay).getByRole('navigation', { name: 'Menu' });
+    expect(links(menu)).toEqual(expected);
+    expect(within(menu).getByRole('link', { name: 'Notes' }).className).toContain('is-active');
+    expect(within(overlay).getByRole('link', { name: 'Email me' }).getAttribute('href')).toMatch(
+      /^mailto:/,
+    );
+    overlay.querySelectorAll('a').forEach((link) => expect(link.tabIndex).toBe(0));
+    expect(document.activeElement).toBe(within(menu).getByRole('link', { name: 'Work' }));
+    // the page behind an open menu is inert
+    expect(document.querySelector('main').hasAttribute('inert')).toBe(true);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.querySelector('main').hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  /* Light is what the tile pages were drawn in, so it is what everyone gets
+     until they pick; the switch in the top bar flips it and names the mode it
+     will go to. Opening the page stores nothing. */
+  it('opens in the light theme and switches to dark from the top bar', () => {
+    clearStoredTheme();
+    renderApp('/');
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    clearStoredTheme();
+  });
+
+  /* The retired key was written on every visit, chosen or not, so it says
+     nothing about what the visitor wants: the app ignores it. */
+  it.each(['dark', 'light', 'ink', 'paper'])(
+    'opens light and stores no choice when the retired theme key holds %s',
+    (retired) => {
+      clearStoredTheme();
+      window.localStorage.setItem(RETIRED_THEME_KEY, retired);
+      renderApp('/');
+
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBeNull();
+      clearStoredTheme();
+    },
+  );
+
+  it.each([
+    ['dark', 'Switch to dark mode'],
+    ['light', 'Switch to light mode'],
+  ])('remembers a choice of %s made with the switch across a reload', (choice, label) => {
+    clearStoredTheme();
+    // start from the other theme so that choosing this one is a real switch
+    if (choice === 'light') window.localStorage.setItem(THEME_CHOICE_KEY, 'dark');
+    const first = renderApp('/');
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBe(choice);
+    expect(window.localStorage.getItem(RETIRED_THEME_KEY)).toBeNull();
+
+    first.unmount();
+    paintBeforeMount();
+    expect(document.documentElement.getAttribute('data-theme')).toBe(choice);
+    renderApp('/');
+    expect(document.documentElement.getAttribute('data-theme')).toBe(choice);
+    clearStoredTheme();
+  });
+
+  it.each([
+    [{}, 'light'],
+    [{ [RETIRED_THEME_KEY]: 'dark' }, 'light'],
+    [{ [RETIRED_THEME_KEY]: 'light' }, 'light'],
+    [{ [RETIRED_THEME_KEY]: 'ink' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'dark' }, 'dark'],
+    [{ [THEME_CHOICE_KEY]: 'light' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'sepia' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'light', [RETIRED_THEME_KEY]: 'dark' }, 'light'],
+    [{ [THEME_CHOICE_KEY]: 'dark', [RETIRED_THEME_KEY]: 'light' }, 'dark'],
+  ])('paints storage of %o as %s before the app mounts', (stored, expected) => {
+    clearStoredTheme();
+    Object.entries(stored).forEach(([key, value]) => window.localStorage.setItem(key, value));
+
+    paintBeforeMount();
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe(expected);
+    expect(window.localStorage.getItem(RETIRED_THEME_KEY)).toBeNull();
+    expect(window.localStorage.getItem(THEME_CHOICE_KEY)).toBe(stored[THEME_CHOICE_KEY] ?? null);
+    clearStoredTheme();
+  });
+
+  it('paints light before the app mounts when localStorage is blocked', () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('localStorage is blocked');
+      },
+    });
+
+    try {
+      expect(() => paintBeforeMount()).not.toThrow();
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    } finally {
+      Object.defineProperty(window, 'localStorage', descriptor);
+    }
   });
 
   products.forEach((product) => {
@@ -574,8 +838,7 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* Each product's `updates` array is its own feed, and the newest entry has to sit
-     first: the page renders the feed in array order, and the overlay menu card for
-     the first three flagships reads updates[0]. Putting an entry in the wrong
+     first: the page renders the feed in array order. Putting an entry in the wrong
      position is silent, so the feeds listed below pin their newest entry's date, tag,
      title, and pull request or commit link. The meta values are exact strings, not regexes, so "Update 17" cannot be
      satisfied by "Update 170". */
@@ -673,8 +936,6 @@ describe('portfolio routes and metadata', () => {
       await waitFor(() =>
         expect(screen.getByRole('heading', { name: /Session Compare/i })).toBeTruthy(),
       );
-      // Scope to the page body: the overlay menu also lists the latest
-      // Trackday Tuner update, whose title contains the same phrase.
       const main = within(document.querySelector('main'));
       expect(main.getByText(/Session Comparison v1/i)).toBeTruthy();
       expect(main.getByText(/rules-based/i)).toBeTruthy();
@@ -1405,47 +1666,9 @@ describe('portfolio routes and metadata', () => {
     expect(main.getAllByRole('heading', { level: 2 })[0].textContent).toBe('Context');
   });
 
-  /* Case studies lead the home page, on the owner's call, and the section heads
-     count down the page in the order the sections appear. */
-  it('puts the case studies directly under the hero and numbers the sections in order', () => {
-    renderApp('/');
-
-    const main = document.querySelector('main');
-    const heads = [...main.querySelectorAll('header.head')].map((head) => ({
-      num: head.querySelector('.head__num').textContent,
-      eyebrow: head.querySelector('.head__index .mono').textContent,
-    }));
-    expect(heads).toEqual([
-      { num: '01', eyebrow: 'Case studies' },
-      { num: '02', eyebrow: 'Active builds' },
-      { num: '03', eyebrow: 'Experience' },
-    ]);
-    const hero = main.querySelector('.hero');
-    const caseStudies = main.querySelector('.case-grid').closest('section');
-    expect(hero.nextElementSibling).toBe(caseStudies);
-    expect(caseStudies.querySelector('h2').textContent).toBe(
-      'Real problems, and the calls I made on them.',
-    );
-    expect(caseStudies.querySelector('.head__sub').textContent).toBe(
-      'Shipped products, architecture decisions, and an open-source fix: what broke or needed deciding, what I chose and why, and what happened after.',
-    );
-  });
-
-  /* Every concept product is archived, so the concepts section would be a
-     heading over no rows. It is hidden instead, and Experience takes its number. */
-  it('hides the concepts section on the home page when there are no concept products', () => {
-    expect(conceptProducts).toEqual([]);
-    renderApp('/');
-
-    const main = document.querySelector('main');
-    expect(within(main).queryByText('Smaller bets, sharper questions.')).toBeNull();
-    expect(within(main).queryByText('Concepts & prototypes')).toBeNull();
-    expect(main.querySelector('#concepts')).toBeNull();
-    const experienceHead = main.querySelector('#experience header.head');
-    expect(experienceHead.querySelector('.head__num').textContent).toBe('03');
-  });
-
-  it('keeps the deck of the firstmate case study on the notes index and the home card', () => {
+  /* The notes index prints a study's deck. Its home tile is smaller, so it
+     prints the study's shorter `tile` line under the same title and role. */
+  it('keeps the deck of the firstmate case study on the notes index and its line on the home tile', () => {
     const deck = "For about two weeks, half my code review wasn't happening and I didn't notice.";
     const notes = renderApp('/notes');
     expect(
@@ -1454,8 +1677,9 @@ describe('portfolio routes and metadata', () => {
 
     notes.unmount();
     renderApp('/');
-    const card = document.querySelector('a.case-card[href="/case-studies/firstmate-hook-prompt"]');
-    expect(card.textContent).toContain(deck);
+    const card = tileFor('/case-studies/firstmate-hook-prompt');
+    expect(within(card).getByRole('link', { name: 'A prompt nobody could answer' })).toBeTruthy();
+    expect(card.textContent).toContain("For about two weeks, half my code review wasn't happening.");
     expect(card.textContent).toContain('Contributor');
     expect(card.textContent).toContain('Every second review since has started clean.');
   });
@@ -1623,7 +1847,7 @@ describe('portfolio routes and metadata', () => {
     ).toContain('/products/diaz-martial-arts');
   });
 
-  it('keeps the deck of the design study on the notes index, the home card, and its product page', () => {
+  it('keeps the deck of the design study on the notes index, its line on the home tile, and its link on the product page', () => {
     const deck =
       'Diaz Martial Arts got a front door that looks like the gym. Most of the design work was deciding what not to put on it.';
     const notes = renderApp('/notes');
@@ -1633,8 +1857,13 @@ describe('portfolio routes and metadata', () => {
 
     notes.unmount();
     const home = renderApp('/');
-    const card = document.querySelector('a.case-card[href="/case-studies/diaz-martial-arts-design"]');
-    expect(card.textContent).toContain(deck);
+    const card = tileFor('/case-studies/diaz-martial-arts-design');
+    expect(
+      within(card).getByRole('link', { name: 'A gym site that stopped explaining itself' }),
+    ).toBeTruthy();
+    expect(card.textContent).toContain(
+      'One typeface, one red, the gym’s own photo, live at diazmartialarts.com.',
+    );
     expect(card.textContent).toContain('Designer and developer');
 
     home.unmount();
@@ -1648,7 +1877,9 @@ describe('portfolio routes and metadata', () => {
     });
   });
 
-  it('keeps the deck of the Track Tuner case study on the notes index and the home card', () => {
+  /* The study that leads the home page gets the wide tile, which has room for
+     the deck and the outcome in full. */
+  it('keeps the deck of the Track Tuner case study on the notes index and the home tile', () => {
     const deck =
       'My app promised it would never lose a session without telling you. Four review rounds in, I realized I was patching that promise instead of keeping it.';
     const notes = renderApp('/notes');
@@ -1658,12 +1889,66 @@ describe('portfolio routes and metadata', () => {
 
     notes.unmount();
     renderApp('/');
-    const card = document.querySelector('a.case-card[href="/case-studies/track-tuner-atomic-save"]');
+    const card = tileFor('/case-studies/track-tuner-atomic-save');
+    expect(card.className).toContain('tile--featured');
     expect(card.textContent).toContain(deck);
     expect(card.textContent).toContain('Software engineer');
+    expect(card.textContent).toContain('What happened after');
     expect(card.textContent).toContain(
       'A whole class of bug gone at once, and a retry that is safe by construction.',
     );
+  });
+
+  /* The six smaller tiles print the short form of each study. These are the
+     words on the page, so a change to any of them is a change to this test. */
+  it('prints each case study tile with its company, role, title and line', () => {
+    renderApp('/');
+
+    const tiles = Object.fromEntries(
+      homeCaseStudies.slice(1).map((study) => {
+        const tile = tileFor(`/case-studies/${study.slug}`);
+        return [
+          study.slug,
+          [
+            tile.querySelector('.tile__kicker').textContent,
+            tile.querySelector('.tile__title').textContent,
+            tile.querySelector('.tile__body').textContent,
+          ],
+        ];
+      }),
+    );
+    expect(tiles).toEqual({
+      'diaz-deploy-gate': [
+        'Diaz on Demand · Freelance',
+        'A build that refuses to ship',
+        'A gate of about 300 lines that stops a deployment that reads fine for a month and breaks on its first write.',
+      ],
+      'oasis-multi-tenancy': [
+        'Oasis Race Control · Freelance',
+        'One database or many',
+        'One shared database with a venue column, decided and written down with the argument attached.',
+      ],
+      'diaz-martial-arts-design': [
+        'Diaz Martial Arts · Designer and developer',
+        'A gym site that stopped explaining itself',
+        'One typeface, one red, the gym’s own photo, live at diazmartialarts.com.',
+      ],
+      'firstmate-hook-prompt': [
+        'kunchenguid/firstmate · Contributor',
+        'A prompt nobody could answer',
+        "For about two weeks, half my code review wasn't happening. Every second review since has started clean.",
+      ],
+      'hsnba-automation-and-gis': [
+        'HSNBA · Volunteer',
+        'Correcting a shelter’s records inside the system it already had',
+        'Two report-driven cleanup jobs run end to end, and a rerun leaves an already-correct record alone.',
+      ],
+      'lambda-curry-scope-monitoring': [
+        'Lambda Curry · Product Owner',
+        'Multi-product delivery, scope to launch',
+        'Requirements and success measures for a checkout redesign that contributed to a 12 percent first-week sales increase.',
+      ],
+    });
   });
 
   it('lists the Track Tuner case study on the build it came out of', () => {
@@ -1922,24 +2207,19 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* Client engagements have no live app, no update feed and no product page,
-     so they were never products; the only door to them used to be a nav word
-     that no longer exists. Their row opens the case study. */
+     so they were never products. Their row in the older work list opens the
+     case study. */
   it('lists the client engagements in the work index', () => {
     renderApp('/products');
 
+    const older = within(screen.getByRole('region', { name: 'Older work' }));
+    expect(engagements.length).toBeGreaterThan(0);
     engagements.forEach((engagement) => {
-      const row = within(document.querySelector('main')).getByRole('heading', {
-        name: engagement.name,
-      });
-      expect(row).toBeTruthy();
+      expect(older.getByRole('link', { name: engagement.name }).getAttribute('href')).toBe(
+        engagement.href,
+      );
+      expect(engagement.href).toMatch(/^\/case-studies\//);
     });
-
-    const openStudy = within(document.querySelector('main')).getAllByRole('link', {
-      name: /Read the case study/i,
-    });
-    expect(openStudy.map((link) => link.getAttribute('href')).sort()).toEqual(
-      engagements.map((engagement) => engagement.href).sort(),
-    );
   });
 
   blogPosts.forEach((post) => {

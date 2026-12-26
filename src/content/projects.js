@@ -65,20 +65,28 @@ import shelterFlowScenarios from '../assets/shelter-flow/shelter-flow-05-scenari
    A plain import, not `?shot`: the SVG is served as is. */
 import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.svg';
 
-/* Entry order is significant. This array flows into `flagshipProducts`, and every
-   featured surface lists it in this order. The home hero rail in src/pages/HomePage.jsx
-   shows all of it, but the overlay menu in src/components/TopBar.jsx slices
-   `flagshipProducts.slice(0, 3)` from the top, so inserting a flagship above an
-   existing one silently pushes the third entry off the menu. The first three flagship
-   slugs are pinned by a test in src/App.test.jsx.
+/* Entry order is significant. This array flows into `flagshipProducts`, which the footer
+   lists in this order and src/App.test.jsx pins. The product wall and the home page draw
+   the same nine as tiles in a drawn order of their own; see `WALL_ORDER` and `HOME_TILES`
+   at the foot of this file.
 
    The featured products are the owner's ordered list: Attend, the dealership parts
    demand forecast, Shelter Flow, Redline, Oasis Race Control, Trackday Tuner, the
    HSNBA automation, the Diaz Martial Arts website, and Diaz on Demand. The rest carry
-   `featured: false`, which keeps their pages and their /products rows but takes them
-   off every featured surface (the home work list, the hero rail, the menu, and the
-   footer). That is how a product is retired without breaking its public URL;
-   `archived: true` is the stronger switch that removes the page too. */
+   `featured: false`, which keeps their pages and a row in the older work list under the
+   product wall but takes them off every featured surface (the wall's tiles, the home page
+   and the footer). That is how a product is retired without breaking its public URL;
+   `archived: true` is the stronger switch that removes the page too.
+
+   `tile` is what a featured product's tile prints, on the wall and on the home page. A
+   tile has room for one line, so `tile.line` (and `tile.short`, the home page's still
+   narrower tile) restates `oneLiner` shorter and `tile.stack` picks from `stack`: it may
+   drop detail but must never say more than the fields it is cut from. `tile.name` is a
+   shorter name where the full one does not fit on a line, `tile.tag` is the chip on a
+   tile that has no screenshot, and `tile.anchor` is the corner of the screenshot the
+   crop keeps, so a capture whose text starts at its left edge is not cut through it.
+   `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
+   screenshot height, for a capture that runs on into the next section of its page. */
 const allProducts = [
   /* The product is Attend, but the `ctx-chat` slug and the ctxconnect URLs below (live app,
      commits, PRs) deliberately keep the retired CTX Connect / CTX Chat name: the route is
@@ -110,6 +118,11 @@ const allProducts = [
       'Vercel cron',
       'Product analytics',
     ],
+    tile: {
+      line: 'AI-assisted shared inbox for a dealership service team.',
+      stack: ['Next.js 16', 'Prisma'],
+      anchor: 'left top',
+    },
     oneLiner:
       'AI-assisted shared inbox for a dealership service team: customer texting, follow-ups, service updates and accountability in one place, with a daily background pass, also runnable on demand, that briefs open conversations and ranks the inbox by what needs attention rather than by what arrived last.',
     audience:
@@ -304,6 +317,12 @@ const allProducts = [
     ],
     scopeLabel: 'Findings',
     scopeHeading: 'What the test found',
+    tile: {
+      name: 'Parts Demand Forecasting',
+      line: 'Seven forecasts backtested on real sales of 2,509 car parts.',
+      stack: ['Python', 'pandas', 'TSB'],
+      anchor: 'left top',
+    },
     oneLiner:
       'How much to stock of parts that sell a few times a year: seven forecasts backtested on real monthly sales of 2,509 car parts, the stock each one implies, and a simulated test of the stocking rule, published as a dashboard a parts manager can read.',
     audience:
@@ -439,6 +458,11 @@ const allProducts = [
     ],
     scopeLabel: 'Findings',
     scopeHeading: 'Where the forecast earns its place, and where it does not',
+    tile: {
+      line: 'Animals in care 2, 4 and 8 weeks ahead, scored on 113 unseen dates.',
+      stack: ['Python', 'NumPy'],
+      anchor: 'left top',
+    },
     oneLiner:
       'How many animals Austin Animal Center will be caring for 2, 4 and 8 weeks ahead, forecast from the shelter’s own public intake and outcome records, tested against the simple guesses a manager would make anyway, and honest about where those guesses win.',
     audience:
@@ -565,6 +589,11 @@ const allProducts = [
     ],
     scopeLabel: 'Built so far',
     scopeHeading: 'What exists today',
+    tile: {
+      tag: 'Work in progress',
+      line: 'An evaluation engine for AI guardrails: labelled datasets, judges that are measured rather than asserted, and a report that refuses to print numbers that do not belong together.',
+      stack: ['Python 3.12', 'pydantic', 'pytest'],
+    },
     oneLiner:
       'An evaluation engine for AI guardrails: labelled datasets with a label guide tied to published guidance, judges that are measured rather than asserted, and a report that refuses to print numbers that do not belong together. Work in progress, and the engine comes first.',
     audience:
@@ -672,6 +701,11 @@ const allProducts = [
       'Postgres concurrency control',
       'Tailwind CSS',
     ],
+    tile: {
+      line: 'Check-in and live timing for a sim-racing venue: QR check-in at the rig, leaderboards on the front-of-store screen.',
+      short: 'Check-in and live timing for a sim-racing venue.',
+      stack: ['C#', '.NET 8', 'Next.js', 'TypeScript'],
+    },
     oneLiner:
       'Check-in and live-timing for a sim-racing venue: drivers scan a QR at their simulator to check in, the front-of-store screen cycles every track’s leaderboard on its own, drivers compare their laps on their phone, and staff run the floor and league night from a dashboard.',
     audience:
@@ -864,6 +898,11 @@ const allProducts = [
       'Playwright',
       'Sentry',
     ],
+    tile: {
+      line: 'Motorsport setup logger for comparing sessions without overreading weak data.',
+      stack: ['Next.js', 'PostgreSQL', 'Supabase'],
+      anchor: 'center top',
+    },
     oneLiner:
       'Motorsport setup logger that helps riders and drivers compare sessions, understand setup deltas, and make better trackside decisions without overreading weak data.',
     audience:
@@ -1109,6 +1148,11 @@ const allProducts = [
     stack: ['Python', 'Selenium', 'python-dotenv', 'ShelterManager'],
     scopeLabel: 'What was built',
     scopeHeading: 'Two jobs, safe to run again',
+    tile: {
+      tag: 'Source on GitHub',
+      line: 'Volunteer scripts that sign into a shelter’s back office, work through its maintenance reports and correct records, so a rerun never stacks a change already made.',
+      stack: ['Python', 'Selenium'],
+    },
     oneLiner:
       'Volunteer automation for the Humane Society of New Braunfels Area: Python and Selenium scripts that sign into the shelter’s ShelterManager back office, work through its own maintenance reports, and correct records with logging and state checks, so a rerun never stacks a change already made.',
     audience:
@@ -1191,6 +1235,14 @@ const allProducts = [
       'Vitest',
       'Playwright',
     ],
+    tile: {
+      name: 'Diaz Martial Arts',
+      line: 'The live marketing and lead-capture site for a martial arts school.',
+      stack: ['Next.js', 'Tailwind', 'Google Calendar ICS'],
+      anchor: 'center top',
+      /* The capture ends 115px into the pale section under the hero. */
+      trim: '18%',
+    },
     oneLiner:
       'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
     audience:
@@ -1338,6 +1390,11 @@ const allProducts = [
       'Clerk',
       'Expo / React Native',
     ],
+    tile: {
+      line: 'Subscription training platform with billing proven under real-database tests.',
+      stack: ['Next.js', 'NestJS'],
+      anchor: 'left top',
+    },
     oneLiner:
       'Subscription training platform for structured courses at one martial arts school, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
     audience:
@@ -1464,7 +1521,7 @@ const allProducts = [
     ],
   },
   /* Off the featured surfaces since the owner's ordered list above left it out; the
-     page and the /products row stay. The screenshots are the plugin built from its
+     page and its row in the older work list stay. The screenshots are the plugin built from its
      repository and run in a throwaway Obsidian vault of made-up notes against a local
      Ollama model; every chat reply in them is the model's real output. */
   {
@@ -2358,7 +2415,35 @@ export const products = allProducts.filter((product) => !product.archived);
 export const flagshipProducts = products.filter(
   (product) => product.tier === 'flagship' && product.featured !== false,
 );
-export const conceptProducts = products.filter((product) => product.tier === 'concept');
+
+/* The product wall is a drawn layout, not a list: its first tile is the large one beside
+   the page's headline, and the two products with no screenshot sit together at the end.
+   So the wall has its own order, separate from the owner's featured order above. */
+const WALL_ORDER = [
+  'oasis-race-control',
+  'ctx-chat',
+  'parts-forecast',
+  'shelter-flow',
+  'track-tuner',
+  'diaz-on-demand',
+  'diaz-martial-arts',
+  'redline',
+  'hsnba',
+];
+
+export const wallProducts = WALL_ORDER.map((slug) =>
+  flagshipProducts.find((product) => product.slug === slug),
+).filter(Boolean);
+
+/* The three tiles the home page shows beside its link to the wall. */
+const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'shelter-flow'];
+
+export const homeProducts = HOME_TILES.map((slug) =>
+  flagshipProducts.find((product) => product.slug === slug),
+).filter(Boolean);
+
+/* Everything with a page that is not featured: the plain list under the wall. */
+export const olderProducts = products.filter((product) => !flagshipProducts.includes(product));
 
 export function getProductBySlug(slug) {
   return products.find((product) => product.slug === slug);
