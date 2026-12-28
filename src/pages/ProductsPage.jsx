@@ -14,7 +14,7 @@ const SIZES = {
   lead: `${NARROW}, 760px`,
   third: `${NARROW}, 420px`,
   half: `${NARROW}, 450px`,
-  wide: `${NARROW}, 540px`,
+  quarter: `${NARROW}, 340px`,
 };
 
 /* The older builds and the client engagement, which has no product page: its
@@ -37,12 +37,16 @@ const OLDER = [
 export default function ProductsPage() {
   usePageTitle('Work');
   const github = profile.contactLinks.find((link) => link.label === 'GitHub');
-  /* The wall is drawn for nine: one beside the headline, a row of three, two
-     beside the tests tile, and a wide one with the last two. */
+  /* The wall is drawn for ten: one beside the headline, a row of three, two
+     beside the tests tile, and a closing row of four. */
   const [lead, ...rest] = wallProducts;
   const three = rest.slice(0, 3);
   const pair = rest.slice(3, 5);
-  const last = rest.slice(5, 8);
+  const last = rest.slice(5, 9);
+  /* Below 1200px the tiles pair up in two columns under the headline, and the
+     tests tile is one of them. An even number of products therefore leaves
+     the last one on a row by itself, so it takes the whole row. */
+  const lastAlone = wallProducts.length % 2 === 0;
 
   return (
     <div className="wall">
@@ -89,9 +93,9 @@ export default function ProductsPage() {
           ))}
         </WallRow>
 
-        <WallRow className="wall__row--last">
+        <WallRow className={'wall__row--work' + (lastAlone ? ' wall__row--odd' : '')}>
           {last.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.wide} />
+            <ProductTile key={product.slug} product={product} sizes={SIZES.quarter} />
           ))}
         </WallRow>
 

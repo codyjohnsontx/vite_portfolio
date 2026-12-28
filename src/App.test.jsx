@@ -72,15 +72,15 @@ describe('portfolio routes and metadata', () => {
       ),
     ).toBeTruthy();
 
-    /* Three of the nine builds are drawn on the home page; the rest are one
+    /* Three of the ten builds are drawn on the home page; the rest are one
        link away on the wall. */
     expect(screen.getByRole('heading', { name: 'Oasis Race Control' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Attend' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Shelter Flow' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Systemscape' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
-    expect(screen.getByText('Active builds · 09')).toBeTruthy();
+    expect(screen.getByText('Active builds · 10')).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
+      screen.getByRole('link', { name: /^All 10 on the product wall/ }).getAttribute('href'),
     ).toBe('/products');
     for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Dragonglass AI']) {
       expect(screen.queryByRole('heading', { name })).toBeNull();
@@ -221,7 +221,7 @@ describe('portfolio routes and metadata', () => {
     const main = within(document.querySelector('main'));
 
     expect(main.getByRole('heading', { level: 1 }).textContent).toBe('Products I own end to end.');
-    expect(main.getByText('Active builds · 09')).toBeTruthy();
+    expect(main.getByText('Active builds · 10')).toBeTruthy();
     expect(
       main.getByText(
         'Each one is live code with a real scope decision behind it. Open any tile for the build log, the decisions behind it, and what comes next.',
@@ -242,7 +242,7 @@ describe('portfolio routes and metadata', () => {
      decorative. */
   it('makes every tile one link named for what it opens', () => {
     const wall = renderApp('/products');
-    expect(wallProducts.length).toBe(9);
+    expect(wallProducts.length).toBe(10);
     wallProducts.forEach((product) => {
       const tile = tileFor(`/products/${product.slug}`);
       const name = product.tile?.name ?? product.name;
@@ -297,20 +297,21 @@ describe('portfolio routes and metadata', () => {
   it('draws the wall and the home tiles in the order they were designed', () => {
     const wallOrder = [
       'oasis-race-control',
+      'diaz-martial-arts',
+      'diaz-on-demand',
+      'hsnba',
       'ctx-chat',
+      'track-tuner',
+      'systemscape',
       'parts-forecast',
       'shelter-flow',
-      'track-tuner',
-      'diaz-on-demand',
-      'diaz-martial-arts',
       'redline',
-      'hsnba',
     ];
     expect(wallProducts.map((p) => p.slug)).toEqual(wallOrder);
     expect([...wallProducts.map((p) => p.slug)].sort()).toEqual(
       [...flagshipProducts.map((p) => p.slug)].sort(),
     );
-    expect(homeProducts.map((p) => p.slug)).toEqual(['oasis-race-control', 'ctx-chat', 'shelter-flow']);
+    expect(homeProducts.map((p) => p.slug)).toEqual(['oasis-race-control', 'ctx-chat', 'systemscape']);
 
     const wall = renderApp('/products');
     expect(
@@ -321,23 +322,28 @@ describe('portfolio routes and metadata', () => {
     renderApp('/');
     expect(
       [...document.querySelectorAll('#work a.tile__link')].map((link) => link.getAttribute('href')),
-    ).toEqual(['/products/oasis-race-control', '/products/ctx-chat', '/products/shelter-flow']);
+    ).toEqual(['/products/oasis-race-control', '/products/ctx-chat', '/products/systemscape']);
   });
 
   /* The featured work is the owner's ordered list. The older builds keep their
      pages and a plain row under the wall, but nothing featured links to them. */
-  it('features the owner\'s nine projects in order and keeps the retired builds reachable', () => {
+  it('features the owner\'s ten projects in order and keeps the retired builds reachable', () => {
     expect(flagshipProducts.map((p) => p.slug)).toEqual([
+      'oasis-race-control',
+      'diaz-martial-arts',
+      'diaz-on-demand',
+      'hsnba',
       'ctx-chat',
+      'track-tuner',
+      'systemscape',
       'parts-forecast',
       'shelter-flow',
       'redline',
-      'oasis-race-control',
-      'track-tuner',
-      'hsnba',
-      'diaz-martial-arts',
-      'diaz-on-demand',
     ]);
+    /* Dragonglass holds the place after Systemscape in the owner's list while
+       it is still off the featured surfaces. */
+    const order = products.map((p) => p.slug);
+    expect(order.indexOf('dragonglass')).toBe(order.indexOf('systemscape') + 1);
 
     const retired = ['dragonglass', 'draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
     for (const slug of retired) {
@@ -685,6 +691,7 @@ describe('portfolio routes and metadata', () => {
     'diaz-martial-arts': 'https://github.com/codyjohnsontx/DiazMartialArts',
     'diaz-on-demand': 'https://github.com/codyjohnsontx/DiazOnDemand',
     dragonglass: 'https://github.com/codyjohnsontx/dragonglass',
+    systemscape: 'https://github.com/codyjohnsontx/systemscape',
   };
   /* Attend's link lands on its demo login page rather than a route that bounces
      a signed-out visitor there, Trackday Tuner's drops straight into the demo,
@@ -697,6 +704,7 @@ describe('portfolio routes and metadata', () => {
     'track-tuner': 'https://trackday-tuner.vercel.app/demo',
     'diaz-martial-arts': 'https://www.diazmartialarts.com',
     'diaz-on-demand': 'https://ondemand.diazmartialarts.com',
+    systemscape: 'https://systemscape-ochre.vercel.app',
   };
   /* Redline has no public app, and the HSNBA
      scripts run inside the shelter's own system, so each says so where the
@@ -746,6 +754,25 @@ describe('portfolio routes and metadata', () => {
     renderApp('/products/diaz-on-demand');
 
     expect(screen.getByText(/live with its library, sign-in, and premium paths/i)).toBeTruthy();
+  });
+
+  /* Systemscape's page states what was checked against its public repository:
+     the three levels, the nine parsed languages, sealing with rotation, both
+     daily limits and the dated test count. */
+  it('states the checked Systemscape claims', () => {
+    renderApp('/products/systemscape');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Systemscape' })).toBeTruthy();
+    expect(screen.getByText(/^The facts roll up into three levels, System, Containers and Components/)).toBeTruthy();
+    expect(screen.getByText(/^Imports are parsed in nine languages\./)).toBeTruthy();
+    expect(
+      screen.getByText(/^Stored GitHub tokens and AI keys sealed with AES-256-GCM, .* under a key ring that rotates/),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/5 new repo commits a day for each user and 40 site-wide, .* 5 free questions a day each and 80 site-wide/),
+    ).toBeTruthy();
+    expect(screen.getByText(/^911 tests ran in CI on 2026-12-21 /)).toBeTruthy();
+    expect(screen.getByText(/^A contrast test of the theme’s color tokens: /)).toBeTruthy();
   });
 
   /* The parts forecast keeps real and simulated results apart. Every profit
@@ -890,6 +917,12 @@ describe('portfolio routes and metadata', () => {
       meta: 'Dec 10, 2026 · PR #8',
       title: 'Added a results dashboard, an export command and a recorded Claude judge',
       url: 'https://github.com/codyjohnsontx/redline/pull/8',
+    },
+    {
+      slug: 'systemscape',
+      meta: 'Dec 21, 2026 · Fix',
+      title: 'Capped shared daily usage and bounded repo parsing',
+      url: 'https://github.com/codyjohnsontx/systemscape/commit/c6f19f5',
     },
   ];
 

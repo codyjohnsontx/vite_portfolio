@@ -795,6 +795,8 @@
    so they shrink with the window instead of squeezing their neighbours. */
 
 @media (min-width: 1200px) {
+  /* four across: the home page's intro and three products, and the row of
+     four products that closes the wall */
   .wall__row--work {
     grid-template-columns: 26.47% repeat(3, minmax(0, 1fr));
     min-height: 420px;
@@ -822,10 +824,6 @@
   .wall__row--tests {
     grid-template-columns: 29.41% repeat(2, minmax(0, 1fr));
     min-height: 420px;
-  }
-  .wall__row--last {
-    grid-template-columns: 41.18% repeat(2, minmax(0, 1fr));
-    min-height: 400px;
   }
 }
 
@@ -872,8 +870,11 @@
   .products-wall > .wall__row {
     display: contents;
   }
+  /* the whole row: the wall's headline and its older list, a last product
+     that would sit on a row by itself, and the contact tile */
   .products-wall > .wall__row > .wall-hero,
   .products-wall > .older,
+  .products-wall > .wall__row--odd > .tile:last-child,
   .wall__row--proof > .tile--contact {
     grid-column: 1 / -1;
   }
