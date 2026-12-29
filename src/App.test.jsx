@@ -2127,8 +2127,15 @@ describe('portfolio routes and metadata', () => {
     expect(
       main.getByText(/the fix pushed the offline progress 6 times out of 6, and the build before it 0 out of 6/),
     ).toBeTruthy();
-    // Its limit, said on the page.
-    expect(main.getByText(/I tested it on iOS only\./)).toBeTruthy();
+    // The one tradeoff the page carries, whole.
+    expect(
+      main.getByText(
+        'I kept the fix to the bug that was reported, and raised the other questions I had found with the maintainers in the pull request.',
+      ),
+    ).toBeTruthy();
+    expect(
+      caseStudies.find((study) => study.slug === 'moonfin-offline-progress').sections.tradeoffs,
+    ).toHaveLength(1);
     // What changed.
     expect(
       main.getByText(/Offline progress now reaches the server when the app is opened with the network already up/),

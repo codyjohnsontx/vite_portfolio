@@ -82,8 +82,7 @@ export const caseStudies = [
         'The third piece is a guard. Sign-in, the launch check and a network change can all ask for the sync within a second of each other, so it now runs one at a time, and a server that signs in during a run gets its own run afterwards.',
       ],
       tradeoffs: [
-        "I tested it on iOS only. The change is in shared code, so the pull request says that plainly and covers Android's different startup with a unit test.",
-        'For a second or two after launch the screen still shows the older position, until the sync lands. I listed that in the pull request with the other open questions I had found, for the maintainers to decide, and kept the fix to the bug that was reported.',
+        'I kept the fix to the bug that was reported, and raised the other questions I had found with the maintainers in the pull request.',
       ],
       execution: [
         'Fourteen unit tests, the first on this path. They run the real sync and connectivity code against a fake server that answers the way Jellyfin does. With each part of the fix taken out on purpose, the matching tests fail.',
