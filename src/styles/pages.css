@@ -749,8 +749,8 @@
    so they shrink with the window instead of squeezing their neighbours. */
 
 @media (min-width: 1200px) {
-  /* four across: the home page's intro and three products, and the row of
-     four products that closes the wall */
+  /* four across: the home page's intro and three products, and the two rows
+     of four products under the wall's lead row */
   .wall__row--work {
     grid-template-columns: 26.47% repeat(3, minmax(0, 1fr));
     min-height: 420px;
@@ -840,10 +840,10 @@
   .products-wall > .wall__row {
     display: contents;
   }
-  /* The wall's headline and the home page's intro each take a row to
-     themselves, which leaves the wall's eight tiles and the home page's six
-     to pair up. */
-  .products-wall > .wall__row > .wall-hero,
+  /* The wall's headline and its lead product each take a row to themselves,
+     and so does the home page's intro, which leaves the wall's other eight
+     tiles and the home page's six to pair up. */
+  .products-wall > .wall__row--lead > .tile,
   .products-wall > .wall__row > .tile--intro,
   .products-wall > .older {
     grid-column: 1 / -1;

@@ -126,8 +126,8 @@ function Hero({ ready }) {
    half the window or all of it. */
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 
-/* Six products in two rows: three beside the intro tile, then the wall's row
-   of three. A product can name a second screenshot for this page. */
+/* Six products in two rows: three beside the intro tile, then a row of
+   three. A product can name a second screenshot for this page. */
 function Work() {
   const count = flagshipProducts.length;
   const [beside, below] = homeRows;

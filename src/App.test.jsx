@@ -88,9 +88,9 @@ describe('portfolio routes and metadata', () => {
       expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
     }
     expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
-    expect(screen.getByText('Active builds · 08')).toBeTruthy();
+    expect(screen.getByText('Active builds · 09')).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: /^All 8 on the product wall/ }).getAttribute('href'),
+      screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
     ).toBe('/products');
     for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Shelter Flow']) {
       expect(screen.queryByRole('heading', { name })).toBeNull();
@@ -225,7 +225,7 @@ describe('portfolio routes and metadata', () => {
     const main = within(document.querySelector('main'));
 
     expect(main.getByRole('heading', { level: 1 }).textContent).toBe('Products I own end to end.');
-    expect(main.getByText('Active builds · 08')).toBeTruthy();
+    expect(main.getByText('Active builds · 09')).toBeTruthy();
     expect(
       main.getByText(
         'Each one is live code with a real scope decision behind it. Open any tile for the build log, the decisions behind it, and what comes next.',
@@ -252,7 +252,7 @@ describe('portfolio routes and metadata', () => {
      decorative. */
   it('makes every tile one link named for what it opens', () => {
     const wall = renderApp('/products');
-    expect(wallProducts.length).toBe(8);
+    expect(wallProducts.length).toBe(9);
     wallProducts.forEach((product) => {
       const tile = tileFor(`/products/${product.slug}`);
       const name = product.tile?.name ?? product.name;
@@ -339,6 +339,7 @@ describe('portfolio routes and metadata', () => {
       'ctx-chat',
       'track-tuner',
       'systemscape',
+      'dragonglass',
       'parts-forecast',
       'shelter-flow',
     ];
@@ -357,12 +358,12 @@ describe('portfolio routes and metadata', () => {
     expect(
       [...document.querySelectorAll('main a.tile__link')].map((link) => link.getAttribute('href')),
     ).toEqual(wallOrder.map((slug) => `/products/${slug}`));
-    // one beside the headline, then three, then four
+    // one beside the headline, then two rows of four
     expect(
       [...document.querySelectorAll('main .products-wall > .wall__row')].map(
         (row) => row.querySelectorAll('a.tile__link').length,
       ),
-    ).toEqual([1, 3, 4]);
+    ).toEqual([1, 4, 4]);
 
     wall.unmount();
     renderApp('/');
@@ -373,6 +374,22 @@ describe('portfolio routes and metadata', () => {
     );
     expect(rows).toEqual(homeOrder.map((row) => row.map((slug) => `/products/${slug}`)));
     expect(document.querySelector('#work > .wall__row').querySelector('#work-title')).toBeTruthy();
+  });
+
+  /* The wall cuts its order into rows, so a product the rows had no place for
+     would vanish without an error. Every featured product is a tile, and the
+     wall draws no tile twice. */
+  it('draws every featured product on the wall, once each', () => {
+    renderApp('/products');
+
+    flagshipProducts.forEach((product) => {
+      expect(tileFor(`/products/${product.slug}`), product.slug).toBeTruthy();
+    });
+    const drawn = [...document.querySelectorAll('main a.tile__link')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(drawn.length).toBe(flagshipProducts.length);
+    expect(new Set(drawn).size).toBe(drawn.length);
   });
 
   /* The case study directly under the tiles is about Trackday Tuner and shows
@@ -409,7 +426,7 @@ describe('portfolio routes and metadata', () => {
 
   /* The featured work is the owner's ordered list. The older builds keep their
      pages and a plain row under the wall, but nothing featured links to them. */
-  it('features the owner\'s eight projects in order and keeps the retired builds reachable', () => {
+  it('features the owner\'s nine projects in order and keeps the retired builds reachable', () => {
     expect(flagshipProducts.map((p) => p.slug)).toEqual([
       'oasis-race-control',
       'diaz-martial-arts',
@@ -417,28 +434,22 @@ describe('portfolio routes and metadata', () => {
       'ctx-chat',
       'track-tuner',
       'systemscape',
+      'dragonglass',
       'parts-forecast',
       'shelter-flow',
     ]);
-    /* Dragonglass holds the place after Systemscape in the owner's list while
-       it is still off the featured surfaces. */
-    const order = products.map((p) => p.slug);
-    expect(order.indexOf('dragonglass')).toBe(order.indexOf('systemscape') + 1);
 
-    const retired = ['dragonglass', 'draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
+    const retired = ['draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
     for (const slug of retired) {
       expect(products.some((product) => product.slug === slug)).toBe(true);
     }
     expect(olderProducts.map((product) => product.slug).sort()).toEqual([...retired].sort());
 
-    /* Dragonglass is the one build on the home page ahead of its place on
-       the wall. */
     const home = renderApp('/');
     const work = document.querySelector('#work');
-    for (const slug of retired.filter((retiredSlug) => retiredSlug !== 'dragonglass')) {
+    for (const slug of retired) {
       expect(work.querySelector(`a[href="/products/${slug}"]`)).toBeNull();
     }
-    expect(work.querySelector('a[href="/products/dragonglass"]')).toBeTruthy();
 
     home.unmount();
     renderApp('/products');
@@ -552,14 +563,28 @@ describe('portfolio routes and metadata', () => {
     ).toBe('/products/hsnba');
   });
 
-  /* Dragonglass has no release. Its tile says so at both lengths, and so does
-     the line on its page that the tile is cut from. */
-  it('says in the Dragonglass tile text and on its page that it is in development', () => {
+  /* Dragonglass has no release. Its tile says so at both lengths, on the wall
+     and on the home page, and so does the line on its page that the tile is
+     cut from. */
+  it('says on the Dragonglass tiles and on its page that it is in development', () => {
     const dragonglass = products.find((product) => product.slug === 'dragonglass');
     expect(dragonglass.tile.line).toMatch(/in development/);
     expect(dragonglass.tile.short).toMatch(/in development/);
     expect(dragonglass.oneLiner).toMatch(/MIT licensed and in development\.$/);
     expect(dragonglass.liveUrl).toBeUndefined();
+
+    const wall = renderApp('/products');
+    const wallTile = tileFor('/products/dragonglass');
+    expect(within(wallTile).getByRole('link', { name: 'Dragonglass AI' })).toBeTruthy();
+    expect(within(wallTile).getByText(dragonglass.tile.line)).toBeTruthy();
+    expect(wallTile.querySelector('img')).toBeTruthy();
+    wall.unmount();
+
+    const home = renderApp('/');
+    expect(
+      within(tileFor('/products/dragonglass')).getByText(dragonglass.tile.short),
+    ).toBeTruthy();
+    home.unmount();
 
     renderApp('/products/dragonglass');
     expect(screen.getByText(dragonglass.oneLiner)).toBeTruthy();

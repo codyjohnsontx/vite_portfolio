@@ -70,15 +70,14 @@ import systemscapeBreakMode from '../assets/systemscape/systemscape-04-break-mod
 import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.svg';
 
 /* Entry order is significant. This array flows into `flagshipProducts`, which the footer
-   lists in this order and src/App.test.jsx pins. The product wall draws the same eight as
+   lists in this order and src/App.test.jsx pins. The product wall draws the same nine as
    tiles and the home page draws six; see `WALL_ORDER` and `HOME_ROWS` at the foot of this
    file.
 
    The featured products are the owner's ordered list: Oasis Race Control, the Diaz
-   Martial Arts website, Diaz on Demand, Attend, Trackday Tuner and Systemscape, then the
-   dealership parts demand forecast and Shelter Flow. Dragonglass AI holds the place after
-   Systemscape in that list and still carries `featured: false`. Three switches take a
-   product off that list, each stronger than the one before:
+   Martial Arts website, Diaz on Demand, Attend, Trackday Tuner, Systemscape and
+   Dragonglass AI, then the dealership parts demand forecast and Shelter Flow. Three
+   switches take a product off that list, each stronger than the one before:
 
    - `featured: false` keeps the page and a row in the older work list under the product
      wall, but takes the product off every featured surface (the wall's tiles, the home
@@ -1315,9 +1314,8 @@ const allProducts = [
       },
     ],
   },
-  /* Sits where the owner's ordered list puts it, after Systemscape, and is still off
-     the wall and the footer: its page and its row in the older work list show. It has
-     no release, so the tile and the one-liner both say it is in development.
+  /* Sits where the owner's ordered list puts it, after Systemscape. It has no release,
+     so the tile and the one-liner both say it is in development.
      The screenshots are the plugin built from its repository in early November 2026
      and run in a throwaway Obsidian vault of made-up notes against a local Ollama
      model; every chat reply in them is the model's real output. */
@@ -1325,7 +1323,6 @@ const allProducts = [
     name: 'Dragonglass AI',
     slug: 'dragonglass',
     tier: 'flagship',
-    featured: false,
     status: 'active-build',
     year: '2026',
     accent: 'oklch(0.68 0.16 300)',
@@ -2627,6 +2624,7 @@ const WALL_ORDER = [
   'ctx-chat',
   'track-tuner',
   'systemscape',
+  'dragonglass',
   'parts-forecast',
   'shelter-flow',
 ];
@@ -2636,15 +2634,14 @@ export const wallProducts = WALL_ORDER.map((slug) =>
 ).filter(Boolean);
 
 /* The six tiles the home page shows, in its two rows: three beside its link to the
-   wall, then a row of three. Dragonglass AI is drawn here ahead of its place on the
-   wall, so a row is looked up among every product with a page. */
+   wall, then a row of three. */
 const HOME_ROWS = [
   ['oasis-race-control', 'ctx-chat', 'systemscape'],
   ['track-tuner', 'dragonglass', 'diaz-on-demand'],
 ];
 
 export const homeRows = HOME_ROWS.map((row) =>
-  row.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean),
+  row.map((slug) => flagshipProducts.find((product) => product.slug === slug)).filter(Boolean),
 );
 export const homeProducts = homeRows.flat();
 
