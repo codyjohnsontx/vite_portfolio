@@ -1163,10 +1163,11 @@ const allProducts = [
     ],
   },
   /* Every claim is checked against the main branch of the public repository: its README,
-     lib/ and test/, and the CI run of commit f5b9701. The screenshots are the live app,
-     signed out, on its saved map of excalidraw/excalidraw, captured at 1280x800 at 2x
-     device pixels: 2560 wide, the largest size the `?shot` pipeline serves. The updates
-     link commits because the public repository has no pull requests of its own. */
+     lib/ and test/, and the CI run of commit f5b9701. The page's screenshots are the live
+     app, signed out, on its saved map of excalidraw/excalidraw, captured at 1280x800 at 2x
+     device pixels: 2560 wide, the largest size the `?shot` pipeline serves. The tiles'
+     two close-ups are described at `tile` below. The updates link commits because the
+     public repository has no pull requests of its own. */
   {
     name: 'Systemscape',
     slug: 'systemscape',
@@ -1201,9 +1202,9 @@ const allProducts = [
     /* At a tile's width the whole window leaves the map's boxes too small to read a
        name. So the tiles draw a close-up of the same map at the Containers level, in the
        app's dark theme: a part of the canvas that holds no button, hint or panel. The
-       tall picture is the same view at the same zoom, cut higher and a little lower, so
-       the home page's tall tile is filled with boxes and takes in the one below. Both
-       end just under a box, which is why both hold on to their foot. */
+       tall picture is the same map at the same zoom, framed further down, so the home
+       page's tall tile is filled with boxes and takes in the one below. Both end just
+       under a box, which is why both hold on to their foot. */
     tile: {
       line: 'A public GitHub repo drawn as a three-level map, every box linked to its files.',
       short: 'A public GitHub repo drawn as a three-level architecture map.',
