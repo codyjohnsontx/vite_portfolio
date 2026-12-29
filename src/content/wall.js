@@ -2,7 +2,7 @@
    product or case study. */
 
 /* The headline over the active builds: the wall's own h1, and the tile beside
-   the three products on the home page. `more` is the wall's second sentence;
+   the first three products on the home page. `more` is the wall's second sentence;
    the home tile is too narrow for it. */
 export const workIntro = {
   kicker: 'Active builds',

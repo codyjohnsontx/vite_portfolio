@@ -11,8 +11,7 @@ import AuroraField from '../webgl/AuroraField';
    file that fits. Below 1200px every tile is half the window or all of it. */
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 const SIZES = {
-  lead: `${NARROW}, 760px`,
-  three: `${NARROW}, 420px`,
+  lead: '(max-width: 1199px) 92vw, 760px',
   four: `${NARROW}, 340px`,
 };
 
@@ -36,11 +35,11 @@ const OLDER = [
 export default function ProductsPage() {
   usePageTitle('Work');
   const github = profile.contactLinks.find((link) => link.label === 'GitHub');
-  /* The wall is drawn for eight: one beside the headline, a row of three, and
-     a closing row of four. */
+  /* The wall is drawn for nine: one beside the headline, then two rows of
+     four. The closing row takes whatever is left, so no product is cut off. */
   const [lead, ...rest] = wallProducts;
-  const three = rest.slice(0, 3);
-  const last = rest.slice(3);
+  const four = rest.slice(0, 4);
+  const last = rest.slice(4);
 
   return (
     <div className="wall">
@@ -74,9 +73,9 @@ export default function ProductsPage() {
           <ProductTile product={lead} sizes={SIZES.lead} eager />
         </WallRow>
 
-        <WallRow className="wall__row--three">
-          {three.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.three} />
+        <WallRow className="wall__row--work">
+          {four.map((product) => (
+            <ProductTile key={product.slug} product={product} sizes={SIZES.four} />
           ))}
         </WallRow>
 

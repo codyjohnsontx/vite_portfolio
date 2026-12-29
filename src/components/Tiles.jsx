@@ -87,8 +87,17 @@ export function WallRow({ className = '', children, ...rest }) {
 
 /* One product. A product with a screenshot is drawn around it; one without
    is a text tile with its `tile.tag` chip in the screenshot's place.
-   `compact` is the home page's narrower tile: the shorter line, no stack. */
-export function ProductTile({ product, as: Heading = 'h2', compact = false, sizes, eager = false }) {
+   `compact` is the home page's tile: the shorter line, no stack.
+   `image` is a screenshot to draw in place of the tile's own, which is
+   `tile.image` where the product has one and its `image` otherwise. */
+export function ProductTile({
+  product,
+  as: Heading = 'h2',
+  compact = false,
+  sizes,
+  eager = false,
+  image = product.tile?.image ?? product.image,
+}) {
   const tile = product.tile ?? {};
   const name = tile.name ?? product.name;
   const line = (compact && tile.short) || tile.line || product.oneLiner;
@@ -105,7 +114,7 @@ export function ProductTile({ product, as: Heading = 'h2', compact = false, size
     </div>
   );
 
-  if (!product.image) {
+  if (!image) {
     return (
       <article className="tile tile--text">
         {tile.tag ? <span className="tile__tag">{tile.tag}</span> : <span />}
@@ -120,7 +129,7 @@ export function ProductTile({ product, as: Heading = 'h2', compact = false, size
         {/* Decorative here: the tile's name is its accessible name, and the
             product page carries the described screenshots. */}
         <Shot
-          source={product.image}
+          source={image}
           alt=""
           sizes={sizes}
           eager={eager}
@@ -189,10 +198,15 @@ ProductTile.propTypes = {
       tag: PropTypes.string,
       anchor: PropTypes.string,
       trim: PropTypes.string,
+      image: PropTypes.string,
+      homeImage: PropTypes.string,
+      studyAnchor: PropTypes.string,
     }),
   }).isRequired,
   as: PropTypes.elementType,
   compact: PropTypes.bool,
+  /** a srcset string from a `?shot` import; defaults to the product's own */
+  image: PropTypes.string,
   /** describes the tile's rendered width, so a phone fetches the small file;
       a tile with no screenshot never reads it */
   sizes: PropTypes.string,

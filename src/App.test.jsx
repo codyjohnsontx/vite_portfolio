@@ -18,7 +18,7 @@ import { productAnalyses } from './content/productAnalyses';
 import {
   allProducts,
   flagshipProducts,
-  homeProducts,
+  homeRows,
   olderProducts,
   products,
   unlistedProducts,
@@ -60,7 +60,7 @@ function renderApp(initialEntry = '/') {
 }
 
 describe('portfolio routes and metadata', () => {
-  it('renders the homepage as a wall of tiles: hero, three builds, latest and contact', () => {
+  it('renders the homepage as a wall of tiles: hero, six builds, latest and contact', () => {
     renderApp('/');
 
     expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
@@ -74,17 +74,24 @@ describe('portfolio routes and metadata', () => {
       ),
     ).toBeTruthy();
 
-    /* Three of the eight builds are drawn on the home page; the rest are one
-       link away on the wall. */
-    expect(screen.getByRole('heading', { name: 'Oasis Race Control' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Attend' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Systemscape' })).toBeTruthy();
+    /* Six builds are drawn on the home page, in two rows of three; the rest
+       are one link away on the wall. */
+    for (const name of [
+      'Oasis Race Control',
+      'Attend',
+      'Systemscape',
+      'Trackday Tuner',
+      'Dragonglass AI',
+      'Diaz on Demand',
+    ]) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
+    }
     expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
-    expect(screen.getByText('Active builds · 08')).toBeTruthy();
+    expect(screen.getByText('Active builds · 09')).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: /^All 8 on the product wall/ }).getAttribute('href'),
+      screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
     ).toBe('/products');
-    for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Dragonglass AI']) {
+    for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Shelter Flow']) {
       expect(screen.queryByRole('heading', { name })).toBeNull();
     }
 
@@ -217,7 +224,7 @@ describe('portfolio routes and metadata', () => {
     const main = within(document.querySelector('main'));
 
     expect(main.getByRole('heading', { level: 1 }).textContent).toBe('Products I own end to end.');
-    expect(main.getByText('Active builds · 08')).toBeTruthy();
+    expect(main.getByText('Active builds · 09')).toBeTruthy();
     expect(
       main.getByText(
         'Each one is live code with a real scope decision behind it. Open any tile for the build log, the decisions behind it, and what comes next.',
@@ -244,7 +251,7 @@ describe('portfolio routes and metadata', () => {
      decorative. */
   it('makes every tile one link named for what it opens', () => {
     const wall = renderApp('/products');
-    expect(wallProducts.length).toBe(8);
+    expect(wallProducts.length).toBe(9);
     wallProducts.forEach((product) => {
       const tile = tileFor(`/products/${product.slug}`);
       const name = product.tile?.name ?? product.name;
@@ -257,7 +264,7 @@ describe('portfolio routes and metadata', () => {
 
     wall.unmount();
     renderApp('/');
-    homeProducts.forEach((product) => {
+    homeRows.flat().forEach((product) => {
       const tile = tileFor(`/products/${product.slug}`);
       expect(within(tile).getAllByRole('link').length).toBe(1);
       expect(
@@ -331,6 +338,7 @@ describe('portfolio routes and metadata', () => {
       'ctx-chat',
       'track-tuner',
       'systemscape',
+      'dragonglass',
       'parts-forecast',
       'shelter-flow',
     ];
@@ -338,29 +346,88 @@ describe('portfolio routes and metadata', () => {
     expect([...wallProducts.map((p) => p.slug)].sort()).toEqual(
       [...flagshipProducts.map((p) => p.slug)].sort(),
     );
-    expect(homeProducts.map((p) => p.slug)).toEqual(['oasis-race-control', 'ctx-chat', 'systemscape']);
+    const homeOrder = [
+      ['oasis-race-control', 'ctx-chat', 'systemscape'],
+      ['track-tuner', 'dragonglass', 'diaz-on-demand'],
+    ];
+    expect(homeRows.map((row) => row.map((p) => p.slug))).toEqual(homeOrder);
 
     const wall = renderApp('/products');
     expect(
       [...document.querySelectorAll('main a.tile__link')].map((link) => link.getAttribute('href')),
     ).toEqual(wallOrder.map((slug) => `/products/${slug}`));
-    // one beside the headline, then three, then four
+    // one beside the headline, then two rows of four
     expect(
       [...document.querySelectorAll('main .products-wall > .wall__row')].map(
         (row) => row.querySelectorAll('a.tile__link').length,
       ),
-    ).toEqual([1, 3, 4]);
+    ).toEqual([1, 4, 4]);
 
     wall.unmount();
     renderApp('/');
-    expect(
-      [...document.querySelectorAll('#work a.tile__link')].map((link) => link.getAttribute('href')),
-    ).toEqual(['/products/oasis-race-control', '/products/ctx-chat', '/products/systemscape']);
+    /* One row beside the intro tile, one under it, and nothing listed in
+       the order is missing from the page. */
+    const rows = [...document.querySelectorAll('#work > .wall__row')].map((row) =>
+      [...row.querySelectorAll('a.tile__link')].map((link) => link.getAttribute('href')),
+    );
+    expect(rows).toEqual(homeOrder.map((row) => row.map((slug) => `/products/${slug}`)));
+    expect(document.querySelector('#work > .wall__row').querySelector('#work-title')).toBeTruthy();
+  });
+
+  /* The wall cuts its order into rows, so a product the rows had no place for
+     would vanish without an error. Every featured product is a tile, and the
+     wall draws no tile twice. */
+  it('draws every featured product on the wall, once each', () => {
+    renderApp('/products');
+
+    flagshipProducts.forEach((product) => {
+      expect(tileFor(`/products/${product.slug}`), product.slug).toBeTruthy();
+    });
+    const drawn = [...document.querySelectorAll('main a.tile__link')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(drawn.length).toBe(flagshipProducts.length);
+    expect(new Set(drawn).size).toBe(drawn.length);
+  });
+
+  /* The case study directly under the tiles is about Trackday Tuner and shows
+     that product's own picture, so its tile shows a different capture of the
+     same app. The wall, which has no case study on it, keeps the product's own,
+     held at its left edge where the phone's text starts; the wider picture in
+     the case study stays centred. */
+  it('gives the Trackday Tuner home tile a different screenshot from the case study under it', () => {
+    const trackTuner = products.find((product) => product.slug === 'track-tuner');
+    expect(trackTuner.tile.homeImage).toBeTruthy();
+    expect(trackTuner.tile.homeImage).not.toBe(trackTuner.image);
+    expect(trackTuner.visualAssets.items.map((item) => item.src)).toContain(
+      trackTuner.tile.homeImage,
+    );
+
+    const home = renderApp('/');
+    const featured = document.querySelector('.tile--featured');
+    expect(featured.querySelector('a.tile__link').getAttribute('href')).toBe(
+      '/case-studies/track-tuner-atomic-save',
+    );
+    expect(featured.querySelector('img').getAttribute('srcset')).toBe(trackTuner.image);
+    expect(featured.querySelector('img').style.objectPosition).toBe('center top');
+    expect(tileFor('/products/track-tuner').querySelector('img').getAttribute('srcset')).toBe(
+      trackTuner.tile.homeImage,
+    );
+    const shots = [...document.querySelectorAll('#work img, .tile--featured img')].map((img) =>
+      img.getAttribute('srcset'),
+    );
+    expect(new Set(shots).size).toBe(shots.length);
+
+    home.unmount();
+    renderApp('/products');
+    const wallShot = tileFor('/products/track-tuner').querySelector('img');
+    expect(wallShot.getAttribute('srcset')).toBe(trackTuner.image);
+    expect(wallShot.style.objectPosition).toBe('left top');
   });
 
   /* The featured work is the owner's ordered list. The older builds keep their
      pages and a plain row under the wall, but nothing featured links to them. */
-  it('features the owner\'s eight projects in order and keeps the retired builds reachable', () => {
+  it('features the owner\'s nine projects in order and keeps the retired builds reachable', () => {
     expect(flagshipProducts.map((p) => p.slug)).toEqual([
       'oasis-race-control',
       'diaz-martial-arts',
@@ -368,15 +435,12 @@ describe('portfolio routes and metadata', () => {
       'ctx-chat',
       'track-tuner',
       'systemscape',
+      'dragonglass',
       'parts-forecast',
       'shelter-flow',
     ]);
-    /* Dragonglass holds the place after Systemscape in the owner's list while
-       it is still off the featured surfaces. */
-    const order = products.map((p) => p.slug);
-    expect(order.indexOf('dragonglass')).toBe(order.indexOf('systemscape') + 1);
 
-    const retired = ['dragonglass', 'draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
+    const retired = ['draftspace', 'oncopath', 'ridesense', 'wattsmith', 'windcast'];
     for (const slug of retired) {
       expect(products.some((product) => product.slug === slug)).toBe(true);
     }
@@ -498,6 +562,58 @@ describe('portfolio routes and metadata', () => {
         .getByRole('link', { name: /HSNBA automation/i })
         .getAttribute('href'),
     ).toBe('/products/hsnba');
+  });
+
+  /* Dragonglass has no release. Its tile says so, on the wall and on the home
+     page, and so does the line on its page that the tile is cut from. */
+  it('says on the Dragonglass tiles and on its page that it is in development', () => {
+    const dragonglass = products.find((product) => product.slug === 'dragonglass');
+    expect(dragonglass.tile.line).toMatch(/in development/);
+    expect(dragonglass.oneLiner).toMatch(/MIT licensed and in development\.$/);
+    expect(dragonglass.liveUrl).toBeUndefined();
+
+    const wall = renderApp('/products');
+    const wallTile = tileFor('/products/dragonglass');
+    expect(within(wallTile).getByRole('link', { name: 'Dragonglass AI' })).toBeTruthy();
+    expect(within(wallTile).getByText(dragonglass.tile.line)).toBeTruthy();
+    expect(wallTile.querySelector('img')).toBeTruthy();
+    wall.unmount();
+
+    const home = renderApp('/');
+    expect(
+      within(tileFor('/products/dragonglass')).getByText(dragonglass.tile.line),
+    ).toBeTruthy();
+    home.unmount();
+
+    renderApp('/products/dragonglass');
+    expect(screen.getByText(dragonglass.oneLiner)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Live at/ })).toBeNull();
+  });
+
+  /* The whole Obsidian window does not fit a tile without the crop's edge
+     passing through the note beside the plugin, so both Dragonglass tiles draw
+     the plugin's sidebar, cut from the capture its page opens on. */
+  it('draws the Dragonglass tiles from the sidebar of the capture its page opens on', () => {
+    const dragonglass = products.find((product) => product.slug === 'dragonglass');
+    expect(dragonglass.tile.image).toBeTruthy();
+    expect(dragonglass.tile.image).not.toBe(dragonglass.image);
+
+    const wall = renderApp('/products');
+    expect(tileFor('/products/dragonglass').querySelector('img').getAttribute('srcset')).toBe(
+      dragonglass.tile.image,
+    );
+    wall.unmount();
+
+    const home = renderApp('/');
+    expect(tileFor('/products/dragonglass').querySelector('img').getAttribute('srcset')).toBe(
+      dragonglass.tile.image,
+    );
+    home.unmount();
+
+    renderApp('/products/dragonglass');
+    expect(
+      screen.getAllByRole('img', { name: 'Dragonglass AI' })[0].getAttribute('srcset'),
+    ).toBe(dragonglass.image);
   });
 
   it('does not expose Overlap on primary public product surfaces', () => {

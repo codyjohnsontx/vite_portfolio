@@ -54,17 +54,17 @@ new status value, and treat `evidenceSignal` as an internal note whose text reac
 rendered surface, so editing it does not change the site. And a product with no screenshot
 should omit `image` and `visualAssets` rather than carry a placeholder path.
 
-Eight products are featured, in the owner's order: Oasis Race Control, the Diaz Martial Arts
-website, Diaz on Demand, Attend, Trackday Tuner, Systemscape, Dealership Parts Demand
-Forecasting, and Shelter Flow. The older builds carry `featured: false`,
+Nine products are featured, in the owner's order: Oasis Race Control, the Diaz Martial Arts
+website, Diaz on Demand, Attend, Trackday Tuner, Systemscape, Dragonglass AI, Dealership Parts
+Demand Forecasting, and Shelter Flow. The older builds carry `featured: false`,
 which keeps their pages and a row in the `Older work` list under the `/products` wall but
 drops them from `flagshipProducts` and so from every featured surface. Redline and HSNBA
 automation carry `listed: false`, which keeps the page at its own URL and takes the product off
 every list of products, the `Older work` list included; read
 the comment above `allProducts` in `src/content/projects.js` before featuring, retiring or
 unlisting one. The wall and the
-home page's three product tiles are drawn layouts with their own orders, `WALL_ORDER` and
-`HOME_TILES` at the foot of that file, and `src/App.test.jsx` pins both.
+home page's six product tiles, in two rows of three, are drawn layouts with their own orders,
+`WALL_ORDER` and `HOME_ROWS` at the foot of that file, and `src/App.test.jsx` pins both.
 
 `liveUrl` and `repoUrl` are both optional and both render in the product hero as
 `Live at <host> ↗` and `Source on GitHub ↗`. `src/App.test.jsx` pins the exact values for the resume's

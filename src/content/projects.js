@@ -3,6 +3,7 @@ import diazOnDemandShowcaseCourse from '../assets/diaz-on-demand/diaz-on-demand-
 import diazOnDemandFreeLesson from '../assets/diaz-on-demand/diaz-on-demand-03-free-lesson.png?shot';
 import diazMartialArtsHome from '../assets/diaz-martial-arts/diaz-martial-arts-01-home.jpg?shot';
 import dragonglassVaultAnswer from '../assets/dragonglass/dragonglass-01-vault-answer.png?shot';
+import dragonglassSidebar from '../assets/dragonglass/dragonglass-01-vault-answer-sidebar.png?shot';
 import dragonglassEditReview from '../assets/dragonglass/dragonglass-02-edit-review.png?shot';
 import dragonglassSettings from '../assets/dragonglass/dragonglass-03-settings.png?shot';
 import attendCard from '../assets/attend.png?shot';
@@ -70,14 +71,14 @@ import systemscapeBreakMode from '../assets/systemscape/systemscape-04-break-mod
 import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.svg';
 
 /* Entry order is significant. This array flows into `flagshipProducts`, which the footer
-   lists in this order and src/App.test.jsx pins. The product wall and the home page draw
-   the same eight as tiles; see `WALL_ORDER` and `HOME_TILES` at the foot of this file.
+   lists in this order and src/App.test.jsx pins. The product wall draws the same nine as
+   tiles and the home page draws six; see `WALL_ORDER` and `HOME_ROWS` at the foot of this
+   file.
 
    The featured products are the owner's ordered list: Oasis Race Control, the Diaz
-   Martial Arts website, Diaz on Demand, Attend, Trackday Tuner and Systemscape, then the
-   dealership parts demand forecast and Shelter Flow. Dragonglass AI holds the place after
-   Systemscape in that list and still carries `featured: false`. Three switches take a
-   product off that list, each stronger than the one before:
+   Martial Arts website, Diaz on Demand, Attend, Trackday Tuner, Systemscape and
+   Dragonglass AI, then the dealership parts demand forecast and Shelter Flow. Three
+   switches take a product off that list, each stronger than the one before:
 
    - `featured: false` keeps the page and a row in the older work list under the product
      wall, but takes the product off every featured surface (the wall's tiles, the home
@@ -90,14 +91,19 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    - `archived: true` removes the page too.
 
    `tile` is what a featured product's tile prints, on the wall and on the home page. A
-   tile has room for one line, so `tile.line` (and `tile.short`, the home page's still
-   narrower tile) restates `oneLiner` shorter and `tile.stack` picks from `stack`: it may
+   tile has room for one line, so `tile.line` (and `tile.short`, for the home page's
+   tiles) restates `oneLiner` shorter and `tile.stack` picks from `stack`: it may
    drop detail but must never say more than the fields it is cut from. `tile.name` is a
    shorter name where the full one does not fit on a line, `tile.tag` is the chip on a
    tile that has no screenshot, and `tile.anchor` is the corner of the screenshot the
    crop keeps, so a capture whose text starts at its left edge is not cut through it.
    `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
-   screenshot height, for a capture that runs on into the next section of its page. */
+   screenshot height, for a capture that runs on into the next section of its page.
+   `tile.image` is a screenshot the tiles draw in place of `image`, which the product's
+   page still opens on. `tile.homeImage` is a second screenshot for the home page's tile,
+   for a product whose own `image` the home page already shows in the case study under
+   the tiles, and `tile.studyAnchor` is the corner that case study's wider picture keeps
+   where it is not the tile's. */
 const allProducts = [
   {
     name: 'Oasis Race Control',
@@ -918,7 +924,13 @@ const allProducts = [
     tile: {
       line: 'Motorsport setup logger for comparing sessions without overreading weak data.',
       stack: ['Next.js', 'PostgreSQL', 'Supabase'],
-      anchor: 'center top',
+      /* The phone's text starts near the capture's left edge, and a narrow tile shows
+         little more than half the capture's width. */
+      anchor: 'left top',
+      studyAnchor: 'center top',
+      /* The home page's leading case study is about this product and shows `image`, so
+         the tile above it shows the comparison strength banner instead. */
+      homeImage: trackTunerStrengthLapMetrics,
     },
     oneLiner:
       'Motorsport setup logger that helps riders and drivers compare sessions, understand setup deltas, and make better trackside decisions without overreading weak data.',
@@ -1309,15 +1321,15 @@ const allProducts = [
       },
     ],
   },
-  /* Sits where the owner's ordered list puts it, after Systemscape, and is still off
-     the featured surfaces: only its page and its row in the older work list show. The screenshots are the plugin built from its
-     repository and run in a throwaway Obsidian vault of made-up notes against a local
-     Ollama model; every chat reply in them is the model's real output. */
+  /* Sits where the owner's ordered list puts it, after Systemscape. It has no release,
+     so the tile and the one-liner both say it is in development.
+     The screenshots are the plugin built from its repository in early November 2026
+     and run in a throwaway Obsidian vault of made-up notes against a local Ollama
+     model; every chat reply in them is the model's real output. */
   {
     name: 'Dragonglass AI',
     slug: 'dragonglass',
     tier: 'flagship',
-    featured: false,
     status: 'active-build',
     year: '2026',
     accent: 'oklch(0.68 0.16 300)',
@@ -1325,8 +1337,17 @@ const allProducts = [
     repoUrl: 'https://github.com/codyjohnsontx/dragonglass',
     role: 'Full-stack product builder',
     stack: ['TypeScript', 'Obsidian API', 'Ollama', 'OpenAI', 'Anthropic', 'Gemini', 'Vitest'],
+    /* The capture's right third is the plugin's sidebar, and a tile is too narrow to
+       show the whole window without its edge passing through the note's text. So the
+       tiles draw the sidebar alone, cut from that capture. */
+    tile: {
+      line: 'Obsidian assistant, in development: every edit is a diff you approve.',
+      stack: ['TypeScript', 'Obsidian API', 'Ollama'],
+      image: dragonglassSidebar,
+      anchor: 'center top',
+    },
     oneLiner:
-      'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed.',
+      'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed and in development.',
     audience:
       'Obsidian users who want an AI assistant inside their vault without a subscription, an account, or their notes leaving the machine unless they choose a cloud provider.',
     jtbd:
@@ -1354,10 +1375,10 @@ const allProducts = [
     evidenceSignal:
       'Verified live against a local Ollama model, with every scenario in the README exercised in a real Obsidian instance on a disposable vault. The cloud wire formats are tested against shapes from the official API documentation, not live keys, and the README says so. Not yet in the community plugin directory; installed manually.',
     nextStep:
-      'Get it into the community plugin directory. After that the roadmap is what the vault still lacks: Canvas and Bases, and semantic search instead of keyword matching.',
+      'Get it into the community plugin directory. Further down the roadmap is what the vault still lacks: Canvas and Bases, and optional semantic retrieval alongside the keyword search.',
     visualAssets: {
       note:
-        'Screenshots of the plugin built from its repository and running in Obsidian 1.14 on a demo vault of made-up notes, with a local Ollama model (qwen3:8b). The answers and the proposed edit are the model’s real output.',
+        'Screenshots of the plugin built from its repository in early November 2026 and running in Obsidian 1.14 on a demo vault of made-up notes, with a local Ollama model (qwen3:8b). The answers and the proposed edit are the model’s real output.',
       items: [
         {
           label: 'Vault answer',
@@ -1372,7 +1393,7 @@ const allProducts = [
         {
           label: 'Settings',
           src: dragonglassSettings,
-          alt: 'Dragonglass AI settings in Obsidian: a provider picker set to Ollama (local), the Ollama server URL, model, context window, and a let-thinking-models-think toggle, then the OpenAI section with an API key kept in Obsidian’s keychain.',
+          alt: 'Dragonglass AI settings in Obsidian: a provider picker set to Ollama (local), the Ollama server URL, model, context window, and a let-thinking-models-think toggle, then the Test Ollama connection check.',
         },
       ],
     },
@@ -2612,6 +2633,7 @@ const WALL_ORDER = [
   'ctx-chat',
   'track-tuner',
   'systemscape',
+  'dragonglass',
   'parts-forecast',
   'shelter-flow',
 ];
@@ -2620,12 +2642,16 @@ export const wallProducts = WALL_ORDER.map((slug) =>
   flagshipProducts.find((product) => product.slug === slug),
 ).filter(Boolean);
 
-/* The three tiles the home page shows beside its link to the wall. */
-const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'systemscape'];
+/* The six tiles the home page shows, in its two rows: three beside its link to the
+   wall, then a row of three. */
+const HOME_ROWS = [
+  ['oasis-race-control', 'ctx-chat', 'systemscape'],
+  ['track-tuner', 'dragonglass', 'diaz-on-demand'],
+];
 
-export const homeProducts = HOME_TILES.map((slug) =>
-  flagshipProducts.find((product) => product.slug === slug),
-).filter(Boolean);
+export const homeRows = HOME_ROWS.map((row) =>
+  row.map((slug) => flagshipProducts.find((product) => product.slug === slug)).filter(Boolean),
+);
 
 /* Every listed product that is not featured: the plain list under the wall. */
 export const olderProducts = listedProducts.filter(
