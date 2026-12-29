@@ -17,7 +17,7 @@ export const productAnalyses = [
         'The same person as the user: a self-serve B2C subscription with no separate economic buyer.',
     },
     currentWorkflow: [
-      'Most riders use Notes, Google Sheets, paper notebooks, or photos of tire gauges and clicker counts in the trailer.',
+      'Setup notes live in Notes, Google Sheets, paper notebooks, or photos of tire gauges and clicker counts in the trailer.',
       'Trackside conditions make manual logging worse: gloves on, sun glare, and five-minute turnarounds between sessions.',
       'Existing motorsport software tends to split between free but sloppy note-taking and expensive telemetry-first desktop suites.',
     ],
@@ -220,7 +220,7 @@ export const productAnalyses = [
       },
     ],
     learnings: [
-      'Compare-with-previous beat compare-any-two as the real v1 wedge. Riders usually want “what changed since last time,” not arbitrary historical analysis.',
+      'Compare-with-previous was chosen over compare-any-two as the v1 wedge: the question after a session is “what changed since last time,” not arbitrary historical analysis.',
       'Session Comparison v1 needed rules and warnings more than AI language. The feature is useful because it shows context and setup deltas without implying the setup caused the lap result.',
       'The AI only became trustworthy after refusal hardening and grounding verification. Refusing weakly grounded asks became a feature rather than a failure mode.',
       'Privacy-safe observability is not just a compliance choice; it is a billing and trust feature when AI usage needs to be understood without storing raw notes.',
