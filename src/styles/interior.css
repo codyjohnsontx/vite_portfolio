@@ -311,7 +311,7 @@
   outline: 1px solid var(--rule);
   background: var(--bg-2);
 }
-/* Portrait shots only: two 390 captures side by side, each near 1x, with the
+/* Portrait shots only: two phone captures side by side, each near 1x, with the
    caption beside them instead of under them. A pair that tall would leave the
    right half of the column empty at desktop widths; the caption takes that
    space and stays in view while the pair scrolls past. */
