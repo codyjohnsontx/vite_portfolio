@@ -775,7 +775,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     height: 420px;
   }
-  /* Captions in one row wrap to different heights. Under the lead row each
+  /* Captions in one row wrap to different heights. Outside the lead row each
      tile borrows its row's two tracks, so the screenshots end on one line and
      the names start on one. */
   .products-wall > .wall__row:not(.wall__row--lead) {

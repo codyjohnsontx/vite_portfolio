@@ -91,8 +91,8 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    - `archived: true` removes the page too.
 
    `tile` is what a featured product's tile prints, on the wall and on the home page. A
-   tile has room for one line, so `tile.line` (and `tile.short`, the home page's still
-   narrower tile) restates `oneLiner` shorter and `tile.stack` picks from `stack`: it may
+   tile has room for one line, so `tile.line` (and `tile.short`, for the home page's
+   tiles) restates `oneLiner` shorter and `tile.stack` picks from `stack`: it may
    drop detail but must never say more than the fields it is cut from. `tile.name` is a
    shorter name where the full one does not fit on a line, `tile.tag` is the chip on a
    tile that has no screenshot, and `tile.anchor` is the corner of the screenshot the
