@@ -38,12 +38,6 @@
   --tile-faint: #8d94a3;
   --tile-line: #2a2835;
   --tile-chip: #262431;
-  /* the one tile set against all the others: near-black on the light canvas,
-     and the light tile on the dark one */
-  --night: #edecf2;
-  --night-ink: #12141a;
-  --night-muted: #5f6673;
-  --night-line: #cfd2da;
 
   /* ---- accents ----
      --accent-fill is the violet as a surface with white type on it, and is
@@ -111,10 +105,6 @@
   --tile-faint: #676d7b;
   --tile-line: #e3e6eb;
   --tile-chip: #edecf2;
-  --night: #0b0a12;
-  --night-ink: #ffffff;
-  --night-muted: #b6bdcb;
-  --night-line: #2b303b;
 
   --violet: #5a3fb0;
   --ember: oklch(0.58 0.18 42);

@@ -67,16 +67,23 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
 
 /* Entry order is significant. This array flows into `flagshipProducts`, which the footer
    lists in this order and src/App.test.jsx pins. The product wall and the home page draw
-   the same nine as tiles in a drawn order of their own; see `WALL_ORDER` and `HOME_TILES`
+   the same seven as tiles in a drawn order of their own; see `WALL_ORDER` and `HOME_TILES`
    at the foot of this file.
 
    The featured products are the owner's ordered list: Attend, the dealership parts
-   demand forecast, Shelter Flow, Redline, Oasis Race Control, Trackday Tuner, the
-   HSNBA automation, the Diaz Martial Arts website, and Diaz on Demand. The rest carry
-   `featured: false`, which keeps their pages and a row in the older work list under the
-   product wall but takes them off every featured surface (the wall's tiles, the home page
-   and the footer). That is how a product is retired without breaking its public URL;
-   `archived: true` is the stronger switch that removes the page too.
+   demand forecast, Shelter Flow, Oasis Race Control, Trackday Tuner, the Diaz Martial
+   Arts website, and Diaz on Demand. Three switches take a product off that list, each
+   stronger than the one before:
+
+   - `featured: false` keeps the page and a row in the older work list under the product
+     wall, but takes the product off every featured surface (the wall's tiles, the home
+     page and the footer). That is how a product is retired without breaking its public
+     URL.
+   - `listed: false` keeps the page and nothing else: no tile, no footer row and no older
+     work row. The page still opens at its own URL, and the case studies and notes about it
+     keep their own tiles and rows and still link to it. Redline and the HSNBA automation
+     carry it.
+   - `archived: true` removes the page too.
 
    `tile` is what a featured product's tile prints, on the wall and on the home page. A
    tile has room for one line, so `tile.line` (and `tile.short`, the home page's still
@@ -566,11 +573,13 @@ const allProducts = [
     ],
   },
   /* No live link: `liveNote` names the results dashboard built in the
-     repository in the live link's place. No judge scores are stated here. */
+     repository in the live link's place. No judge scores are stated here.
+     Not listed: the page opens at its own URL and no list links to it. */
   {
     name: 'Redline',
     slug: 'redline',
     tier: 'flagship',
+    listed: false,
     status: 'active-build',
     year: '2026',
     accent: 'oklch(0.6 0.21 15)',
@@ -1133,12 +1142,14 @@ const allProducts = [
      own ShelterManager account, so `liveNote` says so in the hero. The
      `hsnba` slug is what the case study and the note on operational friction
      point at through `subjects`, and it used to belong to an engagement row in
-     engagements.js; it is a product now so it can sit on the featured
-     surfaces, and the case study stays the fuller record. */
+     engagements.js; it is a product now, and the case study stays the fuller
+     record. Not listed: the page opens at its own URL, the case study and the
+     note link to it, and no list does. */
   {
     name: 'HSNBA automation',
     slug: 'hsnba',
     tier: 'flagship',
+    listed: false,
     status: 'active-build',
     year: '2024',
     accent: 'oklch(0.72 0.15 150)',
@@ -1239,7 +1250,8 @@ const allProducts = [
       name: 'Diaz Martial Arts',
       line: 'The live marketing and lead-capture site for a martial arts school.',
       stack: ['Next.js', 'Tailwind', 'Google Calendar ICS'],
-      anchor: 'center top',
+      /* The headline starts at the capture's left edge. */
+      anchor: 'left top',
       /* The capture ends 115px into the pale section under the hero. */
       trim: '18%',
     },
@@ -2412,13 +2424,20 @@ const allProducts = [
 export { allProducts };
 
 export const products = allProducts.filter((product) => !product.archived);
-export const flagshipProducts = products.filter(
+
+/* A product with `listed: false` has a page and is on no list. Every list of products
+   below is cut from `listedProducts`, so nothing has to remember to leave one out. */
+export const unlistedProducts = products.filter((product) => product.listed === false);
+const listedProducts = products.filter((product) => product.listed !== false);
+
+export const flagshipProducts = listedProducts.filter(
   (product) => product.tier === 'flagship' && product.featured !== false,
 );
 
 /* The product wall is a drawn layout, not a list: its first tile is the large one beside
-   the page's headline, and the two products with no screenshot sit together at the end.
-   So the wall has its own order, separate from the owner's featured order above. */
+   the page's headline. So the wall has its own order, separate from the owner's featured
+   order above. A featured product missing from this list is drawn after the ones on it,
+   so adding a product cannot leave it off the wall. */
 const WALL_ORDER = [
   'oasis-race-control',
   'ctx-chat',
@@ -2427,13 +2446,14 @@ const WALL_ORDER = [
   'track-tuner',
   'diaz-on-demand',
   'diaz-martial-arts',
-  'redline',
-  'hsnba',
 ];
 
-export const wallProducts = WALL_ORDER.map((slug) =>
-  flagshipProducts.find((product) => product.slug === slug),
-).filter(Boolean);
+export const wallProducts = [
+  ...WALL_ORDER.map((slug) => flagshipProducts.find((product) => product.slug === slug)).filter(
+    Boolean,
+  ),
+  ...flagshipProducts.filter((product) => !WALL_ORDER.includes(product.slug)),
+];
 
 /* The three tiles the home page shows beside its link to the wall. */
 const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'shelter-flow'];
@@ -2442,8 +2462,10 @@ export const homeProducts = HOME_TILES.map((slug) =>
   flagshipProducts.find((product) => product.slug === slug),
 ).filter(Boolean);
 
-/* Everything with a page that is not featured: the plain list under the wall. */
-export const olderProducts = products.filter((product) => !flagshipProducts.includes(product));
+/* Every listed product that is not featured: the plain list under the wall. */
+export const olderProducts = listedProducts.filter(
+  (product) => !flagshipProducts.includes(product),
+);
 
 export function getProductBySlug(slug) {
   return products.find((product) => product.slug === slug);

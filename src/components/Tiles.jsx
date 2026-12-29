@@ -3,7 +3,6 @@ import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import Shot from './Shot';
 import { getCaseStudyTile } from '../content/caseStudies';
-import { testProof } from '../content/wall';
 import { useReveal } from '../motion/hooks';
 import { shotStyle } from './shotStyle';
 
@@ -155,25 +154,6 @@ export function CaseTile({ study }) {
         Read <Arrow />
       </span>
     </article>
-  );
-}
-
-/* The dark tile both pages carry. */
-export function TestsTile() {
-  return (
-    <section className="tile tile--night" aria-labelledby="tests-title">
-      <h2 className="night__title" id="tests-title">
-        <TitleLines lines={testProof.titleLines} />
-      </h2>
-      <ul className="night__figures">
-        {testProof.figures.map((figure) => (
-          <li key={figure.count}>
-            <span className="night__count">{figure.count}</span>
-            <span className="night__note">{figure.note}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

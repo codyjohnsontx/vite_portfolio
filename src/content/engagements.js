@@ -8,7 +8,7 @@ import { getCaseStudyBySlug } from './caseStudies';
    here restates it. A seed carries the slug writing points at and the study the
    row opens.
 
-   HSNBA used to be the second seed here. It is a featured product in
+   HSNBA used to be the second seed here. It is a product in
    projects.js now, on the `hsnba` slug its case study and note already point
    at, so the slug must not come back here: writing.js assumes the product and
    engagement namespaces never overlap. */

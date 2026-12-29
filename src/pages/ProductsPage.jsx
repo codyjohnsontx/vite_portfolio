@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Arrow, ProductTile, TestsTile, TitleLines, WallRow } from '../components/Tiles';
+import { Arrow, ProductTile, TitleLines, WallRow } from '../components/Tiles';
+import { planWallRows } from '../components/wallRows';
 import { engagements } from '../content/engagements';
 import { profile } from '../content/profile';
 import { olderProducts, wallProducts } from '../content/projects';
@@ -12,9 +13,11 @@ import AuroraField from '../webgl/AuroraField';
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 const SIZES = {
   lead: `${NARROW}, 760px`,
-  third: `${NARROW}, 420px`,
-  half: `${NARROW}, 450px`,
-  wide: `${NARROW}, 540px`,
+  one: `${NARROW}, 1280px`,
+  two: `${NARROW}, 760px`,
+  three: `${NARROW}, 420px`,
+  four: `${NARROW}, 320px`,
+  last: `${NARROW}, 540px`,
 };
 
 /* The older builds and the client engagement, which has no product page: its
@@ -37,16 +40,13 @@ const OLDER = [
 export default function ProductsPage() {
   usePageTitle('Work');
   const github = profile.contactLinks.find((link) => link.label === 'GitHub');
-  /* The wall is drawn for nine: one beside the headline, a row of three, two
-     beside the tests tile, and a wide one with the last two. */
-  const [lead, ...rest] = wallProducts;
-  const three = rest.slice(0, 3);
-  const pair = rest.slice(3, 5);
-  const last = rest.slice(5, 8);
+  /* One product sits beside the headline; wallRows.js cuts the rest into
+     rows, whatever their number. */
+  const { lead, rows, leadSpans } = planWallRows(wallProducts);
 
   return (
     <div className="wall">
-      <div className="products-wall">
+      <div className={'products-wall' + (leadSpans ? ' products-wall--lead-spans' : '')}>
         <WallRow className="wall__row--lead">
           <section className="tile tile--hero wall-hero" aria-labelledby="wall-title">
             <AuroraField />
@@ -76,24 +76,13 @@ export default function ProductsPage() {
           {lead ? <ProductTile product={lead} sizes={SIZES.lead} eager /> : null}
         </WallRow>
 
-        <WallRow className="wall__row--three">
-          {three.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.third} />
-          ))}
-        </WallRow>
-
-        <WallRow className="wall__row--tests">
-          <TestsTile />
-          {pair.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.half} />
-          ))}
-        </WallRow>
-
-        <WallRow className="wall__row--last">
-          {last.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.wide} />
-          ))}
-        </WallRow>
+        {rows.map((row) => (
+          <WallRow key={row.products[0].slug} className={`wall__row--${row.shape}`}>
+            {row.products.map((product) => (
+              <ProductTile key={product.slug} product={product} sizes={SIZES[row.shape]} />
+            ))}
+          </WallRow>
+        ))}
 
         <section className="older" aria-labelledby="older-title">
           <h2 className="older__title" id="older-title">

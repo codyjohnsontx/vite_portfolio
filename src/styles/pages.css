@@ -382,54 +382,6 @@
   outline-color: #ffffff;
 }
 
-/* ---- verified by tests ---- */
-
-.tile--night {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 32px;
-  background: var(--night);
-  color: var(--night-ink);
-}
-.night__title {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 35px;
-}
-.night__title span {
-  display: block;
-}
-.night__figures {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.night__figures li {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  padding-top: 14px;
-  border-top: 1px solid var(--night-line);
-}
-.night__count {
-  font-size: 44px;
-  font-weight: 600;
-  line-height: 44px;
-  letter-spacing: -1.5px;
-}
-.night__note {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--night-muted);
-}
-
 /* ---- latest ---- */
 
 .tile--latest {
@@ -791,7 +743,7 @@
 
 /* ------------------------- the rows, as drawn -------------------------
    From 1200px the rows are the design's: fixed heights, and the fixed-width
-   tiles (360px, 400px and 560px of a 1360px row) written as shares of the row
+   tiles (360px and 560px of a 1360px row) written as shares of the row
    so they shrink with the window instead of squeezing their neighbours. */
 
 @media (min-width: 1200px) {
@@ -803,9 +755,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: minmax(256px, auto);
   }
-  .wall__row--proof {
-    grid-template-columns: 29.41% minmax(0, 1fr) 26.47%;
-    min-height: 400px;
+  .wall__row--close {
+    grid-template-columns: minmax(0, 1fr) 41.18%;
+    min-height: 360px;
   }
   .tile--featured {
     min-height: 440px;
@@ -819,13 +771,40 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     height: 420px;
   }
-  .wall__row--tests {
-    grid-template-columns: 29.41% repeat(2, minmax(0, 1fr));
-    min-height: 420px;
+  .wall__row--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: 420px;
+  }
+  .wall__row--two {
+    grid-template-columns: 41.18% minmax(0, 1fr);
+    height: 420px;
+  }
+  .wall__row--one {
+    height: 480px;
   }
   .wall__row--last {
     grid-template-columns: 41.18% repeat(2, minmax(0, 1fr));
     min-height: 400px;
+  }
+  /* Captions in one row wrap to different heights. Under the lead row each
+     tile borrows its row's two tracks, so the screenshots end on one line and
+     the names start on one. */
+  .products-wall > .wall__row:not(.wall__row--lead) {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .products-wall > .wall__row:not(.wall__row--lead) > .tile {
+    grid-row: span 2;
+  }
+  .products-wall > .wall__row:not(.wall__row--lead) > .tile--shot {
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 14px;
+  }
+  .products-wall > .wall__row:not(.wall__row--lead) .tile__caption {
+    align-items: flex-start;
+  }
+  .products-wall > .wall__row:not(.wall__row--lead) .tile__arrow {
+    align-self: flex-end;
   }
 }
 
@@ -861,7 +840,7 @@
 
   .wall__row--work,
   .wall__row--cases,
-  .wall__row--proof,
+  .wall__row--close,
   .products-wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -872,9 +851,11 @@
   .products-wall > .wall__row {
     display: contents;
   }
+  /* An odd number of products would leave the last one beside a gap, so the
+     lead product takes a row to itself. */
   .products-wall > .wall__row > .wall-hero,
   .products-wall > .older,
-  .wall__row--proof > .tile--contact {
+  .products-wall--lead-spans > .wall__row--lead > .tile:not(.wall-hero) {
     grid-column: 1 / -1;
   }
 
@@ -921,7 +902,7 @@
 
   .wall__row--work,
   .wall__row--cases,
-  .wall__row--proof,
+  .wall__row--close,
   .products-wall {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -953,7 +934,6 @@
   .tile--text,
   .tile--case,
   .tile--intro,
-  .tile--night,
   .tile--latest,
   .tile--contact,
   .tile--experience {
@@ -969,12 +949,6 @@
   .latest__title {
     font-size: 28px;
     line-height: 31px;
-  }
-  .night__figures li {
-    grid-template-columns: 116px minmax(0, 1fr);
-  }
-  .night__count {
-    font-size: 38px;
   }
   .xp__row {
     grid-template-columns: 1fr;
