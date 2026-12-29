@@ -11,8 +11,14 @@ import dmaWhyAfter390 from '../assets/diaz-martial-arts/design-why-after-390.jpg
    writing and the work it came out of, and it is read in both directions - the
    subject's page lists its writing, and the writing lists its subject. */
 export const caseStudies = [
-  // Newest first. Add a new case study at the top of this array; both the
-  // /notes index and the home page render it in plain array order.
+  // Newest first. Add a new case study at the top of this array; the /notes
+  // index renders it in plain array order. The home page draws the studies as
+  // tiles in the order HOME_ORDER gives at the foot of this file.
+  //
+  // `tile` is what a study's home page tile prints where the full field does
+  // not fit: a shorter `company`, `role` or `title`, and `line`, which restates
+  // `featuredOutcome` (and for one study its deck) shorter. It may drop detail
+  // but must never say more than the fields it is cut from.
   {
     slug: 'diaz-martial-arts-design',
     subjects: ['diaz-martial-arts'],
@@ -21,10 +27,13 @@ export const caseStudies = [
     // Opens straight onto the home page figure and then the numbered
     // sections, like the two studies below it: no `tagline`, `team`,
     // `challenge` or `impactHighlights`. `role`, `deck` and
-    // `featuredOutcome` feed the home page card and the /notes row.
+    // `featuredOutcome` feed the home page tile and the /notes row.
     role: 'Designer and developer',
     title: 'A gym site that stopped explaining itself',
     deck: 'Diaz Martial Arts got a front door that looks like the gym. Most of the design work was deciding what not to put on it.',
+    tile: {
+      line: 'One typeface, one red, the gym’s own photo, live at diazmartialarts.com.',
+    },
     featuredOutcome:
       'One typeface, one red, the gym’s own photo, and headings with nothing stacked around them, live at diazmartialarts.com.',
     /* Every screenshot is captured at 2x in Chromium at its `width`. The
@@ -126,7 +135,7 @@ export const caseStudies = [
     ],
     sections: {
       context:
-        "Diaz Martial Arts is a martial arts school in San Marcos, Texas, open since 1998 and run by Eddie Diaz, an eighth-degree grandmaster. Twelve programs, from Lil' Dragons at age four to adult jiu jitsu and tactical classes, six days a week. I design and build the website alone, and the owner publishes through it: the weekly schedule, the monthly flyers, the events. The site has one job. A parent or a new adult student lands on it, usually on a phone, and either books a free trial or does not. Everything on the page is there to make that step obvious, and anything that is not helping is in the way.",
+        "Diaz Martial Arts is a martial arts school in San Marcos, Texas, open since 1998 and run by Eddie Diaz, an eighth-degree grandmaster. Twelve programs, from Lil' Dragons at age four to adult jiu jitsu and tactical classes, six days a week. I design and build the website, and it publishes what the owner sends: the weekly schedule, the monthly flyers, the events. The site has one job. A parent or a new adult student lands on it, usually on a phone, and either books a free trial or does not. Everything on the page is there to make that step obvious, and anything that is not helping is in the way.",
       problem:
         'The first version shipped in February 2026 with the right ingredients and too many of them. Two typefaces, a condensed display face over a sans. A hero that was a card inside a card, with discipline pills, a second call-to-action card beside it, and three places on one screen to book a free trial. A grid of program cards. By June it had also grown a scrolling ribbon of disciplines, a small-caps label above every heading, and a sub-line under most of them. Each piece was defensible on its own. Together they read like a template, and nothing on the page looked like the gym, which is a working room with mats and heavy bags, not a boutique.',
       goal:
@@ -190,7 +199,7 @@ export const caseStudies = [
         'Playwright runs a desktop project and a 390 pixel mobile project on every pull request, and CodeRabbit reviews each one once.',
       ],
       outcomes: [
-        'The site is live at https://www.diazmartialarts.com and the owner publishes through it.',
+        'The site is live at https://www.diazmartialarts.com and publishes what the owner sends.',
         'What a visitor sees now: one typeface, one red on a white page, the gym’s own photo, headings with nothing stacked around them, and a free-trial button first on the screen at every width.',
         'The only numbers in this study are the ones measured in the browser and recorded in the commits.',
         'Source: https://github.com/codyjohnsontx/DiazMartialArts',
@@ -212,7 +221,7 @@ export const caseStudies = [
     // Same shape as the firstmate study below: no `tagline`, `team`,
     // `challenge` or `impactHighlights`, so the page goes from the title and
     // the drawing straight to the numbered sections. `role`, `deck` and
-    // `featuredOutcome` feed the home page card and the /notes row.
+    // `featuredOutcome` feed the home page tile and the /notes row.
     role: 'Software engineer',
     title: 'The save that could half-happen',
     deck: 'My app promised it would never lose a session without telling you. Four review rounds in, I realized I was patching that promise instead of keeping it.',
@@ -228,7 +237,7 @@ export const caseStudies = [
       context:
         "Track Tuner is a setup logbook for track days. Riders and drivers log tire pressures, suspension clicks and lap times after every session, then compare sessions to figure out which change actually helped. The website is in a founding-rider beta. The phone app is what I'm building now, because the paddock has a problem the website can't fix: most tracks barely have signal. So the app is local-first. Every screen reads a database that lives on the phone. When you save a session, the app writes it locally and drops it in an outbox, which is just a queue of changes waiting to go up. Whenever the phone finds signal, it drains the queue. I wrote one promise into the plan for all of this, and it's the one I care about most. Nothing is lost silently. If something still only exists on your phone, you can see it.",
       problem:
-        'The server saved a session in three separate writes. First the session, then its lap times, then the weather and track conditions. If the lap write failed, the server tried to delete the session to clean up after itself. But whatever kills the lap write on the server\'s side, a dead database connection or a rejected write, usually kills the cleanup delete too. Now the server has a session with no laps. On the website you\'d see the failure. On the phone the outbox retries for you, and that\'s where the trap is: the phone never got an answer, so it does exactly what I built it to do and sends the save again. The server sees the session is already there, answers "already saved," and the phone clears it from the outbox. The laps are gone and nothing on screen says so. The one promise I wrote down, broken by the code that was supposed to keep it. No rider ever hit this. The automated reviewer on my pull request found it before the app shipped to anyone.',
+        'The server saved a session in three separate writes. First the session, then its lap times, then the weather and track conditions. If the lap write failed, the server tried to delete the session to clean up after itself. But whatever kills the lap write on the server\'s side, a dead database connection or a rejected write, usually kills the cleanup delete too. Now the server has a session with no laps. On the website you\'d see the failure. On the phone the outbox retries for you, and that\'s where the trap is: the phone never got an answer, so it does exactly what it was built to do and sends the save again. The server sees the session is already there, answers "already saved," and the phone clears it from the outbox. The laps are gone and nothing on screen says so. The one promise I wrote down, broken by the code that was supposed to keep it. No rider ever hit this. The automated reviewer on my pull request found it before the app shipped to anyone.',
       goal:
         'Keep the promise instead of patching it. The fix I wanted would take a whole class of bug off the table at once, instead of repairing the half-save and waiting to see what the repair broke, and leave the retry safe no matter when it landed.',
       decisions: [
@@ -264,11 +273,14 @@ export const caseStudies = [
     // No `team`, `challenge`, `impactHighlights` or `tagline`, on the owner's
     // review of the rendered page: it goes straight from the title to the
     // numbered sections. `role`, `deck` and `featuredOutcome` stay because the
-    // home page card and the /notes row read them; CaseStudyPage draws the
+    // home page tile and the /notes row read them; CaseStudyPage draws the
     // Role / Team / Outcome row only when all three of its values exist.
     role: 'Contributor',
     title: 'A prompt nobody could answer',
     deck: "For about two weeks, half my code review wasn't happening and I didn't notice.",
+    tile: {
+      line: "For about two weeks, half my code review wasn't happening. Every second review since has started clean.",
+    },
     featuredOutcome: 'Every second review since has started clean.',
     diagrams: {
       eyebrow: 'How it broke and how we fixed it',
@@ -311,7 +323,7 @@ export const caseStudies = [
     company: 'Diaz on Demand',
     timeframe: 'Incident and fix, September 2026',
     role: 'Software Engineer (Freelance)',
-    team: 'Solo; I build and operate the product',
+    team: 'I design, build and operate the product',
     title: 'A build that refuses to ship',
     tagline:
       "Diaz on Demand's API was deployed early, while the product was still being built and tested. For a month, health checks passed, the catalogue loaded, webhooks arrived, and everything that ran was a read.",
@@ -320,10 +332,14 @@ export const caseStudies = [
     impactHighlights: [
       "Code that needs a schema the database doesn't have never gets published against it.",
       'It only looks. It never applies anything.',
-      'The gate is 261 lines, most of them the error message.',
+      'The gate is about 300 lines, nearly half of them comments.',
     ],
+    tile: {
+      role: 'Freelance',
+      line: 'A gate of about 300 lines that stops a deployment that reads fine for a month and breaks on its first write.',
+    },
     featuredOutcome:
-      'The gate is 261 lines, most of them the error message. What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
+      'The gate is about 300 lines, nearly half of them comments. What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
     sections: {
       context:
         "Diaz on Demand's API was deployed early, while the product was still being built and tested. For a month, health checks passed, the catalogue loaded, webhooks arrived, and everything that ran was a read. Then the first real sign-in attempt returned 500, and it took a while to find out why, because the first two explanations were wrong. It wasn't the auth keys and it wasn't the connection pooler. It was the database: five migrations had never reached it, the oldest from 1 August. Reads had worked that whole month because reads only touch old, stable schema. Sign-in was the first write anything had attempted, and it hit the gap immediately.",
@@ -347,7 +363,7 @@ export const caseStudies = [
         "Measured on 6.19.2 against Postgres 17, it applied the migration and reported success, leaving the same migration recorded twice under different names. So for that particular failure, the gate isn't belt-and-braces over something Prisma already catches. It's the only check there is.",
       ],
       outcomes: [
-        'The gate is 261 lines, most of them the error message.',
+        'The gate is about 300 lines, nearly half of them comments.',
         'What it prevents is a deployment that reads fine for a month and breaks on its first write - which is a much easier thing to ship than it sounds.',
       ],
     },
@@ -369,6 +385,11 @@ export const caseStudies = [
       'Chose shared, on reversibility: shared to separate is a partition you can run, separate to shared is a merge of driver identities with no email address to match on.',
       'Separated the four questions that mattered from the dozen that did not, so nothing gets built before it needs to be.',
     ],
+    tile: {
+      role: 'Freelance',
+      title: 'One database or many',
+      line: 'One shared database with a venue column, decided and written down with the argument attached.',
+    },
     featuredOutcome:
       'One shared database with a venue column, decided and written down with the argument attached. The schema work is three to four weeks and is not scheduled, because there is still only one venue.',
     diagrams: {
@@ -428,6 +449,11 @@ export const caseStudies = [
       'Selenium automation that signs into the shelter’s ShelterManager back office, works through its own maintenance reports, and corrects records with logging and state checks on the checkbox and flags it sets, so a rerun does not stack a change already made.',
     challenge:
       'HSNBA keeps its animal records in ShelterManager, a browser-based cloud application with no API available to the shelter. Movement records filed as Offsite Adoption or Working Cat needed correcting, and uploaded images sat unnamed, so staff cleaned both up by hand, one record and one page load at a time, in the gaps between the work the shelter actually exists to do.',
+    tile: {
+      company: 'HSNBA',
+      role: 'Volunteer',
+      line: 'Two report-driven cleanup jobs run end to end, and a rerun leaves an already-correct record alone.',
+    },
     featuredOutcome:
       'Two report-driven cleanup jobs run end to end against the live system, with sign-in, navigation, and every movement change logged, and a rerun that leaves an already-correct record alone.',
     impactHighlights: [
@@ -480,6 +506,10 @@ export const caseStudies = [
       'Turned competing stakeholder asks into scoped product work across healthcare, consumer, e-commerce, and B2B applications, using requirements, acceptance criteria, backlog priorities, and release metrics to guide delivery.',
     challenge:
       'Multiple product lines and stakeholder requests were competing for the same delivery capacity. The work required clarifying what was actually needed, defining ready-to-build scope, sequencing the backlog, and making sure launches were measured by business and user outcomes instead of output alone.',
+    tile: {
+      title: 'Multi-product delivery, scope to launch',
+      line: 'Requirements and success measures for a checkout redesign that contributed to a 12 percent first-week sales increase.',
+    },
     featuredOutcome:
       'Defined the requirements and success measures for a checkout redesign that contributed to a 12 percent first-week sales increase.',
     impactHighlights: [
@@ -539,7 +569,7 @@ export const caseStudies = [
   },
 ];
 
-/* The one line a /notes row and a home page card print under the title. It is
+/* The one line a /notes row and the home page's wide tile print under the title. It is
    the `tagline` for every study that has one, which also opens its page; a
    study whose page opens without that line carries `deck` instead. */
 export function getCaseStudyDeck(study) {
@@ -549,3 +579,33 @@ export function getCaseStudyDeck(study) {
 export function getCaseStudyBySlug(slug) {
   return caseStudies.find((study) => study.slug === slug);
 }
+
+/* What a study's home page tile prints: the short form where the study carries
+   one, the full field where it does not. */
+export function getCaseStudyTile(study) {
+  return {
+    company: study.tile?.company ?? study.company,
+    role: study.tile?.role ?? study.role,
+    title: study.tile?.title ?? study.title,
+    line: study.tile?.line ?? study.featuredOutcome,
+  };
+}
+
+/* The home page is a drawn layout: one study leads as the wide tile with a
+   screenshot beside it, and the rest follow in the order they were drawn. A
+   study missing from this list is appended, so a new case study shows up on
+   the home page before anyone decides where it belongs. */
+const HOME_ORDER = [
+  'track-tuner-atomic-save',
+  'diaz-deploy-gate',
+  'oasis-multi-tenancy',
+  'diaz-martial-arts-design',
+  'firstmate-hook-prompt',
+  'hsnba-automation-and-gis',
+  'lambda-curry-scope-monitoring',
+];
+
+export const homeCaseStudies = [
+  ...HOME_ORDER.map((slug) => caseStudies.find((study) => study.slug === slug)).filter(Boolean),
+  ...caseStudies.filter((study) => !HOME_ORDER.includes(study.slug)),
+];

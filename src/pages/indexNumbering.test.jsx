@@ -42,14 +42,14 @@ describe('index labels past nine', () => {
     expect(nums).not.toContain('010');
   });
 
-  it('numbers a 13-item opportunity list 01..13 on the analysis page', () => {
+  it('numbers a 12-item opportunity list 01..12 on the analysis page', () => {
     const { container } = renderRoute('/products/wattsmith/analysis');
     const workflow = container.querySelector('#workflow');
     const lists = workflow.querySelectorAll('ul.analysis-list');
     const opportunity = labels(lists[lists.length - 1].querySelectorAll('span.mono.small'));
 
     expect(opportunity.length).toBe(getProductAnalysisBySlug('wattsmith').opportunity.length);
-    expect(opportunity).toEqual(expectedLabels(13));
+    expect(opportunity).toEqual(expectedLabels(12));
     expect(opportunity).not.toContain('010');
   });
 });

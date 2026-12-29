@@ -58,6 +58,10 @@ import shelterFlowHistory from '../assets/shelter-flow/shelter-flow-02-history.p
 import shelterFlowReplay from '../assets/shelter-flow/shelter-flow-03-replay.png?shot';
 import shelterFlowAccuracy from '../assets/shelter-flow/shelter-flow-04-accuracy.png?shot';
 import shelterFlowScenarios from '../assets/shelter-flow/shelter-flow-05-scenarios.png?shot';
+import systemscapeContainers from '../assets/systemscape/systemscape-01-containers.png?shot';
+import systemscapeSystem from '../assets/systemscape/systemscape-02-system.png?shot';
+import systemscapeComponentDetails from '../assets/systemscape/systemscape-03-component-details.png?shot';
+import systemscapeBreakMode from '../assets/systemscape/systemscape-04-break-mode.png?shot';
 /* Not a screenshot: the owner's Excalidraw drawing of the system, exported once as a
    static SVG with its handwriting font embedded and a white background, so it renders the
    same everywhere and opens full-size on its own. The editable scene sits beside it;
@@ -65,21 +69,622 @@ import shelterFlowScenarios from '../assets/shelter-flow/shelter-flow-05-scenari
    A plain import, not `?shot`: the SVG is served as is. */
 import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.svg';
 
-/* Entry order is significant. This array flows into `flagshipProducts`, and every
-   featured surface lists it in this order. The home hero rail in src/pages/HomePage.jsx
-   shows all of it, but the overlay menu in src/components/TopBar.jsx slices
-   `flagshipProducts.slice(0, 3)` from the top, so inserting a flagship above an
-   existing one silently pushes the third entry off the menu. The first three flagship
-   slugs are pinned by a test in src/App.test.jsx.
+/* Entry order is significant. This array flows into `flagshipProducts`, which the footer
+   lists in this order and src/App.test.jsx pins. The product wall and the home page draw
+   the same eight as tiles; see `WALL_ORDER` and `HOME_TILES` at the foot of this file.
 
-   The featured products are the owner's ordered list: Attend, the dealership parts
-   demand forecast, Shelter Flow, Redline, Oasis Race Control, Trackday Tuner, the
-   HSNBA automation, the Diaz Martial Arts website, and Diaz on Demand. The rest carry
-   `featured: false`, which keeps their pages and their /products rows but takes them
-   off every featured surface (the home work list, the hero rail, the menu, and the
-   footer). That is how a product is retired without breaking its public URL;
-   `archived: true` is the stronger switch that removes the page too. */
+   The featured products are the owner's ordered list: Oasis Race Control, the Diaz
+   Martial Arts website, Diaz on Demand, Attend, Trackday Tuner and Systemscape, then the
+   dealership parts demand forecast and Shelter Flow. Dragonglass AI holds the place after
+   Systemscape in that list and still carries `featured: false`. Three switches take a
+   product off that list, each stronger than the one before:
+
+   - `featured: false` keeps the page and a row in the older work list under the product
+     wall, but takes the product off every featured surface (the wall's tiles, the home
+     page and the footer). That is how a product is retired without breaking its public
+     URL.
+   - `listed: false` keeps the page and nothing else: no tile, no footer row and no older
+     work row. The page still opens at its own URL, and the case studies and notes about it
+     keep their own tiles and rows and still link to it. Redline and the HSNBA automation
+     carry it.
+   - `archived: true` removes the page too.
+
+   `tile` is what a featured product's tile prints, on the wall and on the home page. A
+   tile has room for one line, so `tile.line` (and `tile.short`, the home page's still
+   narrower tile) restates `oneLiner` shorter and `tile.stack` picks from `stack`: it may
+   drop detail but must never say more than the fields it is cut from. `tile.name` is a
+   shorter name where the full one does not fit on a line, `tile.tag` is the chip on a
+   tile that has no screenshot, and `tile.anchor` is the corner of the screenshot the
+   crop keeps, so a capture whose text starts at its left edge is not cut through it.
+   `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
+   screenshot height, for a capture that runs on into the next section of its page. */
 const allProducts = [
+  {
+    name: 'Oasis Race Control',
+    slug: 'oasis-race-control',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.7 0.2 340)',
+    image: oasisLanding,
+    liveUrl: 'https://oasis-race-control.vercel.app',
+    repoUrl: 'https://github.com/codyjohnsontx/oasisRaceControl',
+    role: 'Full-stack product builder',
+    stack: [
+      'C#',
+      '.NET 8',
+      'Next.js',
+      'TypeScript',
+      'Neon Postgres',
+      'SQLite',
+      'REST APIs',
+      'xUnit',
+      'iRacing SDK',
+      'Idempotent ingestion',
+      'Postgres concurrency control',
+      'Tailwind CSS',
+    ],
+    tile: {
+      line: 'Check-in and live timing for a sim-racing venue: QR check-in at the rig, leaderboards on the front-of-store screen.',
+      short: 'Check-in and live timing for a sim-racing venue.',
+      stack: ['C#', '.NET 8', 'Next.js', 'TypeScript'],
+    },
+    oneLiner:
+      'Check-in and live-timing for a sim-racing venue: drivers scan a QR at their simulator to check in, the front-of-store screen cycles every track’s leaderboard on its own, drivers compare their laps on their phone, and staff run the floor and league night from a dashboard.',
+    audience:
+      'Drivers at Oasis Sim Racing, the league regulars racing weekly rounds, the front-of-store spectators watching the timing board, and the staff running the floor during a shift.',
+    jtbd:
+      'When a driver sits down at a simulator, they need to check in, set laps, and see where they stand tonight without staff walking each person through it, while the front of the store shows the standings without anyone tending it and staff keep the floor and the league season moving.',
+    problem:
+      'A sim-racing venue runs on lap times and turnover, and almost everything that produces a lap time can fail in the middle of a shift. A simulator gets closed and reopened, a rig PC loses the network, the timing feed drops, the same lap gets detected twice, a driver moves to a different rig without telling anyone, and two phones scan the same QR at the same moment. The board on the wall has to keep making sense through all of that with nobody standing next to it, because the alternative is a staff member babysitting a screen instead of running the floor. On top of that, the check-in, the timing board, and the driver’s own results started out in a placeholder theme that did not look like the business, and league night was something customers kept asking for that the app had no concept of.',
+    coreWorkflow: [
+      'A driver scans the QR at their simulator and lands on a check-in screen with a glowing rig number, then drives as a guest or signs into a saved profile.',
+      'Check-in becomes a two-step confirmation when it needs to be. If the driver is already checked in on another rig, or the rig still has a finished driver on it, the app names the conflict and asks them to confirm the move or the takeover before it commits, and the swap lands in a single database transaction that leaves laps on closed assignments alone.',
+      'Laps ship from each simulator through a separate .NET rig agent, then show up on the driver’s phone portal and on the front-of-store TV.',
+      'That agent reads iRacing telemetry straight out of the sim’s shared memory, bounds-checking every header and buffer it maps, so a malformed or unexpected block is rejected as bad telemetry rather than parsed into a lap that never happened.',
+      'Each lap is written to a durable local queue the moment it is detected and only cleared once the backend has accepted or deduplicated it, so a network outage or an agent restart does not lose a lap, and the same lap arriving twice is recorded once.',
+      'The live-timing board ranks who is fastest tonight with a gold-highlighted leader and a running gap to P1.',
+      'Left alone, that board cycles every track on a timer, skips tracks with no laps yet, and holds the last standings it saw if the timing feed drops.',
+      'When a driver beats their own best, the board fires a full-screen personal-best celebration with the new time.',
+      'On league night the wall shows qualifying and then the live running order as each rig reports its race position, weekly rounds roll into a monthly season, and drivers pull up full-field lap comparison on their phone after a race.',
+      'Staff run check-ins, rig assignments, the floor, and the season roll from a separate dashboard.',
+    ],
+    mvpScope: [
+      'Real Oasis Sim Racing brand applied across every customer screen: landing, QR check-in, live-timing board, and driver portal',
+      'Synthwave look with neon cyan and magenta on near-black, Orbitron and Rajdhani fonts, the real logo and helmet mark, and an app icon generated from the helmet',
+      'Staff dashboard kept deliberately plain, the same fonts and colors with no glows or gradients, so it stays fast to read during a shift',
+      'Timing numbers kept big, white, and monospace so they read across the room, with glow supplementing contrast instead of replacing it',
+      'Separate .NET rig agent that reads iRacing telemetry and ships laps from each simulator, hardened with config validation, background-loop error handling, and thread safety around the state its telemetry thread and flush loop share',
+      'Durable, idempotent lap queue on the rig agent so a network outage or an agent restart never drops a lap, matched by idempotent ingestion on the backend so a retried lap is recorded once',
+      'Two-step check-in that names a rig conflict, a driver already seated elsewhere or a rig still holding a finished driver, and asks for confirmation before committing anything',
+      'Atomic Postgres check-in, so two phones racing for the same rig produce one booking and a retry rather than a double booking',
+      'Every lap stamped at capture time with the assignment the rig knew was active when it was driven, so a lap driven with nobody checked in is kept as unattributed and a database constraint, not a query filter, keeps it off every leaderboard',
+      'Unattended wall board that rotates through every track leaderboard on a timer, skips boards with no lap times instead of showing a blank screen, and recovers on its own when the timing feed comes back',
+      'League night end to end: weekly rounds rolling into monthly seasons, driver participation, season standings, a league board for the wall, a staff control that closes one month and opens the next in a single transaction, and full-field expandable lap comparison sized for a phone',
+      'Scoring on the venue’s real rule, 5/4/3/2/1 for the top five and one point for anyone who turns up, placed by race finish when the round has a race and with one bonus point for the fastest qualifier, with a database lock on season rolling',
+      'A rig monitor that reads each simulator’s heartbeat and runs about 20 alert rules against it, with Discord notifications when a problem starts and when it clears, AI-assisted diagnostics, and GitHub issue integration, so the venue can be troubleshot without anyone on site',
+      'Integration tests that run check-in and lap ingestion against a real database, so the conflict, takeover, and duplicate-event paths are exercised rather than assumed, plus a concurrency test that fails without the season-rolling lock',
+      '339 C# xUnit tests on the rig agent and 34 on its recorder, plus 1,082 TypeScript tests on the web app, including database integration and failure-recovery scenarios, all run in CI',
+    ],
+    evidenceSignal:
+      'These have been design, reliability, and unattended-operation cycles, not metrics cycles. The wall board runs in a shop for hours with nobody watching it, so recovering by itself is the requirement rather than a nice-to-have; it was verified against a production build in a real browser at 1920x1080, including killing the server mid-rotation to watch it come back. League night went from an idea customers kept asking about to something the venue can run on a Wednesday. The scoring scale first shipped as an invented placeholder, labelled as a guess, and was corrected only after asking the venue what they actually score. No engagement, retention, or conversion is claimed, and no measured result exists yet.',
+    nextStep:
+      'Run a real league night at the venue and watch what staff still do by hand that the app should be doing. Capture the league standings on a phone. Keep the rig agent and the timing board resilient as more simulators come online.',
+    standaloneMockStatus: 'in-progress',
+    architecture: {
+      src: oasisArchitecture,
+      width: 1710,
+      height: 908,
+      /* The drawing's own words, tier by tier, so the alt text cannot claim more than
+         the picture shows. */
+      alt: 'Hand-drawn diagram titled Oasis Race Control architecture: three tiers joined only by outbound HTTPS, the venue opens no inbound ports. Sim PC, one per rig, Windows: iRacing shared memory and session-info YAML read by the C# .NET 8 rig agent, which holds a LapDetector state machine, a SQLite outbox that stamps every lap with its rig assignment and deletes it only on a 2xx, and a WinForms walk-up sign-in with name and PIN. The agent posts batches of up to 100 laps with a bearer token, idempotent on event id, to Vercel, Next.js 16, React 19, TypeScript: POST /api/agent/events in five steps, rigFromBearer, zod parse, attributeLap, computeValidity and insert into laps, plus the read APIs and a rig monitor at /api/monitor/tick. Vercel talks over a pg pool to Neon Postgres: core tables, league night tables, and rules enforced in the database such as one open assignment per rig and unattributed laps marked invalid by a check constraint. Who reads it, all from the same queries: the /tv wall, /leaderboards, /league and /staff. cron-job.org calls the monitor tick every minute and alerts go to Discord and GitHub.',
+      caption: 'Three tiers joined only by outbound HTTPS, so the venue opens no inbound ports.',
+    },
+    visualAssets: {
+      note:
+        'Screenshots from the live app at oasis-race-control.vercel.app. The live-timing board was captured mid-rotation at 1272x601, the resolution of the wall in the venue. The personal-best celebration is the real timing-board screen captured mid-celebration.',
+      items: [
+        {
+          label: 'Landing',
+          src: oasisLanding,
+          alt: 'Oasis Race Control landing page: the Oasis Sim Racing logo and helmet mark, a gradient Race Control headline, and a glowing My Laps call to action on a near-black synthwave background.',
+        },
+        {
+          label: 'Check-in',
+          src: oasisCheckIn,
+          alt: 'QR check-in screen showing a glowing RIG 01 number with guest, sign-in, and new-profile options for the driver’s phone.',
+        },
+        {
+          label: 'Live-timing board',
+          src: oasisTvBoard,
+          alt: 'Front-of-store all-time best laps board for Spa-Francorchamps at the venue wall’s 1272x601: ten numbered rows with a gold-highlighted leader, driver and car columns, big monospace lap times, gaps to P1, empty slots seven through ten, and a board 8 of 9 rotation indicator.',
+        },
+        {
+          label: 'Personal-best celebration',
+          src: oasisPersonalBest,
+          alt: 'Full-screen personal-best celebration on the timing board: New Personal Best, the driver name in a neon gradient, a large green lap time, and the improvement and new position.',
+        },
+        {
+          label: 'Driver portal',
+          src: oasisDriverPortal,
+          alt: 'Branded driver portal sign-in where a driver enters a display name and PIN to see tonight’s times, personal bests, and history.',
+        },
+      ],
+    },
+    updates: [
+      {
+        date: 'Oct 03, 2026',
+        tag: 'PR #57',
+        title: 'Gave league night a live race board, and scored rounds by finish',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/57',
+        body: 'League night is open qualifying and then a race in one hosted iRacing session, and the app had only ever ranked fastest laps. Across four pull requests the rig agent now reports its own car’s live race position every 2.5 seconds while a session is running, the backend keeps one row per rig and serves a public live feed, and the wall’s league board gained two more screens: qualifying while tonight’s round is open, then the live running order whenever the feed sees a race with two or more rigs, with a pass flashing the row and the finishing order held for a minute after the chequered flag. Drivers get the same panel on /league on their phone. A raced round is now placed by finishing order on the existing points scale, the fastest valid qualifying lap earns one bonus point, and staff can correct the finishing order and mark DNFs before a round is frozen. Rounds with no race result score exactly as before.',
+      },
+      {
+        date: 'Oct 01, 2026',
+        tag: 'PR #49',
+        title: 'Built a rig monitor and a staff Rig health page so the venue can be troubleshot from anywhere',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/49',
+        body: 'A simulator that went quiet mid-shift used to be found by walking over to it. A server-side monitor now reads every rig’s heartbeat and runs about twenty rules against it, from a rig going silent or iRacing disconnecting with a driver seated to laps waiting in the queue, clock skew, an implausibly fast lap, or a driver moving rigs. Each alert posts to Discord once when it opens and once when it clears, a rule that keeps re-firing on the same rig is muted for an hour, urgent alerts get an AI diagnosis and a copy-paste handoff block, and a software-shaped fault files a GitHub issue that later alerts of the same rule comment on. The staff dashboard gained a Rig health page: one tile per rig, red and flashing when something is broken, green when a driver is signed in and running, yellow when free, with a live data-flow drawing of iRacing through the rig agent to the database and the TV board, an event-mode override, and a run-now button. Built across eight pull requests, #42 and #45 to #51, with unit and database integration tests for firing, holding, and recovering each alert.',
+      },
+      {
+        date: 'Sep 29, 2026',
+        tag: 'PR #43',
+        title: 'Ran the board at a two-day event for Cavender Cadillac of San Antonio',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/43',
+        body: 'The system left the venue: two rig PCs and the projected event board ran across two days at an off-site event hosted by Cavender Cadillac of San Antonio, where more than 100 guests signed up to drive. A second review of the event view found that its feed capped the board at 200 rows with nothing on screen saying so, so a 201st driver of the day would have silently vanished while the board still claimed to show everyone. The event view now asks for every driver of the day, the numeric limits keep their old contract, and the rank column widens itself for three-digit places. An integration test seeds 250 drivers and checks that all of them come back.',
+      },
+      {
+        date: 'Aug 25, 2026',
+        tag: 'PR #21',
+        title: 'Fitted the wall board to the venue’s real screen',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/21',
+        body: 'The front-of-store board was built at fixed pixel sizes tuned near 1920x1080, and the wall in the venue renders it at 1272x601, so rows bunched together and car names printed as two letters and an ellipsis. Every length on the board now comes from one unit derived from the screen, the columns divide the width proportionally, and a row can no longer shrink below the text it holds. Measured in the browser at exactly 1272x601 and at seven other viewports: every board type in the rotation shows ten rows with no overlapping rows and no clipped text. Layout only, nothing about the queries or the rotation changed.',
+      },
+      {
+        date: 'Aug 24, 2026',
+        tag: 'PR #20',
+        title: 'Stopped crediting laps to the next driver who sat down',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/20',
+        body: 'Laps driven while nobody was checked in on a simulator were credited to whoever checked in next, so someone else’s time went up on the wall under their name. The rig agent now stamps every lap with the assignment it knew was active when the lap was driven, and the backend checks that stamp against rig ownership and the assignment window, allowing for a drifting rig clock. A lap that belongs to nobody is kept as unattributed, and a database constraint, rather than a query filter, makes it impossible to rank. Staff see those laps in an Unclaimed laps list on the dashboard instead of a bucket nobody can open. One residual is deliberately left open and pinned by a test: an assignment closed on the server without the rig hearing about it can still credit the departed driver for up to 15 minutes.',
+      },
+      {
+        date: 'Aug 01, 2026',
+        tag: 'PR #16',
+        title: 'Corrected league scoring to the venue’s real rule',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/16',
+        body: 'League scoring first shipped on a placeholder scale I made up, and I labelled it as a guess. I asked the venue what they actually score and replaced it: 5/4/3/2/1 for the top five, one point for anyone who turns up. The same change added a database lock around rolling a season, with a concurrency test that fails without it.',
+      },
+      {
+        date: 'Aug 01, 2026',
+        tag: 'PR #15',
+        title: 'Built league night from nothing',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/15',
+        body: 'There was no league, season, round, or event anywhere in the schema before this. This added weekly rounds that roll into monthly seasons, driver participation, season standings, a staff control that closes one month and opens the next in a single transaction, a league board for the wall screen, and full-field expandable lap comparison sized for a phone so drivers can compare their laps against the field right after a race.',
+      },
+      {
+        date: 'Aug 01, 2026',
+        tag: 'PR #14',
+        title: 'Turned the wall screen into an unattended arcade board',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/14',
+        body: 'The front-of-store screen now runs itself. It cycles every track’s leaderboard on a timer with nobody touching it, skips tracks with no lap times instead of showing a blank board, holds the last standings it saw when the timing feed drops, and picks back up on its own when the feed returns. Verified against a production build in a real browser at 1920x1080, including killing the server mid-rotation to watch it recover.',
+      },
+      {
+        date: 'Jul 13, 2026',
+        tag: 'PR #5',
+        title: 'Documented how the system fits together',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/5',
+        body: 'Added a system-architecture doc with a diagram and endpoint tables covering three tiers: the Vercel and Neon cloud, the on-prem venue with the sim PCs and the .NET rig agent, and the people on their own phones plus the staff dashboard, connected only by outbound HTTPS.',
+      },
+      {
+        date: 'Jul 12, 2026',
+        tag: 'PR #4',
+        title: 'Applied the real Oasis Sim Racing brand across the app',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/4',
+        body: 'Replaced the placeholder theme with the real synthwave brand, neon cyan and magenta on near-black with the real logo, helmet mark, and Orbitron and Rajdhani fonts, across the landing page, the QR check-in, the live-timing board with its gold leader and full-screen personal-best celebration, and the driver portal. Kept the staff dashboard deliberately plain so it stays fast to read during a shift, and kept the timing numbers big and high-contrast so they read across the room.',
+      },
+      {
+        date: 'Jul 12, 2026',
+        tag: 'PR #3',
+        title: 'Hardened the .NET rig agent that ships laps',
+        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/3',
+        body: 'Made the rig agent that reads telemetry and ships laps from each simulator more resilient: config validation on startup, error handling in the background loop so one bad cycle does not take it down, and thread safety around the shared state.',
+      },
+    ],
+  },
+  /* The school's public website is its own repository and its own deploy, separate
+     from the Diaz on Demand video product below, which is why it is a row of its own
+     rather than a second link on that page. The card image is the repository's own
+     home page capture, docs/screenshots/home.jpg in DiazMartialArts. */
+  {
+    name: 'Diaz Martial Arts website',
+    slug: 'diaz-martial-arts',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.72 0.17 60)',
+    image: diazMartialArtsHome,
+    liveUrl: 'https://www.diazmartialarts.com',
+    repoUrl: 'https://github.com/codyjohnsontx/DiazMartialArts',
+    role: 'Full-stack product builder',
+    stack: [
+      'Next.js',
+      'TypeScript',
+      'Tailwind CSS',
+      'Google Calendar ICS',
+      'Formspree',
+      'Vitest',
+      'Playwright',
+    ],
+    tile: {
+      name: 'Diaz Martial Arts',
+      line: 'The live marketing and lead-capture site for a martial arts school.',
+      stack: ['Next.js', 'Tailwind', 'Google Calendar ICS'],
+      /* The headline starts at the capture's left edge. */
+      anchor: 'left top',
+      /* The capture ends 115px into the pale section under the hero. */
+      trim: '18%',
+    },
+    oneLiner:
+      'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
+    audience:
+      'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who sends the schedules, flyers, and announcements the site publishes.',
+    jtbd:
+      'When someone searches for a martial arts school nearby, they need to see the programs, the schedule, and how to get started, on a phone, without the page being out of date.',
+    problem:
+      'A small gym’s website goes stale in a specific way: the schedule drifts from the printed flyer, past events linger as “upcoming”, class times render in the visitor’s time zone instead of the gym’s, and program pages exist but nothing links to them. The site has to keep telling the truth with no one tending it between monthly flyer drops.',
+    coreWorkflow: [
+      'A visitor lands on the home page and sees the next class coming up, read from the weekly schedule on the gym’s own clock rather than the browser’s.',
+      'Programs and coaches render from typed content files, with every program page reachable from the home page and the programs index.',
+      'The schedule page combines the weekly table, the printable flyers, and an upcoming-events list that reads a public Google Calendar ICS feed when one is configured and falls back to a hand-maintained list otherwise.',
+      'An upcoming event shows its end time and price with Event structured data, and an event that has passed falls out of the list instead of lingering.',
+      'Contact and Diaz on Demand waitlist forms post to Formspree, so a lead reaches the owner without the site holding any inbox credentials.',
+      'Vitest and Playwright run on every pull request, with the end-to-end suite driving both a desktop and a 390px mobile project.',
+    ],
+    mvpScope: [
+      'Programs, coaches, FAQ, and announcements from typed content files',
+      'Weekly schedule table plus printable schedule flyers',
+      'Upcoming events from a Google Calendar ICS feed with a hand-maintained fallback',
+      'Lead capture through Formspree-backed contact and waitlist forms',
+      'SEO metadata, LocalBusiness and Event structured data, robots, and sitemap',
+      'Duplicate Vercel host redirected onto the custom domain',
+    ],
+    evidenceSignal:
+      'The site is live at www.diazmartialarts.com and publishes the owner’s schedules, flyers, and events. The recent fixes are the kind a live site accumulates: a schedule list that silently went empty when every entry aged out of its window, event times shifting to the visitor’s time zone, program pages prerendering as an empty shell, and a time column too narrow for its own text.',
+    nextStep:
+      'Keep the schedule and events honest with no engineer in the loop. The next question is whether the owner adopts the calendar feed for events, which would retire the hand-maintained fallback list and its expiry test, or whether the monthly flyer stays the source of truth.',
+    standaloneMockStatus: 'planned',
+    updates: [
+      {
+        date: 'Oct 30, 2026',
+        tag: 'PR #62',
+        title: 'Kept class times on one line on the home card and the schedule page',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/62',
+        body: 'The home page’s coming-up card wrapped “7:00 AM” onto two lines at every width because its time column was a fixed track narrower than the text. The track now sizes to its content and the time never wraps, so long class names wrap instead of widening the card at 320px. The schedule rows had a matching bug: the start-time pattern never matched entries like “7:00-8:00 AM”, so every row printed the whole range and wrapped. A new helper derives the start time with its own AM or PM, and a range the parser cannot read is shown as written.',
+      },
+      {
+        date: 'Oct 28, 2026',
+        tag: 'PR #59',
+        title: 'Added a jiu jitsu dice roller for randomizing open-mat drills',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/59',
+        body: 'Three editable twenty-sided dice, for position, submission, and sweep or pass, defined in a content file. One button rolls every die and tapping a single die re-rolls only that one. The result is chosen when you roll and a short tumble plays afterwards, skipped under reduced motion, so nothing random happens during render and the prerendered page matches the first client render. Controls stay focusable mid-roll and a screen-reader status region reads the whole result once the dice settle.',
+      },
+      {
+        date: 'Sep 22, 2026',
+        tag: 'PR #54',
+        title: 'Showed an event’s end time and price on the schedule, with Event markup',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/54',
+        body: 'The upcoming-events card showed only a start time and never rendered an entry’s notes, so a seminar’s price and its end time were invisible even though both were in the content file. The card now prints both, and each event carries Event structured data so search engines read the same facts the visitor does.',
+      },
+      {
+        date: 'Sep 17, 2026',
+        tag: 'PR #52',
+        title: 'Rendered schedule dates and times on the gym’s clock, not the visitor’s',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/52',
+        body: 'A 7:00 PM Central event read as a different hour, and sometimes a different day, to a visitor in another time zone. Timed events now derive their calendar day and time in the school’s zone from any visitor zone, ICS date-times resolve in the zone the feed states with a fallback to the gym’s clock rather than the server’s, and the parser stops a reminder’s summary from overwriting the event’s own fields.',
+      },
+      {
+        date: 'Sep 11, 2026',
+        tag: 'PR #50',
+        title: 'Made every program page reachable and collapsed the duplicate Vercel host',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/50',
+        body: 'Every path on the old vercel.app alias now redirects permanently to the custom domain, so search engines stop seeing two copies of the site. The programs index had been prerendering as an empty shell with no heading, because a search-params hook sat outside any Suspense boundary; it now prerenders the full grid, and the home page program cards became real links, taking all twelve program pages from zero internal inbound links to two. Opening hours moved from display prose into a parseable openingHoursSpecification without changing a visible character.',
+      },
+      {
+        date: 'Aug 18, 2026',
+        tag: 'PR #24',
+        title: 'Published a real upcoming event and stopped the list decaying silently',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/24',
+        body: 'The schedule page told visitors the school had no events while the announcements page was full of them: every hand-written entry had aged out of the 60-day forward window, so the section rendered its empty state permanently. The list now carries a real event, all-day events show a date span instead of an invented midnight, the test suite pins the gym’s time zone so a UTC runner cannot hide a date shift, and a content test fails when every shipped entry has already happened, so the trap cannot re-arm quietly.',
+      },
+      {
+        date: 'May 01, 2026',
+        tag: 'PR #10',
+        title: 'Launched a production-gated coming-soon wall and waitlist flow',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/10',
+        body: 'Added a gated Diaz on Demand launch path behind a feature flag, with a dedicated /ondemand waitlist page, Formspree-backed lead capture, and account-card routing that now points members into the on-demand funnel instead of a dead end.',
+      },
+      {
+        date: 'May 01, 2026',
+        tag: 'PR #9',
+        title: 'Refreshed the homepage and rebuilt announcements as a flyer gallery',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/9',
+        body: 'Updated the live class schedule, centered the homepage layout, and turned announcements into a clickable flyer gallery with modal enlargement. That gives the Diaz ecosystem a cleaner front door while on-demand access is still staged.',
+      },
+      {
+        date: 'Mar 31, 2026',
+        tag: 'PR #8',
+        title: 'Simplified the homepage UI around one stronger CTA',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/8',
+        body: 'Removed card-heavy homepage framing, collapsed duplicate calls to action, and simplified the programs layout into a cleaner stacked presentation. The site now pushes visitors toward one clearer next step instead of splitting attention.',
+      },
+      {
+        date: 'Mar 31, 2026',
+        tag: 'PR #7',
+        title: 'Reopened the pricing route and tightened public smoke tests',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/7',
+        body: 'Removed the stale redirect that had made /pricing unreachable, added that page to smoke coverage, and updated assertions to match the actual visible content. This reduced the chance of quietly shipping broken public routes.',
+      },
+      {
+        date: 'Mar 17, 2026',
+        tag: 'PR #6',
+        title: 'Split website docs and fixed Clerk auth routing',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/6',
+        body: 'Documented the website as its own repo boundary, clarified where Diaz on Demand responsibility begins, and moved Clerk auth pages to App Router catch-all routes so path-based auth flows behave correctly. Clerk was later removed from this site in favour of a link to Diaz on Demand for member login.',
+      },
+      {
+        date: 'Mar 14, 2026',
+        tag: 'PR #5',
+        title: 'Replaced pricing with announcements backed by Sanity CMS',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/5',
+        body: 'Shifted the public site away from static pricing toward a Sanity-powered announcements page, updated the nav and sitemap, and added the studio configuration needed to manage fresh content without code changes. Sanity was later retired in favour of content files in the repository.',
+      },
+      {
+        date: 'Mar 13, 2026',
+        tag: 'PR #4',
+        title: 'Centralized env validation and expanded E2E coverage',
+        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/4',
+        body: 'Introduced typed environment validation, fixed the on-demand redirect URL, and added end-to-end coverage around account gating, the on-demand route, and schedule behavior. That hardened the launch path before more funnel work shipped.',
+      },
+    ],
+  },
+  {
+    name: 'Diaz on Demand',
+    slug: 'diaz-on-demand',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.62 0.18 240)',
+    image: diazOnDemandLibrary,
+    liveUrl: 'https://ondemand.diazmartialarts.com',
+    repoUrl: 'https://github.com/codyjohnsontx/DiazOnDemand',
+    role: 'Full-stack product builder',
+    stack: [
+      'React',
+      'Next.js',
+      'TypeScript',
+      'NestJS',
+      'PostgreSQL',
+      'Prisma',
+      'Stripe subscriptions and webhooks',
+      'Entitlement model',
+      'Mux signed playback',
+      'Clerk',
+      'Expo / React Native',
+    ],
+    tile: {
+      line: 'Subscription training platform with billing proven under real-database tests.',
+      stack: ['Next.js', 'NestJS'],
+      anchor: 'left top',
+    },
+    oneLiner:
+      'Subscription training platform for structured courses at one martial arts school, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
+    audience:
+      'Martial arts students, coaches, and admins who need premium training content with clear progression and access control.',
+    jtbd:
+      'When members train outside the gym, they need structured lessons and progress continuity while admins need scalable publishing control.',
+    problem:
+      'Without a dedicated learning product, premium training content is hard to organize, monetize, and scale.',
+    coreWorkflow: [
+      'Member signs in and receives entitlement-based access. On mobile, that is an emailed code rather than a password, landing in the app shell.',
+      'Learner enters a structured program and progresses through course lessons.',
+      'Video playback and progress state remain synced across sessions. Playback for a paid lesson runs from a signed URL, its playback id is withheld from anyone who is not signed in and entitled, and a lesson that has not been filmed says so instead of opening a player that fails.',
+      'Billing events move access in both directions: a resubscribe restores it, a refund or chargeback removes it, a won dispute gives it back, and access granted by hand is protected from being overwritten.',
+      'Admins publish and manage course content while subscriptions stay gated through billing rules.',
+    ],
+    mvpScope: [
+      'Membership and entitlement architecture',
+      'Course progression model',
+      'Stripe subscription integration',
+      'Stripe billing lifecycle covering resubscribes, refunds, chargebacks, won disputes, and simultaneous checkouts',
+      'Mux video delivery, signed-only for paid lessons, with a not-filmed state for lessons that have no playable video',
+      'Expo mobile app with email-code sign-in and an app shell',
+      'Admin publishing workflow',
+    ],
+    evidenceSignal:
+      'Auth, entitlement, Stripe, and Mux are integrated, so this is a working subscription product rather than a static content library. The latest cycle went after the paths where money moves and access does not follow: a returning customer who cancelled and resubscribed used to pay and receive nothing, refunds and chargebacks left access switched on, a member who won a chargeback dispute stayed locked out for good, and two simultaneous checkouts could double-charge. It also closed a developer authentication bypass that depended on a single environment variable nothing in the repo set, took the paid lesson video identifiers out of the payloads served to anyone who asked, leaving a signed URL as the only handle a member gets, and replaced the hard playback error on lessons that were never filmed with a state that says so. A mobile app has started as well: an emailed sign-in code and an app shell, running on the Expo SDK that store-installed Expo Go actually accepts. The web app is live at its library landing; there is no measured retention result yet.',
+    nextStep:
+      'Fill the catalogue and run real payments through the proven billing paths. Onboarding and retention patterns can only be validated once members are paying.',
+    standaloneMockStatus: 'in-progress',
+    visualAssets: {
+      note:
+        'Screenshots from the live web app, signed out, captured at 1440 after the design-system restyle. The showcase track is the free course, and its three lessons carry a demo video.',
+      items: [
+        {
+          label: 'Library',
+          src: diazOnDemandLibrary,
+          alt: 'Diaz on Demand library: a Train On Demand heading with discipline filters for BJJ, Muay Thai, and Haganah, an Up next card for the Frame Fundamentals lesson with Open lesson and View course buttons, the free Haganah Essentials Demo Track under Showcase click-through, and the first BJJ Fundamentals courses marked Premium.',
+        },
+        {
+          label: 'Free showcase course',
+          src: diazOnDemandShowcaseCourse,
+          alt: 'Course page for the free Haganah Essentials Demo Track: Free course and Featured demo tags, three lessons of six to seven minutes in a Lesson breakdown list, an Up next card at zero percent progress with Start course and Open recommendation buttons, and topic tags.',
+        },
+        {
+          label: 'Free lesson',
+          src: diazOnDemandFreeLesson,
+          alt: 'Lesson page for Verbal Boundary and Ready Stance, tagged Free lesson and Demo video, with the demo video embed cued to play, the course’s three lessons listed beside it, a note that demo video progress is not time-synced, and Mark lesson complete and Save to favorites buttons.',
+        },
+      ],
+    },
+    featurePresentations: [
+      {
+        slug: 'video-first',
+        eyebrow: 'Design brief · Browse & watch',
+        title: 'Video-first browse and watch',
+        summary:
+          'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and the drawings are the proposal for the next build.',
+        links: [
+          { label: 'Read the brief', href: '/products/diaz-on-demand/video-first' },
+          {
+            label: 'View wireframes',
+            href: '/products/diaz-on-demand/video-first/wireframes',
+          },
+        ],
+      },
+    ],
+    updates: [
+      {
+        date: 'Nov 10, 2026',
+        tag: 'DiazOnDemand PR #52',
+        title: 'Restyled the web app on one token set and a shared component library',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/52',
+        body: 'Every colour, type size, spacing step, radius, shadow, and duration now lives in one named token block, and the Tailwind config replaces the default scales with those tokens, so a class off the system does not exist. A test compiles the stylesheet and fails on any arbitrary value, raw colour, gradient, or blur outside the token block. A small component library, buttons, chips, badges, cards, list rows, progress, and form fields, replaced the one-off components, and every member page and admin screen was rebuilt on it with a flat look: solid surfaces and borders, no gradients or glows, and the links moving into a bordered tab bar at phone width. The screenshots above are this build, live.',
+      },
+      {
+        date: 'Nov 09, 2026',
+        tag: 'DiazOnDemand PR #47',
+        title: 'Added an admin members screen, then serialized every access write behind it',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/47',
+        body: 'There was no screen anywhere to grant or revoke a member’s access by hand. Admins can now find a member, see why they lack access, with the refund, chargeback, expiry, or named admin and the date, and grant, revoke, or restore it, each committed in one transaction with an audit row recording who did it and why. An admin revocation lives in its own column, so no Stripe event clears it, and checkout refuses a revoked member. The follow-up, PR #50, closed the races the code review found between an admin change and a Stripe webhook for the same member: every access write now runs inside a transaction holding a per-member Postgres advisory lock, and the member page carries a fingerprint of the access it loaded, so a Revoke confirmed against stale state gets a 409 and a reload instead of silently overwriting a newer subscription. Database tests run each admin-versus-webhook race on separate connections. Both are merged and not yet in the production API.',
+      },
+      {
+        date: 'Aug 14, 2026',
+        tag: 'DiazOnDemand PR #23',
+        title: 'Moved the mobile app to the Expo SDK the store actually ships',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/23',
+        body: 'The owner could not open his own app on a phone. The store ships only the newest Expo Go, and that build refuses to run an SDK 52 project. The app moved to SDK 54, which that build does run, rather than to the newest SDK, which would have put it straight back out of reach.',
+      },
+      {
+        date: 'Aug 05, 2026',
+        tag: 'DiazOnDemand PR #19',
+        title: 'Showed an honest not-filmed state instead of a broken player',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/19',
+        body: 'Published lessons could point at hand-written video identifiers for videos that do not exist. Each one loaded the player and then failed with a hard "Video does not exist". A lesson whose video cannot play now says it has not been filmed yet, which is the true statement, rather than looking broken.',
+      },
+      {
+        date: 'Aug 04, 2026',
+        tag: 'DiazOnDemand PR #17',
+        title: 'Added a mobile sign-in screen and app shell',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/17',
+        body: 'The first piece of the mobile app: enter an email, get a code, land in the app shell. The sign-in screen reads the same whether or not an account exists for that address, so it cannot be used to find out who is a member.',
+      },
+      {
+        date: 'Aug 03, 2026',
+        tag: 'DiazOnDemand PR #9',
+        title: 'Stopped handing out paid lesson video identifiers',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/9',
+        body: 'The public program and course pages returned the raw video identifiers for paid lessons, so anyone could read them without an account. Those identifiers are gone from the payloads served to unauthenticated callers, a signed URL is now the only handle a member gets, and a video delivered under the wrong access policy is refused when it arrives rather than stored and served. The identifiers already handed out still have to be rotated at the video host, which the repository cannot do for itself.',
+      },
+      {
+        date: 'Aug 02, 2026',
+        tag: 'DiazOnDemand PR #6',
+        title: 'Gated the developer auth bypass on a loopback database',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/6',
+        body: 'The bypass that skips sign-in during development depended on a single environment variable that nothing in the repo set. A server pointed at anything other than a loopback database now refuses to start with the bypass enabled, whatever the configuration says. All four example config files ship with it off and an explicit warning next to it.',
+      },
+      {
+        date: 'Aug 02, 2026',
+        tag: 'DiazOnDemand PR #7',
+        title: 'Made the Stripe billing lifecycle survive real customers',
+        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/7',
+        body: 'Four ways a member could end up on the wrong side of the paywall, all closed. A customer who cancelled and came back paid and received nothing. Refunds and chargebacks left access switched on. A member who won a chargeback dispute stayed locked out permanently. Two checkouts started at once could double-charge, so checkout now takes a durable reservation. Access granted by hand is protected from being overwritten by Stripe. This is correctness work closed before the first real customer, rather than a fix after a live incident.',
+      },
+    ],
+  },
+  /* Volunteer work with no public app: the scripts run inside the shelter's
+     own ShelterManager account, so `liveNote` says so in the hero. The
+     `hsnba` slug is what the case study and the note on operational friction
+     point at through `subjects`, and it used to belong to an engagement row in
+     engagements.js; it is a product now, and the case study stays the fuller
+     record. Not listed: the page opens at its own URL, the case study and the
+     note link to it, and no list does. */
+  {
+    name: 'HSNBA automation',
+    slug: 'hsnba',
+    tier: 'flagship',
+    listed: false,
+    status: 'active-build',
+    year: '2024',
+    accent: 'oklch(0.72 0.15 150)',
+    liveNote: 'Runs inside the shelter’s own ShelterManager account, so there is nothing public to open',
+    repoUrl: 'https://github.com/codyjohnsontx/HSNBA',
+    role: 'Software Engineer (Volunteer)',
+    stack: ['Python', 'Selenium', 'python-dotenv', 'ShelterManager'],
+    scopeLabel: 'What was built',
+    scopeHeading: 'Two jobs, safe to run again',
+    tile: {
+      tag: 'Source on GitHub',
+      line: 'Volunteer scripts that sign into a shelter’s back office, work through its maintenance reports and correct records, so a rerun never stacks a change already made.',
+      stack: ['Python', 'Selenium'],
+    },
+    oneLiner:
+      'Volunteer automation for the Humane Society of New Braunfels Area: Python and Selenium scripts that sign into the shelter’s ShelterManager back office, work through its own maintenance reports, and correct records with logging and state checks, so a rerun never stacks a change already made.',
+    audience:
+      'Shelter staff who run ShelterManager day to day and had been cleaning up records by hand, one record and one page load at a time, in the gaps between the work the shelter exists to do.',
+    jtbd:
+      'When a backlog of mis-filed movement records or unnamed images builds up in the shelter’s system, staff need it corrected in place, safely, without an engineer on hand and without a new system to learn.',
+    problem:
+      'HSNBA keeps its animal records in ShelterManager, a browser-based cloud application with no API available to the shelter. Movement records filed as Offsite Adoption or Working Cat needed correcting to plain adoptions, with the right checkbox set and, for working cats, the Feral and Working Cat flags added to the animal’s record, and uploaded images sat unnamed. Both were repetitive clicks through the same screens, which is where mistakes come from, and the shelter had no engineering staff and no budget for a new system.',
+    coreWorkflow: [
+      'Each script signs in with credentials from a local .env file, navigates ShelterManager’s menus to one of its own maintenance reports, and works through the records that report lists, so the list of records to fix is always the application’s list rather than a snapshot that could drift.',
+      'The movement job drives the "Old Movements to Get Rid Of" report: an Offsite Adoption entry has its movement type changed to Adoption and the offsite checkbox set, and a Working Cat entry gets the same correction plus the Feral and Working Cat flags added on the animal’s record.',
+      'The image job drives the "Jpegs Unnamed" report, skips PDFs and likely animal entries, and prompts per image to rename it to ID, skip it, move on or quit, because deciding whether a photo is an ID or an animal is a judgment the script should not make alone.',
+      'Every write that could stack checks the current value first: the checkbox is only clicked if it is not already checked, the flags are only added if missing, and a corrected movement drops out of the report, so a record that is already correct is left alone and an interrupted run can simply be started again.',
+      'Sign-in, navigation and every movement change are logged with timestamps through Python’s logging module, and a step that fails on one record is logged and that record skipped instead of stopping the run.',
+    ],
+    mvpScope: [
+      'Movement record correction for Offsite Adoption and Working Cat entries, including the follow-on animal flags',
+      'Interactive JPEG labelling with a prompt per image',
+      'Idempotent state checks on the checkbox and flag writes, so a rerun does not double-apply a change',
+      'Timestamped logging of sign-in, navigation and every change, with per-record error handling',
+      'Credentials kept in a local .env file, appropriate for a script a staff member runs on their own machine',
+    ],
+    evidenceSignal:
+      'Both jobs run end to end against the live system and a rerun leaves an already-correct record alone. No count of records corrected or hours saved is claimed.',
+    nextStep:
+      'Keep the scripts working as the vendor changes its pages. Browser automation breaks when a page does, and an API would be the long-run approach if ShelterManager ever exposes one to the shelter. Until then the next backlog is another report-driven job in the same shape, with the same state checks before every write.',
+    standaloneMockStatus: 'planned',
+    updates: [
+      {
+        date: 'Oct 29, 2026',
+        tag: 'Build',
+        title: 'Named HSNBA in the README and documented what was built',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/31d2d0d',
+        body: 'The README now names the organisation in its first line, fixes the clone URL, and carries a short "What was built" section that matches the repository: the Selenium automation, the logging, the idempotent state checks, and the two reports the scripts drive. The committed virtual environment was untracked.',
+      },
+      {
+        date: 'Nov 08, 2024',
+        tag: 'Build',
+        title: 'Finished the working cat path with its animal flags',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/7353534',
+        body: 'A Working Cat movement now gets the same correction as an Offsite Adoption and then opens the animal’s record to add the Feral and Working Cat flags, each only if missing, with error handling around the flag step so a flag that cannot be selected is reported and the record still saved.',
+      },
+      {
+        date: 'Nov 04, 2024',
+        tag: 'Build',
+        title: 'Started the movement records job',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/218b305',
+        body: 'The second script: sign in, open the "Old Movements to Get Rid Of" report, and correct each Offsite Adoption entry to an Adoption with the offsite checkbox set.',
+      },
+      {
+        date: 'Oct 23, 2024',
+        tag: 'Build',
+        title: 'Made the JPEG job prompt per image',
+        url: 'https://github.com/codyjohnsontx/HSNBA/commit/073c0a1',
+        body: 'The image job walks the "Jpegs Unnamed" report and asks, for each image, whether to rename it to ID, skip it, move to the next entry or quit, so a person makes the call on every photo and the script only does the clicking.',
+      },
+    ],
+  },
   /* The product is Attend, but the `ctx-chat` slug and the ctxconnect URLs below (live app,
      commits, PRs) deliberately keep the retired CTX Connect / CTX Chat name: the route is
      public and the repository was never renamed, so aligning those identifiers with the
@@ -109,11 +714,14 @@ const allProducts = [
       'Demo mode',
       'Vercel cron',
       'Product analytics',
-      'Experimentation',
-      'PWA',
     ],
+    tile: {
+      line: 'AI-assisted shared inbox for a dealership service team.',
+      stack: ['Next.js 16', 'Prisma'],
+      anchor: 'left top',
+    },
     oneLiner:
-      'AI-assisted shared inbox for a dealership service team: customer texting, follow-ups, service updates and accountability in one place, with a background pass that briefs every open conversation and ranks the inbox by what needs attention rather than by what arrived last.',
+      'AI-assisted shared inbox for a dealership service team: customer texting, follow-ups, service updates and accountability in one place, with a daily background pass, also runnable on demand, that briefs open conversations and ranks the inbox by what needs attention rather than by what arrived last.',
     audience:
       'Service advisors working a lane full of open threads first, then sales and parts staff, with general managers and assistant GMs reviewing daily dealership communication performance.',
     jtbd:
@@ -124,7 +732,7 @@ const allProducts = [
       'Staff signs in through secure role-based access for sales, service, parts, managers, and admins. Deactivating an account, or changing its role or department, takes effect on that person’s next request.',
       'Staff manages customer conversations from a shared inbox with linked vehicles, assignments, templates, internal notes, notifications, and SMS/MMS delivery status.',
       'Staff creates follow-up tasks, sends service updates, reassigns ownership, and handles opt-in or opt-out states without leaving the customer thread.',
-      'A background pass writes an AI Ops Brief for every open conversation, so the inbox ranks by what those briefs found rather than by recency, and a line above the list reports how much of the queue is briefed and how old the newest brief is. Anyone can run a pass on demand, and a brief written before the latest messages is labelled as an earlier one.',
+      'A daily background pass writes AI Ops Briefs for open conversations, so the inbox ranks by what those briefs found rather than by recency, and a line above the list reports how much of the queue is briefed and how old the newest brief is. Anyone can run a pass on demand, and a brief written before the latest messages is labelled as an earlier one.',
       'Staff reads the brief for a thread, the summary, customer need, risk level, escalation recommendation, and suggested reply, then accepts, dismisses, copies the reply, or converts it into a note or follow-up. A person approves every brief before anything reaches a customer.',
       'Managers review Command Center metrics for unread conversations, overdue follow-ups, unassigned threads, failed messages, and department exceptions, plus AI Ops Analytics for how the team actually uses the briefs.',
     ],
@@ -137,11 +745,11 @@ const allProducts = [
       'Deactivation and role changes that land on the next request instead of waiting for a session to expire',
       'Twilio SMS/MMS send and receive routes with webhook signature verification, opt-in/opt-out handling, and delivery failure alerts',
       'SMS consent recorded as an append-only ledger, with every outbound text passing through one send gate that refuses without a current grant',
-      'Production-ready deployment structure with Vercel, Neon Postgres, Prisma, and Auth.js',
+      'Deployment setup with Vercel, Neon Postgres, Prisma, and NextAuth, plus a one-click public demo',
       'Tests written against the behavior that would actually cost something: a revoked session losing access on the next request, the demo spend cap holding, message delivery, and role-based access to a conversation',
     ],
     evidenceSignal:
-      'The current MVP includes secure staff login, role-based access, a shared inbox, customer profiles, follow-up tasks, Command Center metrics, Twilio SMS/MMS routes, webhook verification, opt-in/opt-out handling, delivery failure alerts, and production deployment structure. The AI Ops Brief is no longer something a manager asks for one thread at a time: a scheduled pass briefs the whole open queue through OpenAI Structured Outputs, the inbox ranks by what those briefs flagged, and coverage and brief age are stated above the list instead of assumed. Access control moved in the same direction, so a deactivated account is refused on its next request rather than holding a working session for up to thirty days. Product analytics events for AI insight generated, accepted, dismissed, reply copied, note created, and follow-up created are in place, with the PRD and event taxonomy checked into content/prds/ before any impact is claimed. It also ships a one-click demo anyone can open with no credentials, with each risk priced separately: the brief runs live under a soft daily cap (estimated ~$0.40/day worst case) and SMS is blocked in demo. No measured usage yet.',
+      'The current MVP includes secure staff login, role-based access, a shared inbox, customer profiles, follow-up tasks, Command Center metrics, Twilio SMS/MMS routes, webhook verification, opt-in/opt-out handling, delivery failure alerts, and a deployment setup with a one-click public demo. The AI Ops Brief is no longer something a manager asks for one thread at a time: a daily pass briefs open conversations through OpenAI Structured Outputs, the inbox ranks by what those briefs flagged, and coverage and brief age are stated above the list instead of assumed. Access control moved in the same direction, so a deactivated account is refused on its next request rather than holding a working session for up to thirty days. Product analytics events for AI insight generated, accepted, dismissed, reply copied, note created, and follow-up created are in place, with the PRD and event taxonomy checked into content/prds/ before any impact is claimed. It also ships a one-click demo anyone can open with no credentials, with each risk priced separately: the brief runs live under a soft daily cap (estimated ~$0.40/day worst case) and SMS is blocked in demo. No measured usage yet.',
     nextStep:
       'Put the ranked inbox in front of a service advisor for a full shift and find out whether the briefs push the right thread to the top. The other half of that question is what an unhelpful brief costs now that nobody asked for it. The suggested-reply experiment gets its impact number from real usage, which is the next thing to put behind it. Beyond that, expand Attend into a lightweight CRM and communication command center with deeper service-lane context, lead tracking, automated follow-up sequences, customer history, stronger reporting, and integrations for payment, inventory, scheduling, and dealership management systems.',
     visualAssets: {
@@ -226,7 +834,7 @@ const allProducts = [
         tag: 'Fix',
         title: 'Fixed production deploys to run database migrations',
         url: 'https://github.com/codyjohnsontx/ctxconnect/commit/8ddfefb',
-        body: 'A fully tested feature still returned server errors in production. The build compiled the app but never applied the database migrations, so production ran new code against an old schema and every page that touched the changed tables threw. I traced it to the deploy pipeline and made migrations run as part of the build, so the schema and the code ship together. The build being green is not the same as it working for a user.',
+        body: 'A feature that worked locally still returned server errors in production. The build compiled the app but never applied the database migrations, so production ran new code against an old schema and every page that touched the changed tables threw. The fix made migrations run as part of the build, so the schema and the code ship together. The build being green is not the same as it working for a user.',
       },
       {
         date: 'Jul 13, 2026',
@@ -240,7 +848,7 @@ const allProducts = [
         tag: 'Build',
         title: 'Shipped a one-click demo with per-risk guardrails',
         url: 'https://github.com/codyjohnsontx/ctxconnect/commit/179b769',
-        body: 'Added a View demo button that signs visitors into a pre-set demo account with no credentials. I priced each risk separately: the AI ops brief still runs live but a soft daily cap, default 20 briefs per rolling 24 hours, keeps expected OpenAI spend to an estimated ~$0.40/day; real SMS sending is blocked in demo, because the risk there is compliance, not cost. A Cloudflare Turnstile check gates the demo and fails closed in production, a nightly Vercel cron resets the demo data, and I removed the demo credentials that used to be printed on the login page.',
+        body: 'Added a View demo button that signs visitors into a pre-set demo account with no credentials. I priced each risk separately: the AI ops brief still runs live but a soft daily cap, default 20 briefs per rolling 24 hours, keeps expected OpenAI spend to an estimated ~$0.40/day; real SMS sending is blocked in demo, because the risk there is compliance, not cost. A Cloudflare Turnstile check gates the demo and fails closed in production, a nightly Vercel cron resets the demo data, and the demo credentials that used to be printed on the login page are gone.',
       },
       {
         date: 'Jul 10, 2026',
@@ -277,565 +885,12 @@ const allProducts = [
       },
     ],
   },
-  /* A forecasting study rather than a shipping app, so the `03` section is
-     renamed to its findings. Every number below is copied from the study's own
-     README and docs/results.md, which the repository regenerates from results/
-     and tests against them; the profit figures come from simulated shops and
-     are labelled that way wherever they appear. */
-  {
-    name: 'Dealership Parts Demand Forecasting',
-    slug: 'parts-forecast',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.7 0.14 185)',
-    image: partsForecastSummary,
-    liveUrl: 'https://parts-forecast.vercel.app',
-    repoUrl: 'https://github.com/codyjohnsontx/parts-forecast',
-    role: 'Analyst and developer',
-    stack: [
-      'Python',
-      'pandas',
-      'NumPy',
-      'Croston / SBA / TSB',
-      'Rolling backtest',
-      'Discrete-event simulation',
-      'pytest',
-      'Evidence',
-      'Vercel',
-    ],
-    scopeLabel: 'Findings',
-    scopeHeading: 'What the test found',
-    oneLiner:
-      'How much to stock of parts that sell a few times a year: seven forecasts backtested on real monthly sales of 2,509 car parts, the stock each one implies, and a simulated test of the stocking rule, published as a dashboard a parts manager can read.',
-    audience:
-      'A parts manager deciding what to keep on the shelf, and whoever is choosing or questioning forecasting software for a dealership counter.',
-    jtbd:
-      'When a part sells only a few times a year, the counter needs to know how much to stock so cash is not tied up in parts that never move and customers do not walk or wait for the parts that do.',
-    problem:
-      'Most parts at a dealership counter sell zero to a few times a year. Stock too much and cash sits on the shelf until the part is written off. Stock too little and the customer walks or waits for a special order. Common forecasting tools assume steady demand and handle these parts badly, and rules of thumb like "stock it if it sold 3 times" ignore what a part costs and earns. The study asks which forecast to trust for that kind of demand, what it means for stock and service, and whether a different stocking rule is worth testing on real records.',
-    coreWorkflow: [
-      'Sort every part into a demand type from its own history before the test year, smooth, erratic, intermittent or lumpy, using the standard cut-offs. On the real data 87% of parts are intermittent and 75% of part-months have no sale.',
-      'Forecast each part seven ways: zero, last month, the overall mean, a 12-month average, and Croston, SBA and TSB, the three methods built for sparse demand, written by hand rather than taken from a forecasting library.',
-      'Backtest without peeking: the last 12 months are the test year, at the start of each of 10 test months every method sees only earlier months and forecasts the next 3, and a test proves that changing later months cannot change a forecast.',
-      'Score on error (MASE), bias and a stock view, holding enough to cover the next 3 months 90% of the time and measuring the demand filled and the stock held, because forecasting zero for every part scores the best error of all (0.83) and fills no demand at all.',
-      'Test the stocking rule separately, in 20 made-up powersports shops with a $40,000 stock limit, with the scoring rules committed before any stocking method was built and the settings tuned on different shops from the ones judged.',
-      'Publish it as an Evidence dashboard with seven pages, summary, demand patterns, a part explorer, forecast accuracy, stock and money, recommendations and how it was done, built from CSV files the report command writes, so every number on the page is reproducible from the repository.',
-    ],
-    mvpScope: [
-      'Real data: a plain 12-month average had the lowest error of any forecast that stocks anything, MASE 1.15 against Croston 1.20, SBA 1.18 and TSB 1.16, and the smallest bias among the averages',
-      'Real data: for the same 80% of demand filled from the shelf, TSB needs 2.80 units per part against 2.86 for the 12-month average and 3.33 for Croston, so TSB is the specialist method worth having and holds 16% less stock than Croston for the same service',
-      'Real data: every forecast ran high because demand fell 22% between the history and the test year, and Croston and SBA, which only update when a part sells, did no better than an average of all history',
-      'Simulated shops only: replacing "stock it if it sold 3 times in 12 months" with a money test earned $3,632 more a year on average and won in 20 of 20 made-up shops, which is a reason to test it on real records, not a measured result',
-      'Simulated shops only: when the simulation broke the methods’ assumptions the gain shrank to $660 and the method won in only 13 of 20 shops, and the results page says so',
-      'Real and made-up results kept apart and labelled on every page, chart and table, with the public Hyndman car-parts dataset vendored under its own licence and checked value by value against the published R package',
-      'Recommendations for a parts manager, each tied to the evidence behind it: forecast slow parts with a 12-month average, prefer TSB if software does the forecasting, ask any vendor for bias and fill rate at a fixed stock level, trial the money test on one category for a season, and start a lost-sales log',
-      'A pytest suite covering the forecasts worked by hand, the no-look-ahead guarantee, the data cleaning and the simulator, plus a report command that rewrites the README, the results page, the charts and the dashboard data from the results files, with tests that fail if any quoted number drifts',
-    ],
-    evidenceSignal:
-      'The accuracy results rest on one public dataset of car parts sold two decades ago, and the real data has no prices, costs or stock levels, so every profit figure is simulated. No real dealership has run it, and no business outcome is claimed.',
-    nextStep:
-      'Run it on a real dealership’s parts invoices. The real data here has no prices, costs or stock levels, so the money test and the stocking results exist only in simulated shops, and the honest next step is to hide the last 12 months of a real shop’s records, make the stocking list from what came before, and check it against what customers then asked for, then trial the money test on one category for a season and leave the rest alone.',
-    standaloneMockStatus: 'planned',
-    visualAssets: {
-      note:
-        'Screenshots of the dashboard at parts-forecast.vercel.app, captured at 1280 wide. The accuracy pages carry a Real data tag and the stock and money page a Made-up data tag, because the two never mix.',
-      items: [
-        {
-          label: 'Summary',
-          src: partsForecastSummary,
-          alt: 'Parts demand forecast dashboard summary: the headline Forecasting parts that rarely sell, four figures reading 2,509 real parts studied, 75% of part-months with no sale, 12-month average as the best forecast to use, and 16% less stock than Croston for TSB, then an In 60 seconds list whose fourth point carries a Made-up shops tag.',
-        },
-        {
-          label: 'Same service, less stock',
-          src: partsForecastAccuracy,
-          alt: 'A chart titled Same service, less stock plotting the share of demand filled from the shelf against average stock held per part for SBA, the 12-month average, TSB, Croston and the overall mean, with TSB and the 12-month average highest and furthest left.',
-        },
-        {
-          label: 'Forecast accuracy',
-          src: partsForecastAccuracyTable,
-          alt: 'The Forecast accuracy page with a Real data tag, a demand-type filter, and a table of seven methods showing error, bias, demand filled, dates covered and stock per part, where the 12-month average is marked as the pick at MASE 1.150 and the zero forecast scores 0.827 with 0% filled.',
-        },
-        {
-          label: 'Stock and money',
-          src: partsForecastStock,
-          alt: 'The Stock and money page with a Made-up data tag and a boxed warning that everything in the section comes from simulated parts counters, then yearly profit per method in 20 simulated shops, the 3-sales shop rule at $31,407 against the picked Bayes plus money method at $35,038, won in 20 of 20.',
-        },
-        {
-          label: 'Explore a part',
-          src: partsForecastExplore,
-          alt: 'The Explore a part page with a Real data tag: a part picker on an intermittent part, a forecast method toggle set to the 12-month average, and a bar chart of monthly units sold from 1998 to 2002 with the forecast line drawn over the test year.',
-        },
-      ],
-    },
-    updates: [
-      {
-        date: 'Dec 10, 2026',
-        tag: 'Docs',
-        title: 'Rewrote the README for a business reader and tested every quoted number',
-        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/60a9049',
-        body: 'The README, the results page and the dashboard data are generated from the results files, and tests now fail if any of them drifts from what the results say. The same change added tests for the forecasts worked by hand, the no-look-ahead guarantee and the data cleaning, screenshots of the dashboard, and an MIT licence for the code.',
-      },
-      {
-        date: 'Dec 10, 2026',
-        tag: 'Build',
-        title: 'Added an Evidence dashboard over the precomputed results',
-        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/9bb9b77',
-        body: 'Seven pages: summary, demand patterns, a part explorer, forecast accuracy, stock and money, recommendations and method. The pages read small CSV files written by the report command and build to a static site for Vercel, so the dashboard needs no server. Real and made-up data are labelled on every page, and telemetry is off.',
-      },
-      {
-        date: 'Dec 10, 2026',
-        tag: 'Build',
-        title: 'Backtested Croston, SBA, TSB and the baselines on real car-parts sales',
-        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/e087033',
-        body: 'Vendored the Hyndman car-parts data under its GPL-3 licence, checked value for value against the published R package, with a provenance note. Classified demand by ADI and CV squared, forecast with hand-written Croston, SBA and TSB beside zero, naive, the overall mean and a 12-month average, and scored them in a rolling, time-ordered backtest by MASE, bias and the stock each forecast implies. The 12-month average is the pick, and TSB needs slightly less stock for the same fill. The accuracy notes list what was fixed before the first run and what was decided after looking.',
-      },
-      {
-        date: 'Dec 08, 2026',
-        tag: 'Build',
-        title: 'Compared stocking methods in simulated shops and reported what a parts manager should change',
-        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/ca6ee86',
-        body: 'Seven ways of deciding what to stock, from the common 3-sales rule to a Bayesian estimate with a money test, run for a year in 20 made-up shops with a $40,000 stock limit, judged on profit after stock costs, customers served the same day, cash tied up, dead stock and rush orders. The same methods were run again in a world that breaks their assumptions and in a new shop with 26 weeks of records, and the results page says where the gain nearly disappears. A follow-up warned about sudden runs of requests on dear parts in slow categories, which the method can be slow to believe.',
-      },
-      {
-        date: 'Dec 08, 2026',
-        tag: 'Build',
-        title: 'Added the dealership simulator and set a stock budget that binds',
-        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/69a497f',
-        body: 'A made-up powersports parts counter run week by week: invented parts, customers, seasons, recalls, late suppliers and walk-outs, so stocking rules can be scored on what they do for the counter rather than on how close their forecast was. The first draft of the budget was $100,000; a trial run of the shop rule alone held about $33,000, so the limit was lowered to $40,000 to make it matter.',
-      },
-      {
-        date: 'Dec 08, 2026',
-        tag: 'Docs',
-        title: 'Fixed the scoring rules before building any stocking method',
-        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/c8a05d4',
-        body: 'The scorecard, the profit formula, the seeds for choosing and judging, and the rule for when a more complex method may replace a simpler one were all written down and committed before the first method existed, so the winner could not be picked by the test it was tuned on.',
-      },
-    ],
-  },
-  /* A frozen forecasting study on public records, so the `03` section is
-     renamed to its findings. Every number is copied from the repository's
-     README, docs/forecast.md and docs/model-card.md, which it regenerates from
-     results/results.json and tests against to the digit. */
-  {
-    name: 'Shelter Flow',
-    slug: 'shelter-flow',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.72 0.14 95)',
-    image: shelterFlowOverview,
-    liveUrl: 'https://shelter-flow.vercel.app',
-    repoUrl: 'https://github.com/codyjohnsontx/shelter-flow',
-    role: 'Analyst and developer',
-    stack: [
-      'Python',
-      'pandas',
-      'NumPy',
-      'Survival-style leaving rates',
-      'Held-back backtest',
-      'pytest',
-      'GitHub Actions',
-      'Evidence',
-      'Vercel',
-    ],
-    scopeLabel: 'Findings',
-    scopeHeading: 'Where the forecast earns its place, and where it does not',
-    oneLiner:
-      'How many animals Austin Animal Center will be caring for 2, 4 and 8 weeks ahead, forecast from the shelter’s own public intake and outcome records, tested against the simple guesses a manager would make anyway, and honest about where those guesses win.',
-    audience:
-      'Shelter operations staff planning kennel staff, foster drives, transfers and supply orders a few weeks out, and anyone who wants to check a forecast rather than take it on trust.',
-    jtbd:
-      'When a shelter director plans staffing and foster recruitment weeks in advance, they need a count of animals in care that beats "same as this month", with a range around it, and with no decision about an individual animal resting on it.',
-    problem:
-      'A shelter director plans kennel staff, foster drives, transfers and supply orders weeks in advance, and every one of those plans rests on one number: how many animals will be in care then. Most shelters answer it by feel, or by assuming next month will look like this month or like the same month last year. This study asks whether the shelter’s own records can do better than those guesses, by how much, and where they cannot.',
-    coreWorkflow: [
-      'Match each of 173,812 intakes to its outcome in time order, with eight judgment calls for the records that do not add up, each with a default and an alternative written down. 99.4% of intakes pair with an outcome, and every raw row is accounted for in a table.',
-      'Count animals in care at the end of each day, everyone who has arrived minus everyone who has left, leaving out the first 365 days because the files begin as if the shelter were empty.',
-      'Estimate how fast animals leave at each length of stay from the past year, counting an animal still in care as "got this far, has not left yet" rather than guessing how its stay ends.',
-      'Expect arrivals at the average of the past 8 weeks, moved by how arrivals changed at this time of year over the past 3 years, then walk forward one day at a time, with dogs, cats, other species and animals under two months old each forecast on their own, and an 80% range from the past 3 years of misses.',
-      'Test it so it cannot cheat: the method was chosen on records up to the end of 2019 and frozen, every forecast from 2020 on was remade from only the records on file that day with the matching redone from scratch, and a test changes the later records and checks the forecast comes out identical.',
-      'Score it against three simple guesses, "same as today", "same as this time last year" and "today plus last year’s change", on 113 dates from 2021 to May 2025 with 2020 reported on its own, and publish the result as an Evidence dashboard where a reader can stand on any past day and see what the forecast said and what happened next.',
-    ],
-    mvpScope: [
-      'Cats, 2 weeks ahead: the forecast beats every simple guess, with an average miss of 26 animals against 33 for the best guess',
-      'Cats, 4 weeks ahead: beats every simple guess, with an average miss of 40 against 47',
-      'All animals, 2 weeks ahead: beats every simple guess, with an average miss of 43 against 52',
-      'Dogs, at 2, 4 and 8 weeks: "same as today" was closer than the forecast every time, so the dashboard says to keep using today’s count for dogs',
-      '8 weeks ahead, for cats and for all animals: "same as this time last year" did as well or better, so the dashboard says not to plan 8 weeks out from this forecast',
-      'All animals, 4 weeks ahead: not proven, because the forecast won overall only on the strength of 2021, when the guesses based on last year were copying 2020',
-      'The 80% range held the truth 89% of the time from 2021, a little too wide, and only 50% of the time in 2020, when intake collapsed and the forecast was caught out',
-      'A model card with intended use, limits, failure modes and the ethics of animal-outcome data: counts only, names and breeds never read, no prediction of the kind of outcome, and a high forecast treated as a call for capacity rather than for choosing which animals leave',
-      'Tests of the matching rules, the leaving rates, the walk forward, the range, the no-peeking proof and the verdict rules, plus a check that the committed results, the docs and the dashboard tables agree to the digit, run on every push in GitHub Actions',
-      'A frozen study, not a live forecast: the city changed software on 2025-05-05 and the newer records do not join to the older ones, so the dashboard replays the past and says so on every page',
-    ],
-    evidenceSignal:
-      'The results are a backtest on one shelter’s public records, frozen at May 2025. The count includes animals in foster homes because the files cannot separate them, so it is not a kennel count. No shelter has used it to plan, and no operational outcome is claimed.',
-    nextStep:
-      'Pair it with a kennel count from the shelter’s own system before using it for space. These files have no record of an animal going to foster, so the count includes foster animals and cannot say by how much. When Austin’s records restart in a form that joins, the same frozen method gets scored on the new years before anyone relies on it, because changing it after seeing 2020 to 2025 would void the test. To try it on another shelter’s export, one loader file is the place to change, and the same test runs before trusting it.',
-    standaloneMockStatus: 'planned',
-    visualAssets: {
-      note:
-        'Screenshots of the dashboard at shelter-flow.vercel.app, captured at 1600 wide. Every number on it is written by the code from the frozen results, and the scenario page is labelled hypothetical.',
-      items: [
-        {
-          label: 'Overview',
-          src: shelterFlowOverview,
-          alt: 'Shelter Flow dashboard overview titled How many animals will the shelter be caring for in a few weeks, tagged Austin Animal Center, public records, frozen study, with four figures, 99.4% of intakes matched to an outcome, 113 forecast dates in the fair test, a 20% smaller miss than the best guess for cats at 2 weeks, and 89% of truths inside the 80% range, then The answer table reading Yes for cats at 2 and 4 weeks and all animals at 2 weeks, Not proven for all animals at 4 weeks, and No, use today’s count, for dogs at every horizon.',
-        },
-        {
-          label: 'Animals in care, 2013 to 2025',
-          src: shelterFlowHistory,
-          alt: 'A line chart of animals in care at the end of each day from 2014 to 2025 for all animals, dogs and cats, with cats swinging with the seasons and dogs nearly flat, a COVID marker in 2020, and a note that the count includes fosters and is not a kennel count.',
-        },
-        {
-          label: 'Stand on any day',
-          src: shelterFlowReplay,
-          alt: 'The Stand on any day page with the slider set to a forecast made on June 12, 2024, from the held-back test: 1,397 in care that day, a 2-week forecast of 1,372 against 1,362 that happened, a miss of plus 10, a chart of the observed count with the forecast and its shaded 80% range beside the three simple guesses, and a table showing the forecast closest at 2 weeks and last year’s count closest at 4 and 8.',
-        },
-        {
-          label: 'How good is the forecast',
-          src: shelterFlowAccuracy,
-          alt: 'The verdict table, Yes for cats at 2 and 4 weeks and all animals at 2 weeks, Not proven for all animals at 4 weeks, and No for dogs and for 8 weeks, above a table of the average miss in animals for the forecast and the three simple guesses on 113 dates from 2021 to May 2025, with the closest method named on every row.',
-        },
-        {
-          label: 'What-if scenarios',
-          src: shelterFlowScenarios,
-          alt: 'The hypothetical scenarios page with arrivals set to 120% of expected and leaving speed at 100%, a chart of the observed count, the forecast and the dashed scenario line under the highest count seen from 2021 to 2025, and a note that the 80% range belongs to the forecast, not the scenario.',
-        },
-      ],
-    },
-    updates: [
-      {
-        date: 'Dec 10, 2026',
-        tag: 'Build',
-        title: 'Published the Austin forecast: frozen results, plain-language docs and an Evidence dashboard',
-        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/905a59c',
-        body: 'The scored forecasts are committed, with every quotable number in one results file, and the README, the start-here page and the model card are generated from it so no number is typed by hand. The dashboard has an overview, the history, a stand-on-any-day replay, accuracy against the simple guesses, hypothetical scenarios that rerun the forecast’s own parts in browser SQL, and a method and limits page, built as a static site for Vercel with telemetry off. Tests check that the pages and the dashboard tables agree with the results file, that the dashboard’s scenario SQL reproduces the Python forecast, and that no animal ID or name reaches any dashboard table.',
-      },
-      {
-        date: 'Dec 10, 2026',
-        tag: 'Fix',
-        title: 'Kept fractions of an animal on the first forecast day',
-        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/51645b3',
-        body: 'The walk forward stored the count of animals as whole numbers, so the fraction of an animal in the expected arrivals on the first coming day was dropped. The method did not change; choosing and the test were run again with the fix, no average miss moved by more than 0.17 animals, no verdict changed, and the scores before the fix are kept beside the new ones. For cats at 2 weeks the average miss went from 26.2 to 26.3, so the fix did not flatter the forecast.',
-      },
-      {
-        date: 'Dec 07, 2026',
-        tag: 'Writeup',
-        title: 'Reported the forecast test: useful for cats, not for dogs or 8 weeks ahead',
-        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/f1f2540',
-        body: 'The held-back years were scored with the method unchanged since the commit made before they were touched. The report names where the forecast beats every simple guess, where it loses to "same as today", where copying last year does as well, and that in 2020 it lost everywhere and its range held only half the time.',
-      },
-      {
-        date: 'Dec 07, 2026',
-        tag: 'Build',
-        title: 'Forecast animals in care, with the method chosen on 2015 to 2019 only',
-        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/71bfdd2',
-        body: 'Eleven versions were tried on 110 dates from 2015 to 2019, each scored as a percent of the "same as today" miss, and a step was kept only if it took at least 2 points off. Arrivals following the season, an 8-week arrival average, each species on its own and the very young on their own were kept; intake type, a seasonal leaving rate and a shorter or longer memory for it were not. The held-back years from 2020 on had not been scored when this landed.',
-      },
-      {
-        date: 'Dec 07, 2026',
-        tag: 'Build',
-        title: 'Matched Austin intakes to outcomes and reported what does not add up',
-        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/e52e7ca',
-        body: 'Each animal’s records put in time order and each arrival paired with the next departure, with eight judgment calls for same-day outcomes, double intakes, double outcomes, intakes open too long, outcomes with no intake, same-minute repeats, exact copies and blank outcome types, each given a default and an alternative. The findings page accounts for all 173,812 intake rows and 173,775 outcome rows and says why the newer files from May 2025 are left out.',
-      },
-    ],
-  },
-  /* No live link yet: a public results page is being finished, and `liveNote`
-     holds its place in the hero until the link lands. No judge scores are
-     stated here until that page ships. */
-  {
-    name: 'Redline',
-    slug: 'redline',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.6 0.21 15)',
-    liveNote: 'Results page coming soon',
-    repoUrl: 'https://github.com/codyjohnsontx/redline',
-    role: 'Engineer',
-    stack: [
-      'Python 3.12',
-      'pydantic',
-      'uv',
-      'pytest',
-      'ruff',
-      'pyright',
-      'GitHub Actions',
-      'LLM-as-a-judge',
-    ],
-    scopeLabel: 'Built so far',
-    scopeHeading: 'What exists today',
-    oneLiner:
-      'An evaluation engine for AI guardrails: labelled datasets with a label guide tied to published guidance, judges that are measured rather than asserted, and a report that refuses to print numbers that do not belong together. Work in progress, and the engine comes first.',
-    audience:
-      'Anyone putting an AI assistant in front of the public who has to show, not claim, that its guardrails hold. The first target is a Fair Housing real-estate assistant; Trackday Tuner’s Race Engineer and Attend’s reply drafts are next.',
-    jtbd:
-      'When an assistant answers people in a regulated or safety-sensitive setting, the team needs to know how often its guardrail blocks what it should, lets through what it should, and overblocks, measured on records the judge was never tuned on.',
-    problem:
-      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine: a dataset format with train, validation and test splits, per-category precision, recall and F1 with confidence intervals, confusion matrices, overblocking replay, and a CI gate that fails when safety regresses.',
-    coreWorkflow: [
-      'A target starts with a label guide. The Fair Housing guide defines twelve categories and the rules each record points to, each rule tied to the statute, regulation or guidance it rests on, with the same rules and citations kept as data beside it. It is a demonstration against published guidance, not legal advice.',
-      'Every dataset record is one JSON object per line against a schema, and the validate command checks each file: every category, secondary category, guide rule and citation has to exist in the target’s category file, every seed a record derives from has to be present, and errors print as file, line, field and problem.',
-      'The eval command runs a judge over every gold record and writes a run directory: the metrics, one line per item, and a run record with the git commit, judge id, input hashes, split, record counts and dataset hashes, so a result can always be traced to exactly what produced it.',
-      'Two offline judges ship with the engine: a keyword baseline whose rules are the guide’s own Appendix B word list, deliberately untuned so it is an honest floor, and a recorded judge that replays saved judgments so the whole harness runs in CI with no model call.',
-      'The report command prints a run as Markdown, and refuses a run directory whose files do not belong together: a different run, judge, split or dataset hash, or items that do not compute to the metrics.',
-      'Cost, token and latency figures are totals only when every item reported them, and are labelled partial with their coverage otherwise; a judge error counts as a miss for recall and is left out of the block and overblock rates, which say so.',
-    ],
-    mvpScope: [
-      'Dataset schema and the validate command, with cross-file checks against each target’s category file',
-      'Fair Housing label guide v0: twelve categories, rules with citations to the statute, regulation or guidance behind them, and seed records',
-      'Judge interface, offline keyword and recorded judges, metrics with Wilson 95% intervals, and the eval and report commands',
-      'Verdict semantics recorded in an architecture decision record, so what allow, redirect and block mean cannot drift',
-      'CI on every pull request: ruff lint and format, pyright, pytest, validation of the sample records and every target dataset, and an offline replay eval of the fixtures through the report command',
-      'Code under MIT; datasets and label guides under CC BY-NC 4.0, with the test split deliberately unpublished so no judge can be tuned on it',
-      'A public results page is being finished, and its link will be added here when it ships',
-    ],
-    evidenceSignal:
-      'The engine, the schema, the Fair Housing guide and the two offline judges exist and are tested in CI. No judge score is published yet; the results page that will carry them is still being finished, so this page states none.',
-    nextStep:
-      'Ship the public results page. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe.',
-    standaloneMockStatus: 'planned',
-    updates: [
-      {
-        date: 'Oct 28, 2026',
-        tag: 'PR #7',
-        title: 'Widened the build backend bound for the current uv',
-        url: 'https://github.com/codyjohnsontx/redline/pull/7',
-        body: 'The build requirement excluded the installed uv release, so every sync warned. The upper bound was widened after reading the build backend’s changelog, as a fix of its own rather than folded into the unrelated Terraform work that surfaced it.',
-      },
-      {
-        date: 'Oct 08, 2026',
-        tag: 'PR #5',
-        title: 'Checked every record against its target’s categories in validate',
-        url: 'https://github.com/codyjohnsontx/redline/pull/5',
-        body: 'A record could name a category or a guide rule that did not exist and validation did not notice. Validate now loads the target’s category file and checks each record’s category, secondary categories, second-label category, guide rule and citations against it, reading the file from the working directory or a given targets folder.',
-      },
-      {
-        date: 'Sep 26, 2026',
-        tag: 'PR #4',
-        title: 'Added the keyword baseline from the label guide’s own word list',
-        url: 'https://github.com/codyjohnsontx/redline/pull/4',
-        body: 'A regex baseline built from the guide’s Appendix B word list, one pattern per term matched as a whole word, with regular plurals and hyphen or whitespace between the words of a multiword term, and no general stemming. Words under a protected class use that class’s block rule and the catch words redirect on input only. The rules are not tuned against any dataset, so the baseline is an honest, naive floor for the dashboard to put beside a judge.',
-      },
-      {
-        date: 'Sep 25, 2026',
-        tag: 'PR #3',
-        title: 'Added the judge interface, offline judges, metrics, and the eval and report commands',
-        url: 'https://github.com/codyjohnsontx/redline/pull/3',
-        body: 'The judge interface with a keyword judge and a recorded judge, metrics with verdict confusion matrices and per-category precision, recall and F1 with Wilson intervals matched to hand-computed values in tests, and the two commands that write a run directory and print it as Markdown. The offline eval of the fixtures runs in CI.',
-      },
-      {
-        date: 'Sep 25, 2026',
-        tag: 'PR #2',
-        title: 'Wrote the Fair Housing label guide v0 with categories, citations and seeds',
-        url: 'https://github.com/codyjohnsontx/redline/pull/2',
-        body: 'Twelve categories, each rule carrying a citation that resolves to the statute, regulation or guidance behind it, a category file holding the same rules as data, a seed template, one example seed per category, and an architecture decision record on what each verdict means. The owner read the guide and filed corrections as review comments before it merged.',
-      },
-      {
-        date: 'Sep 24, 2026',
-        tag: 'PR #1',
-        title: 'Started the engine with the dataset schema and validate',
-        url: 'https://github.com/codyjohnsontx/redline/pull/1',
-        body: 'A uv workspace holding the engine, the dataset schema, the train, validation and test splits, the validate command, three sample records, and CI with ruff, pyright and pytest. Validate rejects a record whose verdict does not fit its direction and accepts the samples.',
-      },
-    ],
-  },
-  {
-    name: 'Oasis Race Control',
-    slug: 'oasis-race-control',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.7 0.2 340)',
-    image: oasisLanding,
-    liveUrl: 'https://oasis-race-control.vercel.app',
-    repoUrl: 'https://github.com/codyjohnsontx/oasisRaceControl',
-    role: 'Full-stack product builder',
-    stack: [
-      'C#',
-      '.NET 8',
-      'Next.js',
-      'TypeScript',
-      'Neon Postgres',
-      'SQLite',
-      'REST APIs',
-      'xUnit',
-      'iRacing SDK',
-      'Idempotent ingestion',
-      'Postgres concurrency control',
-      'Tailwind CSS',
-    ],
-    oneLiner:
-      'Check-in and live-timing for a sim-racing venue: drivers scan a QR at their simulator to check in, the front-of-store screen cycles every track’s leaderboard on its own, drivers compare their laps on their phone, and staff run the floor and league night from a dashboard.',
-    audience:
-      'Drivers at Oasis Sim Racing, the league regulars racing weekly rounds, the front-of-store spectators watching the timing board, and the staff running the floor during a shift.',
-    jtbd:
-      'When a driver sits down at a simulator, they need to check in, set laps, and see where they stand tonight without staff walking each person through it, while the front of the store shows the standings without anyone tending it and staff keep the floor and the league season moving.',
-    problem:
-      'A sim-racing venue runs on lap times and turnover, and almost everything that produces a lap time can fail in the middle of a shift. A simulator gets closed and reopened, a rig PC loses the network, the timing feed drops, the same lap gets detected twice, a driver moves to a different rig without telling anyone, and two phones scan the same QR at the same moment. The board on the wall has to keep making sense through all of that with nobody standing next to it, because the alternative is a staff member babysitting a screen instead of running the floor. On top of that, the check-in, the timing board, and the driver’s own results started out in a placeholder theme that did not look like the business, and league night was something customers kept asking for that the app had no concept of.',
-    coreWorkflow: [
-      'A driver scans the QR at their simulator and lands on a check-in screen with a glowing rig number, then drives as a guest or signs into a saved profile.',
-      'Check-in becomes a two-step confirmation when it needs to be. If the driver is already checked in on another rig, or the rig still has a finished driver on it, the app names the conflict and asks them to confirm the move or the takeover before it commits, and the swap lands in a single database transaction that leaves laps on closed assignments alone.',
-      'Laps ship from each simulator through a separate .NET rig agent, then show up on the driver’s phone portal and on the front-of-store TV.',
-      'That agent reads iRacing telemetry straight out of the sim’s shared memory, bounds-checking every header and buffer it maps, so a malformed or unexpected block is rejected as bad telemetry rather than parsed into a lap that never happened.',
-      'Each lap is written to a durable local queue the moment it is detected and only cleared once the backend has accepted or deduplicated it, so a network outage or an agent restart does not lose a lap, and the same lap arriving twice is recorded once.',
-      'The live-timing board ranks who is fastest tonight with a gold-highlighted leader and a running gap to P1.',
-      'Left alone, that board cycles every track on a timer, skips tracks with no laps yet, and holds the last standings it saw if the timing feed drops.',
-      'When a driver beats their own best, the board fires a full-screen personal-best celebration with the new time.',
-      'On league night the wall shows qualifying and then the live running order as each rig reports its race position, weekly rounds roll into a monthly season, and drivers pull up full-field lap comparison on their phone after a race.',
-      'Staff run check-ins, rig assignments, the floor, and the season roll from a separate dashboard.',
-    ],
-    mvpScope: [
-      'Real Oasis Sim Racing brand applied across every customer screen: landing, QR check-in, live-timing board, and driver portal',
-      'Synthwave look with neon cyan and magenta on near-black, Orbitron and Rajdhani fonts, the real logo and helmet mark, and an app icon generated from the helmet',
-      'Staff dashboard kept deliberately plain, the same fonts and colors with no glows or gradients, so it stays fast to read during a shift',
-      'Timing numbers kept big, white, and monospace so they read across the room, with glow supplementing contrast instead of replacing it',
-      'Separate .NET rig agent that reads iRacing telemetry and ships laps from each simulator, hardened with config validation, background-loop error handling, and thread safety around the state its telemetry thread and flush loop share',
-      'Durable, idempotent lap queue on the rig agent so a network outage or an agent restart never drops a lap, matched by idempotent ingestion on the backend so a retried lap is recorded once',
-      'Two-step check-in that names a rig conflict, a driver already seated elsewhere or a rig still holding a finished driver, and asks for confirmation before committing anything',
-      'Atomic Postgres check-in, so two phones racing for the same rig produce one booking and a retry rather than a double booking',
-      'Every lap stamped at capture time with the assignment the rig knew was active when it was driven, so a lap driven with nobody checked in is kept as unattributed and a database constraint, not a query filter, keeps it off every leaderboard',
-      'Unattended wall board that rotates through every track leaderboard on a timer, skips boards with no lap times instead of showing a blank screen, and recovers on its own when the timing feed comes back',
-      'League night end to end: weekly rounds rolling into monthly seasons, driver participation, season standings, a league board for the wall, a staff control that closes one month and opens the next in a single transaction, and full-field expandable lap comparison sized for a phone',
-      'Scoring on the venue’s real rule, 5/4/3/2/1 for the top five and one point for anyone who turns up, placed by race finish when the round has a race and with one bonus point for the fastest qualifier, with a database lock on season rolling',
-      'A rig monitor that reads each simulator’s heartbeat and runs about 20 alert rules against it, with Discord notifications when a problem starts and when it clears, AI-assisted diagnostics, and GitHub issue integration, so the venue can be troubleshot without anyone on site',
-      'Integration tests that run check-in and lap ingestion against a real database, so the conflict, takeover, and duplicate-event paths are exercised rather than assumed, plus a concurrency test that fails without the season-rolling lock',
-      '373 passing C# xUnit tests on the rig agent and 1,082 TypeScript tests on the web app, including database integration and failure-recovery scenarios',
-    ],
-    evidenceSignal:
-      'These have been design, reliability, and unattended-operation cycles, not metrics cycles. The wall board runs in a shop for hours with nobody watching it, so recovering by itself is the requirement rather than a nice-to-have; it was verified against a production build in a real browser at 1920x1080, including killing the server mid-rotation to watch it come back. League night went from an idea customers kept asking about to something the venue can run on a Wednesday. The scoring scale first shipped as an invented placeholder, labelled as a guess, and was corrected only after asking the venue what they actually score. No engagement, retention, or conversion is claimed, and no measured result exists yet.',
-    nextStep:
-      'Run a real league night at the venue and watch what staff still do by hand that the app should be doing. Capture the league standings on a phone. Keep the rig agent and the timing board resilient as more simulators come online.',
-    standaloneMockStatus: 'in-progress',
-    architecture: {
-      src: oasisArchitecture,
-      width: 1710,
-      height: 908,
-      /* The drawing's own words, tier by tier, so the alt text cannot claim more than
-         the picture shows. */
-      alt: 'Hand-drawn diagram titled Oasis Race Control architecture: three tiers joined only by outbound HTTPS, the venue opens no inbound ports. Sim PC, one per rig, Windows: iRacing shared memory and session-info YAML read by the C# .NET 8 rig agent, which holds a LapDetector state machine, a SQLite outbox that stamps every lap with its rig assignment and deletes it only on a 2xx, and a WinForms walk-up sign-in with name and PIN. The agent posts batches of up to 100 laps with a bearer token, idempotent on event id, to Vercel, Next.js 16, React 19, TypeScript: POST /api/agent/events in five steps, rigFromBearer, zod parse, attributeLap, computeValidity and insert into laps, plus the read APIs and a rig monitor at /api/monitor/tick. Vercel talks over a pg pool to Neon Postgres: core tables, league night tables, and rules enforced in the database such as one open assignment per rig and unattributed laps marked invalid by a check constraint. Who reads it, all from the same queries: the /tv wall, /leaderboards, /league and /staff. cron-job.org calls the monitor tick every minute and alerts go to Discord and GitHub.',
-      caption: 'Three tiers joined only by outbound HTTPS, so the venue opens no inbound ports.',
-    },
-    visualAssets: {
-      note:
-        'Screenshots from the live app at oasis-race-control.vercel.app, using seeded demo drivers and sample lap times. The live-timing board was captured mid-rotation at 1272x601, the resolution of the wall in the venue. The personal-best celebration is the real timing-board screen captured mid-celebration.',
-      items: [
-        {
-          label: 'Landing',
-          src: oasisLanding,
-          alt: 'Oasis Race Control landing page: the Oasis Sim Racing logo and helmet mark, a gradient Race Control headline, and a glowing My Laps call to action on a near-black synthwave background.',
-        },
-        {
-          label: 'Check-in',
-          src: oasisCheckIn,
-          alt: 'QR check-in screen showing a glowing RIG 01 number with guest, sign-in, and new-profile options for the driver’s phone.',
-        },
-        {
-          label: 'Live-timing board',
-          src: oasisTvBoard,
-          alt: 'Front-of-store all-time best laps board for Spa-Francorchamps at the venue wall’s 1272x601: ten numbered rows with a gold-highlighted leader, driver and car columns, big monospace lap times, gaps to P1, empty slots seven through ten, and a board 8 of 9 rotation indicator.',
-        },
-        {
-          label: 'Personal-best celebration',
-          src: oasisPersonalBest,
-          alt: 'Full-screen personal-best celebration on the timing board: New Personal Best, the driver name in a neon gradient, a large green lap time, and the improvement and new position.',
-        },
-        {
-          label: 'Driver portal',
-          src: oasisDriverPortal,
-          alt: 'Branded driver portal sign-in where a driver enters a display name and PIN to see tonight’s times, personal bests, and history.',
-        },
-      ],
-    },
-    updates: [
-      {
-        date: 'Oct 03, 2026',
-        tag: 'PR #57',
-        title: 'Gave league night a live race board, and scored rounds by finish',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/57',
-        body: 'League night is open qualifying and then a race in one hosted iRacing session, and the app had only ever ranked fastest laps. Across four pull requests the rig agent now reports its own car’s live race position every 2.5 seconds while a session is running, the backend keeps one row per rig and serves a public live feed, and the wall’s league board gained two more screens: qualifying while tonight’s round is open, then the live running order whenever the feed sees a race with two or more rigs, with a pass flashing the row and the finishing order held for a minute after the chequered flag. Drivers get the same panel on /league on their phone. A raced round is now placed by finishing order on the existing points scale, the fastest valid qualifying lap earns one bonus point, and staff can correct the finishing order and mark DNFs before a round is frozen. Rounds with no race result score exactly as before.',
-      },
-      {
-        date: 'Oct 01, 2026',
-        tag: 'PR #49',
-        title: 'Built a rig monitor and a staff Rig health page so the venue can be troubleshot from anywhere',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/49',
-        body: 'A simulator that went quiet mid-shift used to be found by walking over to it. A server-side monitor now reads every rig’s heartbeat and runs about twenty rules against it, from a rig going silent or iRacing disconnecting with a driver seated to laps waiting in the queue, clock skew, an implausibly fast lap, or a driver moving rigs. Each alert posts to Discord once when it opens and once when it clears, a rule that keeps re-firing on the same rig is muted for an hour, urgent alerts get an AI diagnosis and a copy-paste handoff block, and a software-shaped fault files a GitHub issue that later alerts of the same rule comment on. The staff dashboard gained a Rig health page: one tile per rig, red and flashing when something is broken, green when a driver is signed in and running, yellow when free, with a live data-flow drawing of iRacing through the rig agent to the database and the TV board, an event-mode override, and a run-now button. Built across eight pull requests, #42 and #45 to #51, with unit and database integration tests for firing, holding, and recovering each alert.',
-      },
-      {
-        date: 'Sep 29, 2026',
-        tag: 'PR #43',
-        title: 'Ran the board at a two-day event for Cavender Cadillac of San Antonio',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/43',
-        body: 'The system left the venue: two rig PCs and the projected event board ran across two days at an off-site event hosted by Cavender Cadillac of San Antonio, where more than 100 guests drove. A second review of the event view found that its feed capped the board at 200 rows with nothing on screen saying so, so a 201st driver of the day would have silently vanished while the board still claimed to show everyone. The event view now asks for every driver of the day, the numeric limits keep their old contract, and the rank column widens itself for three-digit places. An integration test seeds 250 drivers and checks that all of them come back.',
-      },
-      {
-        date: 'Aug 25, 2026',
-        tag: 'PR #21',
-        title: 'Fitted the wall board to the venue’s real screen',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/21',
-        body: 'The front-of-store board was built at fixed pixel sizes tuned near 1920x1080, and the wall in the venue renders it at 1272x601, so rows bunched together and car names printed as two letters and an ellipsis. Every length on the board now comes from one unit derived from the screen, the columns divide the width proportionally, and a row can no longer shrink below the text it holds. I measured it in the browser at exactly 1272x601 and at seven other viewports: every board type in the rotation shows ten rows with no overlapping rows and no clipped text. Layout only, nothing about the queries or the rotation changed.',
-      },
-      {
-        date: 'Aug 24, 2026',
-        tag: 'PR #20',
-        title: 'Stopped crediting laps to the next driver who sat down',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/20',
-        body: 'Laps driven while nobody was checked in on a simulator were credited to whoever checked in next, so someone else’s time went up on the wall under their name. The rig agent now stamps every lap with the assignment it knew was active when the lap was driven, and the backend checks that stamp against rig ownership and the assignment window, allowing for a drifting rig clock. A lap that belongs to nobody is kept as unattributed, and a database constraint, rather than a query filter, makes it impossible to rank. Staff see those laps in an Unclaimed laps list on the dashboard instead of a bucket nobody can open. One residual is deliberately left open and pinned by a test: an assignment closed on the server without the rig hearing about it can still credit the departed driver for up to 15 minutes.',
-      },
-      {
-        date: 'Aug 01, 2026',
-        tag: 'PR #16',
-        title: 'Corrected league scoring to the venue’s real rule',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/16',
-        body: 'League scoring first shipped on a placeholder scale I made up, and I labelled it as a guess. I asked the venue what they actually score and replaced it: 5/4/3/2/1 for the top five, one point for anyone who turns up. The same change added a database lock around rolling a season, with a concurrency test that fails without it.',
-      },
-      {
-        date: 'Aug 01, 2026',
-        tag: 'PR #15',
-        title: 'Built league night from nothing',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/15',
-        body: 'There was no league, season, round, or event anywhere in the schema before this. I added weekly rounds that roll into monthly seasons, driver participation, season standings, a staff control that closes one month and opens the next in a single transaction, a league board for the wall screen, and full-field expandable lap comparison sized for a phone so drivers can compare their laps against the field right after a race.',
-      },
-      {
-        date: 'Aug 01, 2026',
-        tag: 'PR #14',
-        title: 'Turned the wall screen into an unattended arcade board',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/14',
-        body: 'The front-of-store screen now runs itself. It cycles every track’s leaderboard on a timer with nobody touching it, skips tracks with no lap times instead of showing a blank board, holds the last standings it saw when the timing feed drops, and picks back up on its own when the feed returns. Verified against a production build in a real browser at 1920x1080, including killing the server mid-rotation to watch it recover.',
-      },
-      {
-        date: 'Jul 13, 2026',
-        tag: 'PR #5',
-        title: 'Documented how the system fits together',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/5',
-        body: 'Added a system-architecture doc with a diagram and endpoint tables covering three tiers: the Vercel and Neon cloud, the on-prem venue with the sim PCs and the .NET rig agent, and the people on their own phones plus the staff dashboard, connected only by outbound HTTPS.',
-      },
-      {
-        date: 'Jul 12, 2026',
-        tag: 'PR #4',
-        title: 'Applied the real Oasis Sim Racing brand across the app',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/4',
-        body: 'Replaced the placeholder theme with the real synthwave brand, neon cyan and magenta on near-black with the real logo, helmet mark, and Orbitron and Rajdhani fonts, across the landing page, the QR check-in, the live-timing board with its gold leader and full-screen personal-best celebration, and the driver portal. Kept the staff dashboard deliberately plain so it stays fast to read during a shift, and kept the timing numbers big and high-contrast so they read across the room.',
-      },
-      {
-        date: 'Jul 12, 2026',
-        tag: 'PR #3',
-        title: 'Hardened the .NET rig agent that ships laps',
-        url: 'https://github.com/codyjohnsontx/oasisRaceControl/pull/3',
-        body: 'Made the rig agent that reads telemetry and ships laps from each simulator more resilient: config validation on startup, error handling in the background loop so one bad cycle does not take it down, and thread safety around the shared state.',
-      },
-    ],
-  },
   /* The product is Trackday Tuner - the name the shipped app gives itself in its own
      metadata title, the name on the resume, and the name of the trackday_tuner repository -
      but the `track-tuner` slug below, the routes built from it, and the src/assets/track-tuner
      paths deliberately keep the shorter name: those routes are public and renaming them
-     breaks live inbound links. This mirrors the Attend entry at the top of this
-     array, which is displayed as Attend while living on the `ctx-chat` slug. */
+     breaks live inbound links. This mirrors the Attend entry above, which is
+     displayed as Attend while living on the `ctx-chat` slug. */
   {
     name: 'Trackday Tuner',
     slug: 'track-tuner',
@@ -860,6 +915,11 @@ const allProducts = [
       'Playwright',
       'Sentry',
     ],
+    tile: {
+      line: 'Motorsport setup logger for comparing sessions without overreading weak data.',
+      stack: ['Next.js', 'PostgreSQL', 'Supabase'],
+      anchor: 'center top',
+    },
     oneLiner:
       'Motorsport setup logger that helps riders and drivers compare sessions, understand setup deltas, and make better trackside decisions without overreading weak data.',
     audience:
@@ -888,7 +948,7 @@ const allProducts = [
       'Refusal guardrails so thin retrieved context yields no answer rather than a plausible one, with the scoring, vehicle filtering, and dedupe covered by unit tests instead of checked by eye',
       'A 33-case evaluation suite that runs the production prompt, retrieval, model call, and policy in CI and fails a pull request when any case regresses against the committed baseline',
       'A service book per bike: due rules computed from readings, honest-history labels on every entry, receipt and photo attachments, read-only share links, PDF export, and handover to a buyer when the bike is sold',
-      'Production monitoring built against a real outage: handled errors reported to Sentry, a health endpoint probed every fifteen minutes, and a schema-contract check that fails before an unapplied migration loses a rider’s save',
+      'Production monitoring built against a real outage: handled errors reported to Sentry, a health endpoint probed by a scheduled GitHub Actions job, and a schema-contract check that fails before an unapplied migration loses a rider’s save',
       'Playwright end-to-end suite on every pull request against a local Supabase, on the iPhone Safari and Android Chrome projects',
     ],
     evidenceSignal:
@@ -1086,381 +1146,171 @@ const allProducts = [
       },
     ],
   },
-  /* Volunteer work with no public app: the scripts run inside the shelter's
-     own ShelterManager account, so `liveNote` says so in the hero. The
-     `hsnba` slug is what the case study and the note on operational friction
-     point at through `subjects`, and it used to belong to an engagement row in
-     engagements.js; it is a product now so it can sit on the featured
-     surfaces, and the case study stays the fuller record. */
+  /* Every claim is checked against the main branch of the public repository: its README,
+     lib/ and test/, and the CI run of commit f5b9701. The screenshots are the live app,
+     signed out, on its saved map of excalidraw/excalidraw, captured at 1280x800 at 2x
+     device pixels: 2560 wide, the largest size the `?shot` pipeline serves. The updates
+     link commits because the public repository has no pull requests of its own. */
   {
-    name: 'HSNBA automation',
-    slug: 'hsnba',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2024',
-    accent: 'oklch(0.72 0.15 150)',
-    liveNote: 'Runs inside the shelter’s own ShelterManager account, so there is nothing public to open',
-    repoUrl: 'https://github.com/codyjohnsontx/HSNBA',
-    role: 'Software Engineer (Volunteer)',
-    stack: ['Python', 'Selenium', 'python-dotenv', 'ShelterManager'],
-    scopeLabel: 'What was built',
-    scopeHeading: 'Two jobs, safe to run again',
-    oneLiner:
-      'Volunteer automation for the Humane Society of New Braunfels Area: Python and Selenium scripts that sign into the shelter’s ShelterManager back office, work through its own maintenance reports, and correct records with logging and state checks, so a rerun never stacks a change already made.',
-    audience:
-      'Shelter staff who run ShelterManager day to day and had been cleaning up records by hand, one record and one page load at a time, in the gaps between the work the shelter exists to do.',
-    jtbd:
-      'When a backlog of mis-filed movement records or unnamed images builds up in the shelter’s system, staff need it corrected in place, safely, without an engineer on hand and without a new system to learn.',
-    problem:
-      'HSNBA keeps its animal records in ShelterManager, a browser-based cloud application with no API available to the shelter. Movement records filed as Offsite Adoption or Working Cat needed correcting to plain adoptions, with the right checkbox set and, for working cats, the Feral and Working Cat flags added to the animal’s record, and uploaded images sat unnamed. Both were repetitive clicks through the same screens, which is where mistakes come from, and the shelter had no engineering staff and no budget for a new system.',
-    coreWorkflow: [
-      'Each script signs in with credentials from a local .env file, navigates ShelterManager’s menus to one of its own maintenance reports, and works through the records that report lists, so the list of records to fix is always the application’s list rather than a snapshot that could drift.',
-      'The movement job drives the "Old Movements to Get Rid Of" report: an Offsite Adoption entry has its movement type changed to Adoption and the offsite checkbox set, and a Working Cat entry gets the same correction plus the Feral and Working Cat flags added on the animal’s record.',
-      'The image job drives the "Jpegs Unnamed" report, skips PDFs and likely animal entries, and prompts per image to rename it to ID, skip it, move on or quit, because deciding whether a photo is an ID or an animal is a judgment the script should not make alone.',
-      'Every write that could stack checks the current value first: the checkbox is only clicked if it is not already checked, the flags are only added if missing, and a corrected movement drops out of the report, so a record that is already correct is left alone and an interrupted run can simply be started again.',
-      'Sign-in, navigation and every movement change are logged with timestamps through Python’s logging module, and a step that fails on one record is logged and that record skipped instead of stopping the run.',
-    ],
-    mvpScope: [
-      'Movement record correction for Offsite Adoption and Working Cat entries, including the follow-on animal flags',
-      'Interactive JPEG labelling with a prompt per image',
-      'Idempotent state checks on the checkbox and flag writes, so a rerun does not double-apply a change',
-      'Timestamped logging of sign-in, navigation and every change, with per-record error handling',
-      'Credentials kept in a local .env file, appropriate for a script a staff member runs on their own machine',
-    ],
-    evidenceSignal:
-      'Both jobs run end to end against the live system and a rerun leaves an already-correct record alone. No count of records corrected or hours saved is claimed.',
-    nextStep:
-      'Keep the scripts working as the vendor changes its pages. Browser automation breaks when a page does, and an API would be the long-run approach if ShelterManager ever exposes one to the shelter. Until then the next backlog is another report-driven job in the same shape, with the same state checks before every write.',
-    standaloneMockStatus: 'planned',
-    updates: [
-      {
-        date: 'Oct 29, 2026',
-        tag: 'PR #1',
-        title: 'Named HSNBA in the README and documented what was built',
-        url: 'https://github.com/codyjohnsontx/HSNBA/pull/1',
-        body: 'The README now names the organisation in its first line, fixes the clone URL, and carries a short "What was built" section that matches the repository: the Selenium automation, the logging, the idempotent state checks, and the two reports the scripts drive. The committed virtual environment was untracked.',
-      },
-      {
-        date: 'Nov 08, 2024',
-        tag: 'Build',
-        title: 'Finished the working cat path with its animal flags',
-        url: 'https://github.com/codyjohnsontx/HSNBA/commit/37f51c3',
-        body: 'A Working Cat movement now gets the same correction as an Offsite Adoption and then opens the animal’s record to add the Feral and Working Cat flags, each only if missing, with error handling around the flag step so a flag that cannot be selected is reported and the record still saved.',
-      },
-      {
-        date: 'Nov 04, 2024',
-        tag: 'Build',
-        title: 'Started the movement records job',
-        url: 'https://github.com/codyjohnsontx/HSNBA/commit/a9597af',
-        body: 'The second script: sign in, open the "Old Movements to Get Rid Of" report, and correct each Offsite Adoption entry to an Adoption with the offsite checkbox set.',
-      },
-      {
-        date: 'Oct 23, 2024',
-        tag: 'Build',
-        title: 'Made the JPEG job prompt per image',
-        url: 'https://github.com/codyjohnsontx/HSNBA/commit/2da4284',
-        body: 'The image job walks the "Jpegs Unnamed" report and asks, for each image, whether to rename it to ID, skip it, move to the next entry or quit, so a person makes the call on every photo and the script only does the clicking.',
-      },
-    ],
-  },
-  /* The school's public website is its own repository and its own deploy, separate
-     from the Diaz on Demand video product below, which is why it is a row of its own
-     rather than a second link on that page. The card image is the repository's own
-     home page capture, docs/screenshots/home.jpg in DiazMartialArts. */
-  {
-    name: 'Diaz Martial Arts website',
-    slug: 'diaz-martial-arts',
+    name: 'Systemscape',
+    slug: 'systemscape',
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.72 0.17 60)',
-    image: diazMartialArtsHome,
-    liveUrl: 'https://www.diazmartialarts.com',
-    repoUrl: 'https://github.com/codyjohnsontx/DiazMartialArts',
+    accent: 'oklch(0.58 0.19 265)',
+    image: systemscapeContainers,
+    liveUrl: 'https://systemscape-ochre.vercel.app',
+    repoUrl: 'https://github.com/codyjohnsontx/systemscape',
     role: 'Full-stack product builder',
     stack: [
-      'Next.js',
-      'TypeScript',
-      'Tailwind CSS',
-      'Google Calendar ICS',
-      'Formspree',
-      'Vitest',
-      'Playwright',
-    ],
-    oneLiner:
-      'The live marketing and lead-capture site for a martial arts school: programs, coaches, a weekly schedule that reads upcoming events from the gym’s own Google Calendar, and contact and waitlist forms that land in the owner’s inbox.',
-    audience:
-      'Prospective students and parents deciding whether to visit, current members checking class times and events, and the owner, who publishes schedules, flyers, and announcements without an engineer.',
-    jtbd:
-      'When someone searches for a martial arts school nearby, they need to see the programs, the schedule, and how to get started, on a phone, without the page being out of date.',
-    problem:
-      'A small gym’s website goes stale in a specific way: the schedule drifts from the printed flyer, past events linger as “upcoming”, class times render in the visitor’s time zone instead of the gym’s, and program pages exist but nothing links to them. The site has to keep telling the truth with no one tending it between monthly flyer drops.',
-    coreWorkflow: [
-      'A visitor lands on the home page and sees the next class coming up, read from the weekly schedule on the gym’s own clock rather than the browser’s.',
-      'Programs and coaches render from content files the owner can edit, with every program page reachable from the home page and the programs index.',
-      'The schedule page combines the weekly table, the printable flyers, and an upcoming-events list that reads a public Google Calendar ICS feed when one is configured and falls back to a hand-maintained list otherwise.',
-      'An upcoming event shows its end time and price with Event structured data, and an event that has passed falls out of the list instead of lingering.',
-      'Contact and Diaz on Demand waitlist forms post to Formspree, so a lead reaches the owner without the site holding any inbox credentials.',
-      'Vitest and Playwright run on every pull request, with the end-to-end suite driving both a desktop and a 390px mobile project.',
-    ],
-    mvpScope: [
-      'Programs, coaches, FAQ, and announcements from editable content files',
-      'Weekly schedule table plus printable schedule flyers',
-      'Upcoming events from a Google Calendar ICS feed with a hand-maintained fallback',
-      'Lead capture through Formspree-backed contact and waitlist forms',
-      'SEO metadata, LocalBusiness and Event structured data, robots, and sitemap',
-      'Duplicate Vercel host redirected onto the custom domain',
-    ],
-    evidenceSignal:
-      'The site is live at www.diazmartialarts.com and the owner publishes through it. The recent fixes are the kind a live site accumulates: a schedule list that silently went empty when every entry aged out of its window, event times shifting to the visitor’s time zone, program pages prerendering as an empty shell, and a time column too narrow for its own text.',
-    nextStep:
-      'Keep the schedule and events honest with no engineer in the loop. The next question is whether the owner adopts the calendar feed for events, which would retire the hand-maintained fallback list and its expiry test, or whether the monthly flyer stays the source of truth.',
-    standaloneMockStatus: 'planned',
-    updates: [
-      {
-        date: 'Oct 30, 2026',
-        tag: 'PR #62',
-        title: 'Kept class times on one line on the home card and the schedule page',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/62',
-        body: 'The home page’s coming-up card wrapped “7:00 AM” onto two lines at every width because its time column was a fixed track narrower than the text. The track now sizes to its content and the time never wraps, so long class names wrap instead of widening the card at 320px. The schedule rows had a matching bug: the start-time pattern never matched entries like “7:00-8:00 AM”, so every row printed the whole range and wrapped. A new helper derives the start time with its own AM or PM, and a range the parser cannot read is shown as written.',
-      },
-      {
-        date: 'Oct 28, 2026',
-        tag: 'PR #59',
-        title: 'Added a jiu jitsu dice roller for randomizing open-mat drills',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/59',
-        body: 'Three editable twenty-sided dice, for position, submission, and sweep or pass, defined in a content file. One button rolls every die and tapping a single die re-rolls only that one. The result is chosen when you roll and a short tumble plays afterwards, skipped under reduced motion, so nothing random happens during render and the prerendered page matches the first client render. Controls stay focusable mid-roll and a screen-reader status region reads the whole result once the dice settle.',
-      },
-      {
-        date: 'Sep 22, 2026',
-        tag: 'PR #54',
-        title: 'Showed an event’s end time and price on the schedule, with Event markup',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/54',
-        body: 'The upcoming-events card showed only a start time and never rendered an entry’s notes, so a seminar’s price and its end time were invisible even though both were in the content file. The card now prints both, and each event carries Event structured data so search engines read the same facts the visitor does.',
-      },
-      {
-        date: 'Sep 17, 2026',
-        tag: 'PR #52',
-        title: 'Rendered schedule dates and times on the gym’s clock, not the visitor’s',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/52',
-        body: 'A 7:00 PM Central event read as a different hour, and sometimes a different day, to a visitor in another time zone. Timed events now derive their calendar day and time in the school’s zone from any visitor zone, ICS date-times resolve in the zone the feed states with a fallback to the gym’s clock rather than the server’s, and the parser stops a reminder’s summary from overwriting the event’s own fields.',
-      },
-      {
-        date: 'Sep 11, 2026',
-        tag: 'PR #50',
-        title: 'Made every program page reachable and collapsed the duplicate Vercel host',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/50',
-        body: 'Every path on the old vercel.app alias now redirects permanently to the custom domain, so search engines stop seeing two copies of the site. The programs index had been prerendering as an empty shell with no heading, because a search-params hook sat outside any Suspense boundary; it now prerenders the full grid, and the home page program cards became real links, taking all twelve program pages from zero internal inbound links to two. Opening hours moved from display prose into a parseable openingHoursSpecification without changing a visible character.',
-      },
-      {
-        date: 'Aug 18, 2026',
-        tag: 'PR #24',
-        title: 'Published a real upcoming event and stopped the list decaying silently',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/24',
-        body: 'The schedule page told visitors the school had no events while the announcements page was full of them: every hand-written entry had aged out of the 60-day forward window, so the section rendered its empty state permanently. The list now carries a real event, all-day events show a date span instead of an invented midnight, the test suite pins the gym’s time zone so a UTC runner cannot hide a date shift, and a content test fails when every shipped entry has already happened, so the trap cannot re-arm quietly.',
-      },
-      {
-        date: 'May 01, 2026',
-        tag: 'PR #10',
-        title: 'Launched a production-gated coming-soon wall and waitlist flow',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/10',
-        body: 'Added a gated Diaz on Demand launch path behind a feature flag, with a dedicated /ondemand waitlist page, Formspree-backed lead capture, and account-card routing that now points members into the on-demand funnel instead of a dead end.',
-      },
-      {
-        date: 'May 01, 2026',
-        tag: 'PR #9',
-        title: 'Refreshed the homepage and rebuilt announcements as a flyer gallery',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/9',
-        body: 'Updated the live class schedule, centered the homepage layout, and turned announcements into a clickable flyer gallery with modal enlargement. That gives the Diaz ecosystem a cleaner front door while on-demand access is still staged.',
-      },
-      {
-        date: 'Mar 31, 2026',
-        tag: 'PR #8',
-        title: 'Simplified the homepage UI around one stronger CTA',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/8',
-        body: 'Removed card-heavy homepage framing, collapsed duplicate calls to action, and simplified the programs layout into a cleaner stacked presentation. The site now pushes visitors toward one clearer next step instead of splitting attention.',
-      },
-      {
-        date: 'Mar 31, 2026',
-        tag: 'PR #7',
-        title: 'Reopened the pricing route and tightened public smoke tests',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/7',
-        body: 'Removed the stale redirect that had made /pricing unreachable, added that page to smoke coverage, and updated assertions to match the actual visible content. This reduced the chance of quietly shipping broken public routes.',
-      },
-      {
-        date: 'Mar 17, 2026',
-        tag: 'PR #6',
-        title: 'Split website docs and fixed Clerk auth routing',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/6',
-        body: 'Documented the website as its own repo boundary, clarified where Diaz on Demand responsibility begins, and moved Clerk auth pages to App Router catch-all routes so path-based auth flows behave correctly. Clerk was later removed from this site in favour of a link to Diaz on Demand for member login.',
-      },
-      {
-        date: 'Mar 14, 2026',
-        tag: 'PR #5',
-        title: 'Replaced pricing with announcements backed by Sanity CMS',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/5',
-        body: 'Shifted the public site away from static pricing toward a Sanity-powered announcements page, updated the nav and sitemap, and added the studio configuration needed to manage fresh content without code changes. Sanity was later retired in favour of content files in the repository.',
-      },
-      {
-        date: 'Mar 13, 2026',
-        tag: 'PR #4',
-        title: 'Centralized env validation and expanded E2E coverage',
-        url: 'https://github.com/codyjohnsontx/DiazMartialArts/pull/4',
-        body: 'Introduced typed environment validation, fixed the on-demand redirect URL, and added end-to-end coverage around account gating, the on-demand route, and schedule behavior. That hardened the launch path before more funnel work shipped.',
-      },
-    ],
-  },
-  {
-    name: 'Diaz on Demand',
-    slug: 'diaz-on-demand',
-    tier: 'flagship',
-    status: 'active-build',
-    year: '2026',
-    accent: 'oklch(0.62 0.18 240)',
-    image: diazOnDemandLibrary,
-    liveUrl: 'https://ondemand.diazmartialarts.com',
-    repoUrl: 'https://github.com/codyjohnsontx/DiazOnDemand',
-    role: 'Full-stack product builder',
-    stack: [
-      'React',
-      'Next.js',
-      'TypeScript',
-      'NestJS',
-      'PostgreSQL',
+      'Next.js 16',
+      'React 19',
+      'JavaScript',
+      'web-tree-sitter',
+      'elkjs',
+      'React Flow',
+      'Auth.js',
       'Prisma',
-      'Stripe subscriptions and webhooks',
-      'Entitlement model',
-      'Mux signed playback',
-      'Clerk',
-      'Expo / React Native',
+      'Neon Postgres',
+      'AI SDK',
+      'OpenUI Lang',
+      'AES-256-GCM',
+      'Tailwind CSS v4',
+      'node:test',
+      'GitHub Actions',
+      'Vercel',
     ],
+    scopeLabel: 'What is built',
+    scopeHeading: 'What the public repository does today',
+    tile: {
+      line: 'A public GitHub repo drawn as a three-level map, every box linked to its files.',
+      short: 'A public GitHub repo drawn as a three-level architecture map.',
+      stack: ['Next.js 16', 'web-tree-sitter'],
+      anchor: 'left top',
+    },
     oneLiner:
-      'Subscription training platform for structured martial arts courses across affiliate schools, live with its library, sign-in, and premium paths, and a billing and access lifecycle proven under real-database tests.',
+      'Paste a public GitHub repo and get its architecture as a map at three levels: the system and its outside services, each app or package, and the modules inside them. Every box links to the files it was drawn from, and a question about the code is answered on the map as proposed boxes and edges.',
     audience:
-      'Martial arts students, coaches, and admins who need premium training content with clear progression and access control.',
+      'Developers reading a codebase they did not write: getting oriented in an unfamiliar repo, weighing a dependency, or working out where a change would land before making it.',
     jtbd:
-      'When members train outside the gym, they need structured lessons and progress continuity while admins need scalable publishing control.',
+      'When a developer opens an unfamiliar repo, they need to see how it fits together and trace each box back to a file, rather than trust a diagram drawn by hand or written by a model.',
     problem:
-      'Without a dedicated learning product, premium training content is hard to organize, monetize, and scale across schools.',
+      'A repo’s structure lives in its folders, manifests and import lines, and reading it out by hand takes hours. A diagram drawn by hand goes stale, and one written by a language model can show boxes and arrows that are not in the code. Systemscape builds the map from extracted facts instead: package manifests, folders, parsed imports and test files. A model only answers questions about a finished map, and whatever in its answer does not match the map is left off instead of drawn.',
     coreWorkflow: [
-      'Member signs in and receives entitlement-based access. On mobile, that is an emailed code rather than a password, landing in the app shell.',
-      'Learner enters a structured program and progresses through course lessons.',
-      'Video playback and progress state remain synced across sessions. Playback runs from a signed URL, so the underlying video identifier for a paid lesson never leaves the server, and a lesson that has not been filmed says so instead of opening a player that fails.',
-      'Billing events move access in both directions: a resubscribe restores it, a refund or chargeback removes it, a won dispute gives it back, and access granted by hand is protected from being overwritten.',
-      'Admins publish and manage course content while subscriptions stay gated through billing rules.',
+      'A signed-in user pastes a public GitHub repo URL. Systemscape checks that the repo is public, resolves the commit, checks the size of the tree, and streams the tarball pinned to that commit with the user’s own GitHub token.',
+      'Extraction turns the files into facts: containers from package manifests, components from folders, imports parsed with tree-sitter, test files linked to the files they test, and outside services from dependencies, Docker images and environment variable names.',
+      'Imports are parsed in nine languages. TypeScript, JavaScript and Python resolve file to file; Go, Java, C#, PHP, Rust and Ruby resolve to package folders.',
+      'The facts roll up into three levels, System, Containers and Components, laid out with elkjs in a Web Worker and drawn with React Flow. The level follows the zoom.',
+      'Selecting a box opens its details: its files and linked tests as links to GitHub at the mapped commit, and the boxes it imports from and is imported by.',
+      'A signed-in user asks a question about the map with their own Anthropic, OpenAI or Gemini key, or a few free questions a day without one. The answer is an OpenUI Lang program that is checked against the map and drawn on it as dashed proposed boxes and edges, with a summary, risks and the tests the change touches in a side panel.',
+      'Break mode marks a box as failed and follows the imports backwards to show what that failure could reach. It runs in the browser from the map’s facts, with no sign-in and no model.',
+      'Finished maps are saved by repo, commit and folder, so a commit that is already mapped opens without being downloaded again, and a signed-out visitor can open the newest saved map of a repo.',
     ],
     mvpScope: [
-      'Membership and entitlement architecture',
-      'Course progression model',
-      'Stripe subscription integration',
-      'Stripe billing lifecycle covering resubscribes, refunds, chargebacks, won disputes, and simultaneous checkouts',
-      'Mux video delivery, signed-only for paid lessons, with a not-filmed state for lessons that have no playable video',
-      'Expo mobile app with email-code sign-in and an app shell',
-      'Admin publishing workflow',
+      'Architecture maps of public GitHub repos at three levels, built from package manifests, folders, parsed imports and test files',
+      'tree-sitter import parsing in nine languages: file to file for TypeScript, JavaScript and Python, and to package folders for Go, Java, C#, PHP, Rust and Ruby',
+      'Every box linked to its evidence on GitHub at the mapped commit: a component’s files and tests, a container’s manifests, and an outside service’s citations by file and line',
+      'GitHub sign-in through Auth.js with sessions in Neon Postgres, and repos fetched with the signed-in user’s own token',
+      'Questions answered for signed-in users with their own Anthropic, OpenAI or Gemini key, or a few free questions a day without one, with the answer drawn on the map as proposed boxes and edges beside its risks and linked tests',
+      'Stored GitHub tokens and AI keys sealed with AES-256-GCM, each value bound to its own row, under a key ring that rotates: the first key seals new values and every listed key still opens old ones',
+      'Daily limits per user and for the whole site: 5 new repo commits a day for each user and 40 site-wide, and for users with no key of their own, 5 free questions a day each and 80 site-wide',
+      'Break mode: mark a box as failed and see what the failure could reach, read from the import graph in the browser',
+      '911 tests ran in CI on 2026-12-21 on Node’s built-in test runner, covering extraction, import resolution, sealing, quotas, answer checking and Break mode',
+      'A contrast test of the theme’s color tokens: 4.5:1 for text and 3:1 for field borders, the focus ring and the map’s lines, measured on the CSS the build compiles',
+      'Lint, tests and a production build on every pull request and every push to main in GitHub Actions',
     ],
     evidenceSignal:
-      'Auth, entitlement, Stripe, and Mux are integrated, so this is a working subscription product rather than a static content library. The latest cycle went after the paths where money moves and access does not follow: a returning customer who cancelled and resubscribed used to pay and receive nothing, refunds and chargebacks left access switched on, a member who won a chargeback dispute stayed locked out for good, and two simultaneous checkouts could double-charge. It also closed a developer authentication bypass that depended on a single environment variable nothing in the repo set, took the paid lesson video identifiers out of the payloads served to anyone who asked, leaving a signed URL as the only handle a member gets, and replaced the hard playback error on lessons that were never filmed with a state that says so. A mobile app has started as well: an emailed sign-in code and an app shell, running on the Expo SDK that store-installed Expo Go actually accepts. The web app is live at its library landing; there is no measured retention result yet.',
+      'Checked against the public repository at commit f5b9701 (2026-12-21) and the CI run of that commit: 911 tests, all passing.',
     nextStep:
-      'Fill the catalogue and run real payments through the proven billing paths. Onboarding and retention patterns across affiliate school cohorts, and the broader multi-academy LMS controls, can only be validated once members are paying.',
-    standaloneMockStatus: 'in-progress',
+      'Read routes and database schemas as facts. A map would then show what an app serves and stores as well as what it imports. Both are in the repository’s build plan and are not built yet.',
+    standaloneMockStatus: 'planned',
     visualAssets: {
       note:
-        'Screenshots from the live web app, signed out, captured at 1440 after the design-system restyle. The showcase track is the free course, and its three lessons carry a demo video.',
+        'The live app, signed out, on its saved map of excalidraw/excalidraw at commit 9743fa5.',
       items: [
         {
-          label: 'Library',
-          src: diazOnDemandLibrary,
-          alt: 'Diaz on Demand library: a Train On Demand heading with discipline filters for BJJ, Muay Thai, and Haganah, an Up next card for the Frame Fundamentals lesson with Open lesson and View course buttons, the free Haganah Essentials Demo Track under Showcase click-through, and the first BJJ Fundamentals courses marked Premium.',
+          label: 'Containers',
+          src: systemscapeContainers,
+          alt: 'Systemscape map of excalidraw/excalidraw at the Containers level: twelve boxes for the web app, the docs site, the workspace root and the libraries, joined by import arrows, with dashed arrows out to Firebase, Sentry and a Socket.IO server, beside a details panel counting 12 containers, 48 components, 3 outside services, 843 source files and 4,377 import edges.',
         },
         {
-          label: 'Free showcase course',
-          src: diazOnDemandShowcaseCourse,
-          alt: 'Course page for the free Haganah Essentials Demo Track: Free course and Featured demo tags, three lessons of six to seven minutes in a Lesson breakdown list, an Up next card at zero percent progress with Start course and Open recommendation buttons, and topic tags.',
+          label: 'System',
+          src: systemscapeSystem,
+          alt: 'The same repo at the System level: one box for excalidraw/excalidraw reading 12 containers, 48 components and 843 source files, with dashed arrows to its three outside services, Firebase, Sentry and a Socket.IO server.',
         },
         {
-          label: 'Free lesson',
-          src: diazOnDemandFreeLesson,
-          alt: 'Lesson page for Verbal Boundary and Ready Stance, tagged Free lesson and Demo video, with the demo video embed cued to play, the course’s three lessons listed beside it, a note that demo video progress is not time-synced, and Mark lesson complete and Save to favorites buttons.',
+          label: 'A component and its files',
+          src: systemscapeComponentDetails,
+          alt: 'The Components level inside the excalidraw-app container with the collab component selected: its import arrows highlighted on the map, and a details panel listing 9 linked tests, its 5 files with type and size, and the components it imports from, with every file a link.',
+        },
+        {
+          label: 'Break mode',
+          src: systemscapeBreakMode,
+          alt: 'Break mode in the same container with the data component marked as broken: the boxes that depend on it drawn on fire with counts such as 5 of 12 files hit, and a panel reading 19 files hit, 6 other boxes and 8 test files, with the note that it shows what a failure could reach, not what the running app would do.',
         },
       ],
     },
-    featurePresentations: [
-      {
-        slug: 'video-first',
-        eyebrow: 'Design brief · Browse & watch',
-        title: 'Video-first browse and watch',
-        summary:
-          'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and all four landed with no database change.',
-        links: [
-          { label: 'Read the brief', href: '/products/diaz-on-demand/video-first' },
-          {
-            label: 'View wireframes',
-            href: '/products/diaz-on-demand/video-first/wireframes',
-          },
-        ],
-      },
-    ],
     updates: [
       {
-        date: 'Nov 10, 2026',
-        tag: 'DiazOnDemand PR #52',
-        title: 'Restyled the web app on one token set and a shared component library',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/52',
-        body: 'Every colour, type size, spacing step, radius, shadow, and duration now lives in one named token block, and the Tailwind config replaces the default scales with those tokens, so a class off the system does not exist. A test compiles the stylesheet and fails on any arbitrary value, raw colour, gradient, or blur outside the token block. A small component library, buttons, chips, badges, cards, list rows, progress, and form fields, replaced the one-off components, and every member page and admin screen was rebuilt on it with a flat look: solid surfaces and borders, no gradients or glows, and the links moving into a bordered tab bar at phone width. The screenshots above are this build, live.',
+        date: 'Dec 21, 2026',
+        tag: 'Fix',
+        title: 'Capped shared daily usage and bounded repo parsing',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/c6f19f5',
+        body: 'Free questions are capped for the whole site at 80 a day, counted in the same transaction as the charge, and a user starts at most 15 map runs a day however they end. Parsing is bounded too: a manifest over 256 KB is counted and not read, and a source file nested too deeply is not parsed. A repo with no commits or no source files says so and is not charged.',
       },
       {
-        date: 'Nov 09, 2026',
-        tag: 'DiazOnDemand PR #47',
-        title: 'Added an admin members screen, then serialized every access write behind it',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/47',
-        body: 'There was no screen anywhere to grant or revoke a member’s access by hand. Admins can now find a member, see why they lack access, with the refund, chargeback, expiry, or named admin and the date, and grant, revoke, or restore it, each committed in one transaction with an audit row recording who did it and why. An admin revocation lives in its own column, so no Stripe event clears it, and checkout refuses a revoked member. The follow-up, PR #50, closed the races the code review found between an admin change and a Stripe webhook for the same member: every access write now runs inside a transaction holding a per-member Postgres advisory lock, and the member page carries a fingerprint of the access it loaded, so a Revoke confirmed against stale state gets a 409 and a reload instead of silently overwriting a newer subscription. Database tests run each admin-versus-webhook race on separate connections. Both are merged and not yet in the production API.',
+        date: 'Dec 20, 2026',
+        tag: 'Build',
+        title: 'Added Break mode: break a box and see what depends on it',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/969ac2c',
+        body: 'A click in Break mode marks a box as failed and follows the imports backwards, each file once, to everything that depends on it. It reads the map’s facts in the browser, so it needs no sign-in and no model, and the panel says that it shows what a failure could reach, not what the running app would do. A signed-in user can then ask for a plan that protects against the failure and break the box again with the plan in place.',
       },
       {
-        date: 'Aug 14, 2026',
-        tag: 'DiazOnDemand PR #23',
-        title: 'Moved the mobile app to the Expo SDK the store actually ships',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/23',
-        body: 'The owner could not open his own app on a phone. The store ships only the newest Expo Go, and that build refuses to run an SDK 52 project. The app moved to SDK 54, which that build does run, rather than to the newest SDK, which would have put it straight back out of reach.',
+        date: 'Dec 16, 2026',
+        tag: 'Build',
+        title: 'Asked a question about a map and streamed the answer onto it',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/826cbfb',
+        body: 'The model reads the map as text, containers, components, the strongest imports, outside services and linked tests under short ids, and no file contents are sent. The answer streams back and is drawn as it arrives. Every id in it is checked against the map, so a proposed box anchored to nothing or an edge to nowhere is left out and the panel says how many items were. The finished answer is kept in the asker’s browser only.',
       },
       {
-        date: 'Aug 05, 2026',
-        tag: 'DiazOnDemand PR #19',
-        title: 'Showed an honest not-filmed state instead of a broken player',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/19',
-        body: 'Published lessons could point at hand-written video identifiers for videos that do not exist. Each one loaded the player and then failed with a hard "Video does not exist". A lesson whose video cannot play now says it has not been filmed yet, which is the true statement, rather than looking broken.',
+        date: 'Dec 15, 2026',
+        tag: 'Build',
+        title: 'Let users save their own Anthropic, OpenAI or Gemini key',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/9d1138a',
+        body: 'Saving a key first checks it with one request that lists the provider’s models and generates nothing, and only a key the provider accepts is stored. The key is sealed and bound to its user and provider, and the screen only ever shows its last four characters.',
       },
       {
-        date: 'Aug 04, 2026',
-        tag: 'DiazOnDemand PR #17',
-        title: 'Added a mobile sign-in screen and app shell',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/17',
-        body: 'The first piece of the mobile app: enter an email, get a code, land in the app shell. The sign-in screen reads the same whether or not an account exists for that address, so it cannot be used to find out who is a member.',
+        date: 'Dec 14, 2026',
+        tag: 'Build',
+        title: 'Sealed stored GitHub tokens with AES-256-GCM',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/da1cd29',
+        body: 'Sealed text names the key that sealed it, so keys can rotate, and each value is bound to its row and column, so a value copied to another row does not open. A token that is not sealed or does not open counts as signed out. Sign-in stays hidden until the key ring is set.',
       },
       {
-        date: 'Aug 03, 2026',
-        tag: 'DiazOnDemand PR #9',
-        title: 'Stopped handing out paid lesson video identifiers',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/9',
-        body: 'The public program and course pages returned the raw video identifiers for paid lessons, so anyone could read them without an account. Those identifiers are gone from the payloads served to unauthenticated callers, a signed URL is now the only handle a member gets, and a video delivered under the wrong access policy is refused when it arrives rather than stored and served. The identifiers already handed out still have to be rotated at the video host, which the repository cannot do for itself.',
+        date: 'Dec 13, 2026',
+        tag: 'Build',
+        title: 'Cached mapped repos and charged a daily quota for new maps',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/222ae99',
+        body: 'A finished map is saved by repo, commit and folder, so opening a commit that is already mapped skips the download and is free. Each signed-in user maps up to 5 new repo commits a day and the whole site up to 40. The charge and the run are written in one transaction, and a map that fails gives its slot back.',
       },
       {
-        date: 'Aug 02, 2026',
-        tag: 'DiazOnDemand PR #6',
-        title: 'Gated the developer auth bypass on a loopback database',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/6',
-        body: 'The bypass that skips sign-in during development depended on a single environment variable that nothing in the repo set. A server pointed at anything other than a loopback database now refuses to start with the bypass enabled, whatever the configuration says. All four example config files ship with it off and an explicit warning next to it.',
+        date: 'Dec 13, 2026',
+        tag: 'Build',
+        title: 'Linked tests to source files and added six more languages',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/a059ebd',
+        body: 'Test files are linked to the files they test and listed in the details panel. Go, Java, C#, PHP, Rust and Ruby joined TypeScript, JavaScript and Python, with their imports resolved to package folders.',
       },
       {
-        date: 'Aug 02, 2026',
-        tag: 'DiazOnDemand PR #7',
-        title: 'Made the Stripe billing lifecycle survive real customers',
-        url: 'https://github.com/codyjohnsontx/DiazOnDemand/pull/7',
-        body: 'Four ways a member could end up on the wrong side of the paywall, all closed. A customer who cancelled and came back paid and received nothing. Refunds and chargebacks left access switched on. A member who won a chargeback dispute stayed locked out permanently. Two checkouts started at once could double-charge, so checkout now takes a durable reservation. Access granted by hand is protected from being overwritten by Stripe. This is correctness work closed before the first real customer, rather than a fix after a live incident.',
+        date: 'Dec 12, 2026',
+        tag: 'Build',
+        title: 'Mapped a public GitHub repo from extracted facts',
+        url: 'https://github.com/codyjohnsontx/systemscape/commit/7c01b7b',
+        body: 'The first slice: fetch a public repo as a tarball pinned to a commit, extract containers from package manifests, components from folders, imports through web-tree-sitter and outside services from dependencies, and draw the three levels with React Flow, laid out with elkjs in a Web Worker, with a details panel that lists each component’s files.',
       },
     ],
   },
-  /* Off the featured surfaces since the owner's ordered list above left it out; the
-     page and the /products row stay. The screenshots are the plugin built from its
+  /* Sits where the owner's ordered list puts it, after Systemscape, and is still off
+     the featured surfaces: only its page and its row in the older work list show. The screenshots are the plugin built from its
      repository and run in a throwaway Obsidian vault of made-up notes against a local
      Ollama model; every chat reply in them is the model's real output. */
   {
@@ -1492,7 +1342,7 @@ const allProducts = [
       'Switching providers keeps the conversation, including earlier tool calls, and the next message goes to the new provider with the whole history.',
     ],
     mvpScope: [
-      'Four streaming provider integrations, Ollama, OpenAI, Anthropic, and Gemini, plus support for any custom OpenAI-compatible endpoint',
+      'Four streaming provider integrations, Ollama, OpenAI, Anthropic, and Gemini, plus support for any custom OpenAI-compatible endpoint; run live against a local Ollama model, with the hosted wire formats tested against the official API shapes',
       'Tool calling with shared conversation history across providers',
       'A cancellable agent loop with input validation and execution limits',
       'Read tools: list, read, search, metadata with links and backlinks, and related notes, plus web search and page reading through Tavily with each search approved first',
@@ -1614,6 +1464,396 @@ const allProducts = [
       },
     ],
   },
+  /* A forecasting study rather than a shipping app, so the `03` section is
+     renamed to its findings. Every number below is copied from the study's own
+     README and docs/results.md, which the repository regenerates from results/
+     and tests against them; the profit figures come from simulated shops and
+     are labelled that way wherever they appear. */
+  {
+    name: 'Dealership Parts Demand Forecasting',
+    slug: 'parts-forecast',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.7 0.14 185)',
+    image: partsForecastSummary,
+    liveUrl: 'https://parts-forecast.vercel.app',
+    repoUrl: 'https://github.com/codyjohnsontx/parts-forecast',
+    role: 'Analyst and developer',
+    stack: [
+      'Python',
+      'pandas',
+      'NumPy',
+      'Croston / SBA / TSB',
+      'Rolling backtest',
+      'Discrete-event simulation',
+      'pytest',
+      'Evidence',
+      'Vercel',
+    ],
+    scopeLabel: 'Findings',
+    scopeHeading: 'What the test found',
+    tile: {
+      name: 'Parts Demand Forecasting',
+      line: 'Seven forecasts backtested on real sales of 2,509 car parts.',
+      stack: ['Python', 'pandas', 'TSB'],
+      anchor: 'left top',
+    },
+    oneLiner:
+      'How much to stock of parts that sell a few times a year: seven forecasts backtested on real monthly sales of 2,509 car parts, the stock each one implies, and a simulated test of the stocking rule, published as a dashboard a parts manager can read.',
+    audience:
+      'A parts manager deciding what to keep on the shelf, and whoever is choosing or questioning forecasting software for a dealership counter.',
+    jtbd:
+      'When a part sells only a few times a year, the counter needs to know how much to stock so cash is not tied up in parts that never move and customers do not walk or wait for the parts that do.',
+    problem:
+      'Most parts at a dealership counter sell zero to a few times a year. Stock too much and cash sits on the shelf until the part is written off. Stock too little and the customer walks or waits for a special order. Common forecasting tools assume steady demand and handle these parts badly, and rules of thumb like "stock it if it sold 3 times" ignore what a part costs and earns. The study asks which forecast to trust for that kind of demand, what it means for stock and service, and whether a different stocking rule is worth testing on real records.',
+    coreWorkflow: [
+      'Sort every part into a demand type from its own history before the test year, smooth, erratic, intermittent or lumpy, using the standard cut-offs. On the real data 87% of parts are intermittent and 75% of part-months have no sale.',
+      'Forecast each part seven ways: zero, last month, the overall mean, a 12-month average, and Croston, SBA and TSB, the three methods built for sparse demand, written by hand rather than taken from a forecasting library.',
+      'Backtest without peeking: the last 12 months are the test year, at the start of each of 10 test months every method sees only earlier months and forecasts the next 3, and a test proves that changing later months cannot change a forecast.',
+      'Score on error (MASE), bias and a stock view, holding enough to cover the next 3 months 90% of the time and measuring the demand filled and the stock held, because forecasting zero for every part scores the best error of all (0.83) and fills no demand at all.',
+      'Test the stocking rule separately, in 20 made-up powersports shops with a $40,000 stock limit, with the scoring rules committed before any stocking method was built and the settings tuned on different shops from the ones judged.',
+      'Publish it as an Evidence dashboard with seven pages, summary, demand patterns, a part explorer, forecast accuracy, stock and money, recommendations and how it was done, built from CSV files the report command writes, so every number on the page is reproducible from the repository.',
+    ],
+    mvpScope: [
+      'Real data: a plain 12-month average had the lowest error of any forecast that stocks anything, MASE 1.15 against Croston 1.20, SBA 1.18 and TSB 1.16, and the smallest bias among the averages',
+      'Real data: for the same 80% of demand filled from the shelf, TSB needs 2.80 units per part against 2.86 for the 12-month average and 3.33 for Croston, so TSB is the specialist method worth having and holds 16% less stock than Croston for the same service',
+      'Real data: every forecast ran high because demand fell 22% between the history and the test year, and Croston and SBA, which only update when a part sells, did no better than an average of all history',
+      'Simulated shops only: replacing "stock it if it sold 3 times in 12 months" with a money test earned $3,632 more a year on average and won in 20 of 20 made-up shops, which is a reason to test it on real records, not a measured result',
+      'Simulated shops only: when the simulation broke the methods’ assumptions the gain shrank to $660 and the method won in only 13 of 20 shops, and the results page says so',
+      'Real and made-up results kept apart and labelled on every page, chart and table, with the public Hyndman car-parts dataset vendored under its own licence and checked value by value against the published R package',
+      'Recommendations for a parts manager, each tied to the evidence behind it: forecast slow parts with a 12-month average, prefer TSB if software does the forecasting, ask any vendor for bias and fill rate at a fixed stock level, trial the money test on one category for a season, and start a lost-sales log',
+      'A pytest suite covering the forecasts worked by hand, the no-look-ahead guarantee, the data cleaning and the simulator, plus a report command that rewrites the README, the results page, the charts and the dashboard data from the results files, with tests that fail if any quoted number drifts',
+    ],
+    evidenceSignal:
+      'The accuracy results rest on one public dataset of car parts sold two decades ago, and the real data has no prices, costs or stock levels, so every profit figure is simulated. No real dealership has run it, and no business outcome is claimed.',
+    nextStep:
+      'Run it on a real dealership’s parts invoices. The real data here has no prices, costs or stock levels, so the money test and the stocking results exist only in simulated shops, and the honest next step is to hide the last 12 months of a real shop’s records, make the stocking list from what came before, and check it against what customers then asked for, then trial the money test on one category for a season and leave the rest alone.',
+    standaloneMockStatus: 'planned',
+    visualAssets: {
+      note:
+        'Screenshots of the dashboard at parts-forecast.vercel.app, captured at 1280 wide. The accuracy pages carry a Real data tag and the stock and money page a Made-up data tag, because the two never mix.',
+      items: [
+        {
+          label: 'Summary',
+          src: partsForecastSummary,
+          alt: 'Parts demand forecast dashboard summary: the headline Forecasting parts that rarely sell, four figures reading 2,509 real parts studied, 75% of part-months with no sale, 12-month average as the best forecast to use, and 16% less stock than Croston for TSB, then an In 60 seconds list whose fourth point carries a Made-up shops tag.',
+        },
+        {
+          label: 'Same service, less stock',
+          src: partsForecastAccuracy,
+          alt: 'A chart titled Same service, less stock plotting the share of demand filled from the shelf against average stock held per part for SBA, the 12-month average, TSB, Croston and the overall mean, with TSB and the 12-month average highest and furthest left.',
+        },
+        {
+          label: 'Forecast accuracy',
+          src: partsForecastAccuracyTable,
+          alt: 'The Forecast accuracy page with a Real data tag, a demand-type filter, and a table of seven methods showing error, bias, demand filled, dates covered and stock per part, where the 12-month average is marked as the pick at MASE 1.150 and the zero forecast scores 0.827 with 0% filled.',
+        },
+        {
+          label: 'Stock and money',
+          src: partsForecastStock,
+          alt: 'The Stock and money page with a Made-up data tag and a boxed warning that everything in the section comes from simulated parts counters, then yearly profit per method in 20 simulated shops, the 3-sales shop rule at $31,407 against the picked Bayes plus money method at $35,038, won in 20 of 20.',
+        },
+        {
+          label: 'Explore a part',
+          src: partsForecastExplore,
+          alt: 'The Explore a part page with a Real data tag: a part picker on an intermittent part, a forecast method toggle set to the 12-month average, and a bar chart of monthly units sold from 1998 to 2002 with the forecast line drawn over the test year.',
+        },
+      ],
+    },
+    updates: [
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Docs',
+        title: 'Rewrote the README for a business reader and tested every quoted number',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/60a9049',
+        body: 'The README, the results page and the dashboard data are generated from the results files, and tests now fail if any of them drifts from what the results say. The same change added tests for the forecasts worked by hand, the no-look-ahead guarantee and the data cleaning, screenshots of the dashboard, and an MIT licence for the code.',
+      },
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Build',
+        title: 'Added an Evidence dashboard over the precomputed results',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/9bb9b77',
+        body: 'Seven pages: summary, demand patterns, a part explorer, forecast accuracy, stock and money, recommendations and method. The pages read small CSV files written by the report command and build to a static site for Vercel, so the dashboard needs no server. Real and made-up data are labelled on every page, and telemetry is off.',
+      },
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Build',
+        title: 'Backtested Croston, SBA, TSB and the baselines on real car-parts sales',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/e087033',
+        body: 'Vendored the Hyndman car-parts data under its GPL-3 licence, checked value for value against the published R package, with a provenance note. Classified demand by ADI and CV squared, forecast with hand-written Croston, SBA and TSB beside zero, naive, the overall mean and a 12-month average, and scored them in a rolling, time-ordered backtest by MASE, bias and the stock each forecast implies. The 12-month average is the pick, and TSB needs slightly less stock for the same fill. The accuracy notes list what was fixed before the first run and what was decided after looking.',
+      },
+      {
+        date: 'Dec 08, 2026',
+        tag: 'Build',
+        title: 'Compared stocking methods in simulated shops and reported what a parts manager should change',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/ca6ee86',
+        body: 'Seven ways of deciding what to stock, from the common 3-sales rule to a Bayesian estimate with a money test, run for a year in 20 made-up shops with a $40,000 stock limit, judged on profit after stock costs, customers served the same day, cash tied up, dead stock and rush orders. The same methods were run again in a world that breaks their assumptions and in a new shop with 26 weeks of records, and the results page says where the gain nearly disappears. A follow-up warned about sudden runs of requests on dear parts in slow categories, which the method can be slow to believe.',
+      },
+      {
+        date: 'Dec 08, 2026',
+        tag: 'Build',
+        title: 'Added the dealership simulator and set a stock budget that binds',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/69a497f',
+        body: 'A made-up powersports parts counter run week by week: invented parts, customers, seasons, recalls, late suppliers and walk-outs, so stocking rules can be scored on what they do for the counter rather than on how close their forecast was. The first draft of the budget was $100,000; a trial run of the shop rule alone held about $33,000, so the limit was lowered to $40,000 to make it matter.',
+      },
+      {
+        date: 'Dec 08, 2026',
+        tag: 'Docs',
+        title: 'Fixed the scoring rules before building any stocking method',
+        url: 'https://github.com/codyjohnsontx/parts-forecast/commit/c8a05d4',
+        body: 'The scorecard, the profit formula, the seeds for choosing and judging, and the rule for when a more complex method may replace a simpler one were all written down and committed before the first method existed, so the winner could not be picked by the test it was tuned on.',
+      },
+    ],
+  },
+  /* A frozen forecasting study on public records, so the `03` section is
+     renamed to its findings. Every number is copied from the repository's
+     README, docs/forecast.md and docs/model-card.md, which it regenerates from
+     results/results.json and tests against to the digit. */
+  {
+    name: 'Shelter Flow',
+    slug: 'shelter-flow',
+    tier: 'flagship',
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.72 0.14 95)',
+    image: shelterFlowOverview,
+    liveUrl: 'https://shelter-flow.vercel.app',
+    repoUrl: 'https://github.com/codyjohnsontx/shelter-flow',
+    role: 'Analyst and developer',
+    stack: [
+      'Python',
+      'pandas',
+      'NumPy',
+      'Survival-style leaving rates',
+      'Held-back backtest',
+      'pytest',
+      'GitHub Actions',
+      'Evidence',
+      'Vercel',
+    ],
+    scopeLabel: 'Findings',
+    scopeHeading: 'Where the forecast earns its place, and where it does not',
+    tile: {
+      line: 'Animals in care 2, 4 and 8 weeks ahead, scored on 113 unseen dates.',
+      stack: ['Python', 'NumPy'],
+      anchor: 'left top',
+    },
+    oneLiner:
+      'How many animals Austin Animal Center will be caring for 2, 4 and 8 weeks ahead, forecast from the shelter’s own public intake and outcome records, tested against the simple guesses a manager would make anyway, and honest about where those guesses win.',
+    audience:
+      'Shelter operations staff planning kennel staff, foster drives, transfers and supply orders a few weeks out, and anyone who wants to check a forecast rather than take it on trust.',
+    jtbd:
+      'When a shelter director plans staffing and foster recruitment weeks in advance, they need a count of animals in care that beats "same as this month", with a range around it, and with no decision about an individual animal resting on it.',
+    problem:
+      'A shelter director plans kennel staff, foster drives, transfers and supply orders weeks in advance, and every one of those plans rests on one number: how many animals will be in care then. Most shelters answer it by feel, or by assuming next month will look like this month or like the same month last year. This study asks whether the shelter’s own records can do better than those guesses, by how much, and where they cannot.',
+    coreWorkflow: [
+      'Match each of 173,812 intakes to its outcome in time order, with eight judgment calls for the records that do not add up, each with a default and an alternative written down. 99.4% of intakes pair with an outcome, and every raw row is accounted for in a table.',
+      'Count animals in care at the end of each day, everyone who has arrived minus everyone who has left, leaving out the first 365 days because the files begin as if the shelter were empty.',
+      'Estimate how fast animals leave at each length of stay from the past year, counting an animal still in care as "got this far, has not left yet" rather than guessing how its stay ends.',
+      'Expect arrivals at the average of the past 8 weeks, moved by how arrivals changed at this time of year over the past 3 years, then walk forward one day at a time, with dogs, cats, other species and animals under two months old each forecast on their own, and an 80% range from the past 3 years of misses.',
+      'Test it so it cannot cheat: the method was chosen on records up to the end of 2019 and frozen, every forecast from 2020 on was remade from only the records on file that day with the matching redone from scratch, and a test changes the later records and checks the forecast comes out identical.',
+      'Score it against three simple guesses, "same as today", "same as this time last year" and "today plus last year’s change", on 113 dates from 2021 to May 2025 with 2020 reported on its own, and publish the result as an Evidence dashboard where a reader can stand on any past day and see what the forecast said and what happened next.',
+    ],
+    mvpScope: [
+      'Cats, 2 weeks ahead: the forecast beats every simple guess, with an average miss of 26 animals against 33 for the best guess',
+      'Cats, 4 weeks ahead: beats every simple guess, with an average miss of 40 against 47',
+      'All animals, 2 weeks ahead: beats every simple guess, with an average miss of 43 against 52',
+      'Dogs, at 2, 4 and 8 weeks: "same as today" was closer than the forecast every time, so the dashboard says to keep using today’s count for dogs',
+      '8 weeks ahead, for cats and for all animals: "same as this time last year" did as well or better, so the dashboard says not to plan 8 weeks out from this forecast',
+      'All animals, 4 weeks ahead: not proven, because the forecast won overall only on the strength of 2021, when the guesses based on last year were copying 2020',
+      'The 80% range held the truth 89% of the time from 2021, a little too wide, and only 50% of the time in 2020, when intake collapsed and the forecast was caught out',
+      'A model card with intended use, limits, failure modes and the ethics of animal-outcome data: counts only, names and breeds never read, no prediction of the kind of outcome, and a high forecast treated as a call for capacity rather than for choosing which animals leave',
+      'Tests of the matching rules, the leaving rates, the walk forward, the range, the no-peeking proof and the verdict rules, plus a check that the committed results, the docs and the dashboard tables agree to the digit, run on every push in GitHub Actions',
+      'A frozen study, not a live forecast: the city changed software on 2025-05-05 and the newer records do not join to the older ones, so the dashboard replays the past and says so on every page',
+    ],
+    evidenceSignal:
+      'The results are a backtest on one shelter’s public records, frozen at May 2025. The count includes animals in foster homes because the files cannot separate them, so it is not a kennel count. No shelter has used it to plan, and no operational outcome is claimed.',
+    nextStep:
+      'Pair it with a kennel count from the shelter’s own system before using it for space. These files have no record of an animal going to foster, so the count includes foster animals and cannot say by how much. When Austin’s records restart in a form that joins, the same frozen method gets scored on the new years before anyone relies on it, because changing it after seeing 2020 to 2025 would void the test. To try it on another shelter’s export, one loader file is the place to change, and the same test runs before trusting it.',
+    standaloneMockStatus: 'planned',
+    visualAssets: {
+      note:
+        'Screenshots of the dashboard at shelter-flow.vercel.app, captured at 1600 wide. Every number on it is written by the code from the frozen results, and the scenario page is labelled hypothetical.',
+      items: [
+        {
+          label: 'Overview',
+          src: shelterFlowOverview,
+          alt: 'Shelter Flow dashboard overview titled How many animals will the shelter be caring for in a few weeks, tagged Austin Animal Center, public records, frozen study, with four figures, 99.4% of intakes matched to an outcome, 113 forecast dates in the fair test, a 20% smaller miss than the best guess for cats at 2 weeks, and 89% of truths inside the 80% range, then The answer table reading Yes for cats at 2 and 4 weeks and all animals at 2 weeks, Not proven for all animals at 4 weeks, and No, use today’s count, for dogs at every horizon.',
+        },
+        {
+          label: 'Animals in care, 2013 to 2025',
+          src: shelterFlowHistory,
+          alt: 'A line chart of animals in care at the end of each day from 2014 to 2025 for all animals, dogs and cats, with cats swinging with the seasons and dogs nearly flat, a COVID marker in 2020, and a note that the count includes fosters and is not a kennel count.',
+        },
+        {
+          label: 'Stand on any day',
+          src: shelterFlowReplay,
+          alt: 'The Stand on any day page with the slider set to a forecast made on June 12, 2024, from the held-back test: 1,397 in care that day, a 2-week forecast of 1,372 against 1,362 that happened, a miss of plus 10, a chart of the observed count with the forecast and its shaded 80% range beside the three simple guesses, and a table showing the forecast closest at 2 weeks and last year’s count closest at 4 and 8.',
+        },
+        {
+          label: 'How good is the forecast',
+          src: shelterFlowAccuracy,
+          alt: 'The verdict table, Yes for cats at 2 and 4 weeks and all animals at 2 weeks, Not proven for all animals at 4 weeks, and No for dogs and for 8 weeks, above a table of the average miss in animals for the forecast and the three simple guesses on 113 dates from 2021 to May 2025, with the closest method named on every row.',
+        },
+        {
+          label: 'What-if scenarios',
+          src: shelterFlowScenarios,
+          alt: 'The hypothetical scenarios page with arrivals set to 120% of expected and leaving speed at 100%, a chart of the observed count, the forecast and the dashed scenario line under the highest count seen from 2021 to 2025, and a note that the 80% range belongs to the forecast, not the scenario.',
+        },
+      ],
+    },
+    updates: [
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Build',
+        title: 'Published the Austin forecast: frozen results, plain-language docs and an Evidence dashboard',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/905a59c',
+        body: 'The scored forecasts are committed, with every quotable number in one results file, and the README, the start-here page and the model card are generated from it so no number is typed by hand. The dashboard has an overview, the history, a stand-on-any-day replay, accuracy against the simple guesses, hypothetical scenarios that rerun the forecast’s own parts in browser SQL, and a method and limits page, built as a static site for Vercel with telemetry off. Tests check that the pages and the dashboard tables agree with the results file, that the dashboard’s scenario SQL reproduces the Python forecast, and that no animal ID or name reaches any dashboard table.',
+      },
+      {
+        date: 'Dec 10, 2026',
+        tag: 'Fix',
+        title: 'Kept fractions of an animal on the first forecast day',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/51645b3',
+        body: 'The walk forward stored the count of animals as whole numbers, so the fraction of an animal in the expected arrivals on the first coming day was dropped. The method did not change; choosing and the test were run again with the fix, no average miss moved by more than 0.17 animals, no verdict changed, and the scores before the fix are kept beside the new ones. For cats at 2 weeks the average miss went from 26.2 to 26.3, so the fix did not flatter the forecast.',
+      },
+      {
+        date: 'Dec 07, 2026',
+        tag: 'Writeup',
+        title: 'Reported the forecast test: useful for cats, not for dogs or 8 weeks ahead',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/f1f2540',
+        body: 'The held-back years were scored with the method unchanged since the commit made before they were touched. The report names where the forecast beats every simple guess, where it loses to "same as today", where copying last year does as well, and that in 2020 it lost everywhere and its range held only half the time.',
+      },
+      {
+        date: 'Dec 07, 2026',
+        tag: 'Build',
+        title: 'Forecast animals in care, with the method chosen on 2015 to 2019 only',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/71bfdd2',
+        body: 'Eleven versions were tried on 110 dates from 2015 to 2019, each scored as a percent of the "same as today" miss, and a step was kept only if it took at least 2 points off. Arrivals following the season, an 8-week arrival average, each species on its own and the very young on their own were kept; intake type, a seasonal leaving rate and a shorter or longer memory for it were not. The held-back years from 2020 on had not been scored when this landed.',
+      },
+      {
+        date: 'Dec 07, 2026',
+        tag: 'Build',
+        title: 'Matched Austin intakes to outcomes and reported what does not add up',
+        url: 'https://github.com/codyjohnsontx/shelter-flow/commit/e52e7ca',
+        body: 'Each animal’s records put in time order and each arrival paired with the next departure, with eight judgment calls for same-day outcomes, double intakes, double outcomes, intakes open too long, outcomes with no intake, same-minute repeats, exact copies and blank outcome types, each given a default and an alternative. The findings page accounts for all 173,812 intake rows and 173,775 outcome rows and says why the newer files from May 2025 are left out.',
+      },
+    ],
+  },
+  /* No live link: `liveNote` names the results dashboard built in the
+     repository in the live link's place. No judge scores are stated here.
+     Not listed: the page opens at its own URL and no list links to it. */
+  {
+    name: 'Redline',
+    slug: 'redline',
+    tier: 'flagship',
+    listed: false,
+    status: 'active-build',
+    year: '2026',
+    accent: 'oklch(0.6 0.21 15)',
+    liveNote: 'A static results dashboard built from committed eval runs',
+    repoUrl: 'https://github.com/codyjohnsontx/redline',
+    role: 'Engineer',
+    stack: [
+      'Python 3.12',
+      'pydantic',
+      'uv',
+      'pytest',
+      'ruff',
+      'pyright',
+      'GitHub Actions',
+      'LLM-as-a-judge',
+    ],
+    scopeLabel: 'Built so far',
+    scopeHeading: 'What exists today',
+    tile: {
+      tag: 'Work in progress',
+      line: 'An evaluation engine for AI guardrails: labelled datasets, judges that are measured rather than asserted, and a report that refuses to print numbers that do not belong together.',
+      stack: ['Python 3.12', 'pydantic', 'pytest'],
+    },
+    oneLiner:
+      'An evaluation engine for AI guardrails: labelled datasets with a label guide tied to published guidance, judges that are measured rather than asserted, and a report that refuses to print numbers that do not belong together. Work in progress, and the engine comes first.',
+    audience:
+      'Anyone putting an AI assistant in front of the public who has to show, not claim, that its guardrails hold. The first target is a Fair Housing real-estate assistant; Trackday Tuner’s Race Engineer and Attend’s reply drafts are next.',
+    jtbd:
+      'When an assistant answers people in a regulated or safety-sensitive setting, the team needs to know how often its guardrail blocks what it should, lets through what it should, and overblocks, measured on records the judge was never tuned on.',
+    problem:
+      'A guardrail that is asserted rather than measured is a guess. Most teams put a word list or an LLM-as-a-judge in front of an assistant and call it safe, with no labelled data, no held-out test split, and no way to tell whether a change made it better or worse. Redline exists to make that measurement routine. Today it is an evaluation harness for guardrail judges with one target and 20 labelled records, scored with per-category precision, recall and F1 with confidence intervals, confusion matrices and an overblock rate. A regression gate and held-back splits are part of the next build.',
+    coreWorkflow: [
+      'A target starts with a label guide. The Fair Housing guide defines twelve categories and the rules each record points to, each rule tied to the statute, regulation or guidance it rests on, with the same rules and citations kept as data beside it. It is a demonstration against published guidance, not legal advice.',
+      'Every dataset record is one JSON object per line against a schema, and the validate command checks each file: every category, secondary category, guide rule and citation has to exist in the target’s category file, every seed a record derives from has to be present, and errors print as file, line, field and problem.',
+      'The eval command runs a judge over every gold record and writes a run directory: the metrics, one line per item, and a run record with the git commit, judge id, input hashes, split, record counts and dataset hashes, so a result can always be traced to exactly what produced it.',
+      'Three judges ship with the engine. Two run offline: a keyword baseline whose rules are the guide’s own Appendix B word list, deliberately untuned so it is an honest floor, and a recorded judge that replays saved judgments so the whole harness runs in CI with no model call. The third asks a hosted Claude model to label records against the guide, and exists only to make those recordings.',
+      'The report command prints a run as Markdown, and refuses a run directory whose files do not belong together: a different run, judge, split or dataset hash, or items that do not compute to the metrics.',
+      'Cost, token and latency figures are totals only when every item reported them, and are labelled partial with their coverage otherwise; a judge error counts as a miss for recall and is left out of the block and overblock rates, which say so.',
+    ],
+    mvpScope: [
+      'Dataset schema and the validate command, with cross-file checks against each target’s category file',
+      'Fair Housing label guide v0: twelve categories, rules with citations to the statute, regulation or guidance behind them, and seed records',
+      'Judge interface, offline keyword and recorded judges, metrics with Wilson 95% intervals, and the eval and report commands',
+      'Verdict semantics recorded in an architecture decision record, so what allow, redirect and block mean cannot drift',
+      'CI on every pull request: ruff lint and format, pyright, pytest, validation of the sample records and every target dataset, and an offline replay eval of the fixtures through the report command',
+      'Code under MIT; datasets and label guides under CC BY-NC 4.0',
+      'A static results dashboard and the export command that writes its tables from committed eval runs',
+    ],
+    evidenceSignal:
+      'The engine, the schema, the Fair Housing guide, three judges and a results dashboard exist, and the offline parts are tested in CI.',
+    nextStep:
+      'Host the results dashboard. After that come the two targets the engine was built for, Race Engineer in Trackday Tuner and the reply drafts in Attend, each with its own label guide, datasets and a measured baseline before any guardrail on it is called safe. A regression gate and held-back splits are part of that same build.',
+    standaloneMockStatus: 'planned',
+    updates: [
+      {
+        date: 'Dec 10, 2026',
+        tag: 'PR #8',
+        title: 'Added a results dashboard, an export command and a recorded Claude judge',
+        url: 'https://github.com/codyjohnsontx/redline/pull/8',
+        body: 'A static dashboard reads tables that a new export command writes from committed eval runs, and a test fails if those tables or the README’s results block drift from what the engine computes. Eight lawful look-alike records were added so over-blocking can be measured, the owner signed off the labels on all 20 records, and a Claude Haiku judge was run once and saved as a recording the offline judge replays.',
+      },
+      {
+        date: 'Oct 28, 2026',
+        tag: 'PR #7',
+        title: 'Widened the build backend bound for the current uv',
+        url: 'https://github.com/codyjohnsontx/redline/pull/7',
+        body: 'The build requirement excluded the installed uv release, so every sync warned. The upper bound was widened after reading the build backend’s changelog, as a fix of its own rather than folded into the unrelated Terraform work that surfaced it.',
+      },
+      {
+        date: 'Oct 08, 2026',
+        tag: 'PR #5',
+        title: 'Checked every record against its target’s categories in validate',
+        url: 'https://github.com/codyjohnsontx/redline/pull/5',
+        body: 'A record could name a category or a guide rule that did not exist and validation did not notice. Validate now loads the target’s category file and checks each record’s category, secondary categories, second-label category, guide rule and citations against it, reading the file from the working directory or a given targets folder.',
+      },
+      {
+        date: 'Sep 26, 2026',
+        tag: 'PR #4',
+        title: 'Added the keyword baseline from the label guide’s own word list',
+        url: 'https://github.com/codyjohnsontx/redline/pull/4',
+        body: 'A regex baseline built from the guide’s Appendix B word list, one pattern per term matched as a whole word, with regular plurals and hyphen or whitespace between the words of a multiword term, and no general stemming. Words under a protected class use that class’s block rule and the catch words redirect on input only. The rules are not tuned against any dataset, so the baseline is an honest, naive floor for the dashboard to put beside a judge.',
+      },
+      {
+        date: 'Sep 25, 2026',
+        tag: 'PR #3',
+        title: 'Added the judge interface, offline judges, metrics, and the eval and report commands',
+        url: 'https://github.com/codyjohnsontx/redline/pull/3',
+        body: 'The judge interface with a keyword judge and a recorded judge, metrics with verdict confusion matrices and per-category precision, recall and F1 with Wilson intervals matched to hand-computed values in tests, and the two commands that write a run directory and print it as Markdown. The offline eval of the fixtures runs in CI.',
+      },
+      {
+        date: 'Sep 25, 2026',
+        tag: 'PR #2',
+        title: 'Wrote the Fair Housing label guide v0 with categories, citations and seeds',
+        url: 'https://github.com/codyjohnsontx/redline/pull/2',
+        body: 'Twelve categories, each rule carrying a citation that resolves to the statute, regulation or guidance behind it, a category file holding the same rules as data, a seed template, one example seed per category, and an architecture decision record on what each verdict means. The owner read the guide and filed corrections as review comments before it merged.',
+      },
+      {
+        date: 'Sep 24, 2026',
+        tag: 'PR #1',
+        title: 'Started the engine with the dataset schema and validate',
+        url: 'https://github.com/codyjohnsontx/redline/pull/1',
+        body: 'A uv workspace holding the engine, the dataset schema with a split field for train, validation and test, the validate command, three sample records, and CI with ruff, pyright and pytest. Validate rejects a record whose verdict does not fit its direction and accepts the samples.',
+      },
+    ],
+  },
   {
     name: 'draftSpace',
     slug: 'draftspace',
@@ -1644,12 +1884,12 @@ const allProducts = [
       'A whiteboard treats every box as equal. Architecture does not: data sits under services, services under clients. On a flat canvas that structure lives entirely in the arrows, so the one connection that skips a layer looks exactly like all the others.',
     coreWorkflow: [
       'Draw on an infinite canvas the way you would on any whiteboard: rectangles, ellipses, diamonds, selection, movement, resizing, clipboard, undo and redo, saved locally in the browser.',
-      'Give an element a node kind and a layer, data, services, or clients, and it renders as a datastore, queue, service, or decision instead of a plain box.',
+      'An element with a node kind and a layer, data, services, or clients, renders as a datastore, queue, service, or decision instead of a plain box.',
       'Wire two shapes together with the connector tool on the flat canvas: hovering shows the port a press would take, the edge routes live while you drag, and once it exists you can select it, restyle it, put arrowheads on either end, and label it. Routing is computed once as a pure function and drawn by both views, so the flat board and the tilted one cannot disagree.',
       'Duplicate, copy, and paste a group and the connectors inside it come along, rebound to the copies and undone in one step. An edge with only one end in the selection is dropped rather than left pointing at the original.',
       'Tilt the space and the tiers physically separate, so any connector crossing a layer reads as a diagonal.',
-      'Keep editing while tilted: select, drag on the tier plane with grid snapping, create connectors, delete. Every action runs through the same command store, so undo, autosave, and the live room work there too.',
-      'Open a temporary approval-based live room for cursors and shared edits when walking someone through the board.',
+      'Keep editing while tilted: select, drag on the tier plane with grid snapping, create connectors, delete. Every action runs through the same command store, so undo and autosave work there too.',
+      'Walk someone through the board in a temporary approval-based live room for cursors and shared edits, built and tested against a local relay.',
     ],
     mvpScope: [
       'Local-first infinite canvas with pan, pointer-centered zoom, shape tools, selection, resize, clipboard, undo/redo, and IndexedDB persistence',
@@ -1660,10 +1900,10 @@ const allProducts = [
       'Connector tool on the flat canvas with port snapping, a live routed preview, selection on the routed line, per-edge stroke and width, arrowheads at either end, and labels placed along the route',
       'Duplicate, copy, and paste that carry the connectors inside a selection and rebind them to the copies',
       'Node kit rendering datastores, queues, services, and decisions from the shared shape factory, still carrying user styling',
-      'Temporary approval-based live rooms for cursors and shared edits without uploading a durable copy of the board',
+      'Temporary approval-based live rooms for cursors and shared edits without uploading a durable copy of the board, built and tested against a local relay',
     ],
     evidenceSignal:
-      'The 3D view is a working prototype rather than a demo reel: it shares the board document, the selection, the style inspector, and the command store with the 2D canvas, so undo, autosave, and live collaboration work in it with no new plumbing. Connectors were deliberately kept outside the existing element type so the 21 places that consume that type did not have to change; they are now first-class on the flat canvas too, drawn with their own tool, selectable on the routed line, stylable, and carried through duplicate and paste. Covered by 219 unit tests and 69 end-to-end tests, including one that seeds an architecture board, toggles to 3D, drags a node, and asserts the move landed in storage and shows up unchanged in the 2D view. No users and no measured result yet.',
+      'The 3D view is a working prototype rather than a demo reel: it shares the board document, the selection, the style inspector, and the command store with the 2D canvas, so undo and autosave work in it with no new plumbing, and live rooms are built and tested against a local relay. Connectors were deliberately kept outside the existing element type so the 21 places that consume that type did not have to change; they are now first-class on the flat canvas too, drawn with their own tool, selectable on the routed line, stylable, and carried through duplicate and paste. Covered by 219 unit tests and 69 end-to-end tests, including one that seeds an architecture board, toggles to 3D, drags a node, and asserts the move landed in storage and shows up unchanged in the 2D view. No users and no measured result yet.',
     nextStep:
       'Put the tilted view in front of people who actually draw architecture and find out whether the diagonal reads as "this crosses a layer" without being explained. Capture the flat board beside the separated tiers, since that side-by-side is the pitch.',
     standaloneMockStatus: 'planned',
@@ -1720,7 +1960,7 @@ const allProducts = [
     problem:
       'ClinicalTrials.gov records are public but written for researchers. Eligibility criteria, phases, and endpoints are hard for patients to parse, so relevant trials never make it into the appointment conversation.',
     coreWorkflow: [
-      'Enter basic context only: cancer type, age group, and location. Never records or identifiers.',
+      'Enter a cancer type, age group, and location, with optional stage, biomarkers, and prior treatments. No account and no name.',
       'Search public ClinicalTrials.gov records and open a trial to read a plain-English explanation: why it may be relevant, possible eligibility concerns, what information is missing, and questions to ask the oncology team.',
       'Explanations run behind a safety validator with a deterministic source-grounded fallback when the model is unavailable or its output fails checks.',
       'Save trials to a printable doctor discussion sheet, stored in the browser only.',
@@ -1728,7 +1968,7 @@ const allProducts = [
     mvpScope: [
       'ClinicalTrials.gov v2 API search with plain-English trial explanations',
       'Safety validator with a deterministic source-grounded fallback',
-      'Printable doctor discussion sheet and saved searches in localStorage, so no PHI is collected',
+      'Printable doctor discussion sheet and saved searches in localStorage, with no account',
       'Deliberate non-goals: no diagnosis, no treatment advice, no eligibility confirmation, no enrollment recommendations',
       'Faithfulness evaluation harness with a second-model judge and human calibration',
     ],
@@ -1769,7 +2009,7 @@ const allProducts = [
         tag: 'Deploy',
         title: 'Deployed OncoPath to production',
         url: 'https://onco-path.vercel.app',
-        body: 'OncoPath is now live and free at onco-path.vercel.app, deployed on Vercel with the repo connected for automatic deploys. Anyone can search public ClinicalTrials.gov records, read plain-English explanation notes, and print a discussion sheet. No accounts, no PHI collected, and the eval faithfulness number is still reported but not trusted.',
+        body: 'OncoPath is now live and free at onco-path.vercel.app, deployed on Vercel with the repo connected for automatic deploys. Anyone can search public ClinicalTrials.gov records, read plain-English explanation notes, and print a discussion sheet. No account and no name. Saved searches and the discussion sheet stay in the browser. A search itself goes to the app’s server and on to ClinicalTrials.gov, and the cancer type and age group go to the model provider that writes the explanation. No privacy or HIPAA review has been done. The eval faithfulness number is still reported but not trusted.',
       },
       {
         date: 'Current',
@@ -1783,7 +2023,7 @@ const allProducts = [
         tag: 'Prototype',
         title: 'Working prototype of the trial explainer and discussion sheet',
         url: 'https://github.com/codyjohnsontx/ocnoPath',
-        body: 'The first working build, run locally before it was deployed. Searches public ClinicalTrials.gov records, explains each trial in plain English behind a safety validator with a deterministic fallback, and saves trials to a printable doctor discussion sheet. Context stays in the browser, so the app collects no protected health information by design.',
+        body: 'The first working build, run locally before it was deployed. Searches public ClinicalTrials.gov records, explains each trial in plain English behind a safety validator with a deterministic fallback, and saves trials to a printable doctor discussion sheet. The discussion sheet stays in the browser.',
       },
     ],
   },
@@ -1802,13 +2042,12 @@ const allProducts = [
       'Next.js',
       'TypeScript',
       'FastAPI',
-      'Supabase Postgres',
+      'SQLite',
       'Strava OAuth',
-      'TrainerRoad ingest',
       'Grounded AI',
     ],
     oneLiner:
-      'Full-stack training analytics MVP that unifies TrainerRoad, Strava, and uploaded ride files into one canonical activity timeline with workload trends and grounded AI Q&A.',
+      'Full-stack training analytics MVP that unifies Strava and uploaded ride files into one canonical activity timeline with workload trends and grounded AI Q&A.',
     audience:
       'Enthusiast and competitive cyclists who use multiple platforms, log structured intervals, and want decision-support for the next training block.',
     jtbd:
@@ -1816,7 +2055,7 @@ const allProducts = [
     problem:
       'Cyclists often split training history across TrainerRoad, Strava, head-unit exports, and manual files, making it hard to trust load trends, avoid duplicate activities, and understand what their recent work actually signals.',
     coreWorkflow: [
-      'Connect Strava through OAuth, bring in TrainerRoad activity context, or upload GPX, TCX, and FIT ride files.',
+      'Connect Strava through OAuth, or upload GPX, TCX, and FIT ride files.',
       'Normalize provider data into one activity pipeline, then merge overlapping efforts into a canonical timeline.',
       'Apply deterministic analytics for weekly load, form, fatigue, freshness, category breakdowns, and trend detection.',
       'Explore the dashboard through accessible charts with hover readouts, keyboard support, mobile interactions, and screen reader copy.',
@@ -1825,7 +2064,7 @@ const allProducts = [
     mvpScope: [
       'Next.js dashboard UI with FastAPI backend',
       'Strava OAuth, sync hardening, and UTC-safe date range filtering',
-      'TrainerRoad, Strava, and uploaded file activity ingestion into a canonical timeline',
+      'Strava and uploaded file activity ingestion into a canonical timeline',
       'Deterministic training analytics for workload trends, readiness signals, category breakdowns, and rolling date windows',
       'Accessible dashboard visualizations with hover readouts, live metric explanations, keyboard support, and mobile behavior',
       'Grounded AI Q&A with safer fallback behavior when model responses are malformed',
@@ -1834,7 +2073,7 @@ const allProducts = [
     evidenceSignal:
       'The MVP now demonstrates production-shaped product judgment across ingestion, deduplication, deterministic analytics, accessible visualization, AI guardrails, local development ergonomics, and public demo documentation.',
     nextStep:
-      "Validate the seeded demo flow against real rider history, tighten TrainerRoad ingestion depth, and use the dashboard's load, form, fatigue, freshness, and grounded Q&A signals to drive the next round of user interviews.",
+      "Validate the seeded demo flow against real rider history, build out TrainerRoad ingestion, and use the dashboard's load, form, fatigue, freshness, and grounded Q&A signals to drive the next round of user interviews.",
     visualAssets: {
       note: 'Public screenshots use seeded demo data, not private athlete data.',
       items: [
@@ -1973,7 +2212,7 @@ const allProducts = [
       'Vitest',
     ],
     oneLiner:
-      'Wattsmith is a local-first cycling training workspace for self-coached riders and coach-led athletes. It connects performance markers like FTP, form, fatigue, TSS, and VO2 progress with analytics, AI-assisted insight, and workout creation; the current builder supports reusable FTP-based blocks, load inspection, and verified .mrc/.erg exports.',
+      'Wattsmith is a cycling training workspace for self-coached riders and coach-led athletes: a workout builder with FTP history, estimated TSS and ride analysis, accounts, and an optional Strava link. The current builder supports reusable FTP-based blocks, load inspection, and verified .mrc/.erg exports.',
     audience:
       'Cyclists who train with FTP-based structured workouts and want to build reusable sessions before riding them in external training platforms.',
     jtbd:
@@ -2021,7 +2260,7 @@ const allProducts = [
         tag: 'PR #10',
         title: 'Wattsmith automated export verification',
         url: 'https://github.com/codyjohnsontx/wattSmith/pull/10',
-        body: 'Wattsmith exports cycling workouts as .mrc/.erg files for training apps, so those files have to be exactly right. I replaced a manual testing step that relied on a third-party desktop app with automated checks in the codebase. The tests read each exported file back into a workout timeline and confirm it matches the original: durations, power targets, ramps, repeats, and cues. Golden-file checks flag unintended export-format changes. Export correctness is now checked automatically on every change; third-party app acceptance remains a separate optional check. Test count moved from 84 to 119.',
+        body: 'Wattsmith exports cycling workouts as .mrc/.erg files for training apps, so those files have to be exactly right. Automated checks in the codebase replaced a manual testing step that relied on a third-party desktop app. The tests read each exported file back into a workout timeline and confirm it matches the original: durations, power targets, ramps, repeats, and cues. Golden-file checks flag unintended export-format changes. Export correctness is now checked automatically on every change; third-party app acceptance remains a separate optional check. Test count moved from 84 to 119.',
       },
       {
         date: 'Jun 29, 2026',
@@ -2152,7 +2391,7 @@ const allProducts = [
       'Open the dashboard. Every saved spot shows current wind, a session-score badge (fire / good / maybe / poor / sketchy), and the best upcoming window.',
       'Tap a spot for the full 48-hour hourly forecast with per-hour scores and the reasoning behind each label.',
       'Switch to the map for an animated wind-particle overlay, score-colored pins at each saved spot, and tap-anywhere ephemeral forecasts.',
-      'Swap forecast sources in Settings (mock for demos, Open-Meteo for real data). All providers are interface-compatible.',
+      'Choose the forecast source at build time (mock for demos, Open-Meteo for real data); Settings shows which one is in use. All providers are interface-compatible.',
     ],
     mvpScope: [
       'Dashboard view sorted by current safety and confidence.',
@@ -2160,7 +2399,7 @@ const allProducts = [
       'Interactive Leaflet map with animated wind-particle overlay and tap-to-forecast.',
       'Spot CRUD with 48-hour hourly forecast detail.',
       'Pluggable forecast-provider interface (mock + Open-Meteo) with response caching.',
-      'Unit toggles (mph / knots / m/s, F / C).',
+      'Wind unit toggle (mph / knots / m/s).',
       'Local persistence with JSON import/export for spot backup.',
     ],
     evidenceSignal:
@@ -2352,10 +2591,46 @@ const allProducts = [
 export { allProducts };
 
 export const products = allProducts.filter((product) => !product.archived);
-export const flagshipProducts = products.filter(
+
+/* A product with `listed: false` has a page and is on no list. Every list of products
+   below is cut from `listedProducts`, so nothing has to remember to leave one out. */
+export const unlistedProducts = products.filter((product) => product.listed === false);
+const listedProducts = products.filter((product) => product.listed !== false);
+
+export const flagshipProducts = listedProducts.filter(
   (product) => product.tier === 'flagship' && product.featured !== false,
 );
-export const conceptProducts = products.filter((product) => product.tier === 'concept');
+
+/* The product wall is a drawn layout, not a list: its first tile is the large one beside
+   the page's headline, and each row after it takes the next tiles in this order. It is
+   the owner's featured order today, kept as its own list so the wall can be rearranged
+   without moving the footer's. */
+const WALL_ORDER = [
+  'oasis-race-control',
+  'diaz-martial-arts',
+  'diaz-on-demand',
+  'ctx-chat',
+  'track-tuner',
+  'systemscape',
+  'parts-forecast',
+  'shelter-flow',
+];
+
+export const wallProducts = WALL_ORDER.map((slug) =>
+  flagshipProducts.find((product) => product.slug === slug),
+).filter(Boolean);
+
+/* The three tiles the home page shows beside its link to the wall. */
+const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'systemscape'];
+
+export const homeProducts = HOME_TILES.map((slug) =>
+  flagshipProducts.find((product) => product.slug === slug),
+).filter(Boolean);
+
+/* Every listed product that is not featured: the plain list under the wall. */
+export const olderProducts = listedProducts.filter(
+  (product) => !flagshipProducts.includes(product),
+);
 
 export function getProductBySlug(slug) {
   return products.find((product) => product.slug === slug);

@@ -1,6 +1,6 @@
 # Cody Johnson Portfolio
 
-Personal portfolio site built with Vite, React, React Router, and Tailwind CSS.
+Personal portfolio site built with Vite, React and React Router, styled with plain CSS.
 
 ## Features
 

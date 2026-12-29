@@ -249,7 +249,7 @@ export const productAnalyses = [
       secondary:
         'Managers and admin users reviewing response coverage, unread backlog, overdue follow-ups, and department exceptions.',
       buyer:
-        'The dealership GM or ownership team, starting with a single-store internal rollout before any broader expansion.',
+        'The dealership GM or ownership team, with a single-store internal rollout planned before any broader expansion.',
     },
     currentWorkflow: [
       'Customer communication is spread across dealer texting tools, personal phones, phone calls, email, and DMS notes.',
@@ -260,7 +260,7 @@ export const productAnalyses = [
       'A dealership-specific shared inbox can mirror the real roles of sales, service, and parts instead of flattening everything into one chat feed.',
       'Shared ownership, assignment, and follow-up state create a better accountability model than personal texting or generic vendor tools.',
       'Operational oversight becomes more valuable when unread, overdue, unassigned, and failed-message exceptions are visible in one command surface.',
-      'A single-store rollout keeps the scope narrow enough to validate workflow fit before adding heavier integrations.',
+      'A single-store rollout would keep the scope narrow enough to validate workflow fit before adding heavier integrations.',
     ],
     productBet:
       'A dealership-specific communication tool with clear ownership and next actions can outperform generic texting vendors when it matches the real workflow of the sales floor and service lane. The goal is not to be another inbox, but to make every conversation usable as a tracked operational object for the store.',
@@ -419,7 +419,7 @@ export const productAnalyses = [
     learnings: [
       'The product becomes more valuable when every message is tied to an owner, a department, a status, and a next action instead of just becoming another chat feed.',
       'Operational visibility is part of the core product, not just reporting layered on top later.',
-      'Single-store rollout discipline makes it easier to validate dealership-specific workflow fit before taking on heavier integrations.',
+      'Planning a single-store rollout first should make it easier to validate dealership-specific workflow fit before taking on heavier integrations.',
     ],
     nextIterations: [
       'Add SLA tracking and escalation rules around unread and overdue conversations.',
@@ -431,9 +431,9 @@ export const productAnalyses = [
     slug: 'wattsmith',
     title: 'Wattsmith product analysis',
     tagline:
-      'A local-first cycling workout builder that prioritizes a reliable manual workflow before AI generation or platform sync.',
+      'A cycling workout builder that prioritizes a reliable manual workflow before AI generation or platform sync.',
     summary:
-      'Wattsmith is built around a practical product decision: make the manual builder trustworthy before AI/RAG. PR #10 tightened the moment of truth for the app: exported .mrc/.erg files are now verified in-repo by parsing them back into workout timelines and checking them against the source workout. The builder is still local-first and composable, but export correctness no longer depends on a flaky third-party desktop app.',
+      'Wattsmith is built around a practical product decision: make the manual builder trustworthy before AI/RAG. PR #10 tightened the moment of truth for the app: exported .mrc/.erg files are now verified in-repo by parsing them back into workout timelines and checking them against the source workout. The builder is composable, and export correctness no longer depends on a flaky third-party desktop app.',
     problem:
       'Cyclists can describe a structured workout in plain language, but turning that idea into a clean workout file is still fiddly. Rebuilding common workout pieces by hand creates friction, and export is where trust either holds or breaks: if the file is wrong, the rider gets the wrong workout on the trainer. Riders need reusable pieces, valid insertion points, understandable nested structures, and confidence that the exported file matches the visible workout before sending it to another platform.',
     users: {
@@ -453,7 +453,6 @@ export const productAnalyses = [
       'Export testing previously depended on importing files into a third-party desktop app and visually checking the result, which stalled the milestone when the app was too buggy to log into.',
     ],
     opportunity: [
-      'A local-first builder can make the whole workflow usable without accounts, integrations, or cloud storage.',
       'The manual block model creates the structured foundation AI generation will need later.',
       'A 60-block reusable starter palette can reduce repeated setup for common warmups, endurance work, intervals, recovery steps, cooldowns, and general notes.',
       'Drag/drop composition can make the builder feel faster only if explicit drop joints show where a block can safely land.',
@@ -790,7 +789,7 @@ export const productAnalyses = [
       problem:
         'The export milestone was blocked by a manual verification step that depended on a third-party desktop app. When that app was too buggy to log into, the product could not rely on it as the source of truth.',
       decision:
-        'I verified the file format directly in the codebase: generate each .mrc/.erg export, parse it back into a workout timeline, compare it to the source workout, and keep committed sample exports under golden-file checks.',
+        'The file format is verified directly in the codebase: generate each .mrc/.erg export, parse it back into a workout timeline, compare it to the source workout, and keep committed sample exports under golden-file checks.',
       outcome:
         'Export correctness is now checked automatically on every change. The milestone is closed, test count moved from 84 to 119, and human visual checks are optional app-acceptance checks instead of the gate.',
     },
@@ -897,7 +896,7 @@ export const productAnalyses = [
       'Export readiness should be visible, not just encoded in helper functions or disabled buttons.',
       'Export confidence should not depend on a single third-party app. The source of truth belongs in tests that prove the file reconstructs the intended workout.',
       'A chart is not just visualization; it is a trust surface when export files need to match watts, %FTP, zones, and interval structure.',
-      'Local-first can be a product advantage early because it lets the workout workflow work without accounts, sync, or integration dependencies.',
+      'Starting local-first was a product advantage because the workout workflow could settle before accounts and an optional Strava link were added.',
     ],
     nextIterations: [
       'Optional: run a one-time visual acceptance check in an ERG/MRC-capable app if app-specific confidence is needed.',
@@ -910,12 +909,12 @@ export const productAnalyses = [
     tagline:
       'An AI-assisted cancer trial explainer where the centerpiece is not the UI. It is the evaluation work that measures whether the AI explanations stay faithful to the source record.',
     summary:
-      'OncoPath turns public ClinicalTrials.gov records into plain-English explanations so patients and caregivers can walk into an oncology appointment with better questions. The product deliberately does not diagnose, recommend treatment, confirm eligibility, or tell anyone to enroll, and it collects no protected health information because everything stays in the browser. The credibility work is the evidence track: a frozen test set of real trials, a validator bug fixed by construction (0 to 100 percent usable output), an unsourced warnings field removed, a second-model faithfulness judge that surfaced a bug in its own inputs (67 to 81 percent), and human calibration that showed the judge is too lenient. The 81 percent is reported, and explicitly not trusted yet.',
+      'OncoPath turns public ClinicalTrials.gov records into plain-English explanations so patients and caregivers can walk into an oncology appointment with better questions. The product deliberately does not diagnose, recommend treatment, confirm eligibility, or tell anyone to enroll. There is no account and no name to enter. Saved searches and the discussion sheet stay in the browser. A search itself goes to the app’s server and on to ClinicalTrials.gov, and the cancer type and age group go to the model provider that writes the explanation. No privacy or HIPAA review has been done. The credibility work is the evidence track: a frozen test set of real trials, a validator bug fixed by construction (0 to 100 percent usable output), an unsourced warnings field removed, a second-model faithfulness judge that surfaced a bug in its own inputs (67 to 81 percent), and human calibration that showed the judge is too lenient. The 81 percent is reported, and explicitly not trusted yet.',
     problem:
       'Public trial data is hard for patients to use. ClinicalTrials.gov records are written for researchers, with dense eligibility criteria, phase jargon, and endpoints that do not answer the question a patient actually has: is this trial worth asking my oncologist about? For an AI summarizer in this domain, the harder question is not whether the output looks nice. It is whether the output is making things up.',
     users: {
       primary:
-        'Cancer patients researching trials for themselves, entering only basic context: cancer type, age group, and location.',
+        'Cancer patients researching trials for themselves, entering a cancer type, age group, and location, plus stage, biomarkers, and prior treatments if they choose.',
       secondary:
         'Caregivers and family members preparing questions and a printable discussion sheet for someone else’s oncology appointment.',
       buyerLabel: 'Mission',
@@ -928,10 +927,10 @@ export const productAnalyses = [
       'Questions for the care team get assembled from memory in the waiting room instead of from the official record.',
     ],
     opportunity: [
-      'Trial records are public and free through the ClinicalTrials.gov v2 API, with no auth and no patient data involved.',
+      'Trial records are public and free through the ClinicalTrials.gov v2 API, with no auth.',
       'Plain-English explanations tied to the official record can prepare a conversation without pretending to give medical advice.',
       'A printable discussion sheet turns research into something a patient can physically bring to an appointment.',
-      'Keeping all context in browser localStorage means the app collects no PHI, which sidesteps HIPAA by design. That is a deliberate architectural choice, not a gap.',
+      'Saved searches and the discussion sheet can live in browser localStorage, so the app works with no account and no name.',
       'The safety boundary is a feature: a tool that refuses to diagnose or confirm eligibility is easier to trust than one that answers everything.',
     ],
     betHeading: 'Built to be checked, not trusted blindly',
@@ -939,11 +938,11 @@ export const productAnalyses = [
       'For most apps, "it produced an answer" is good enough. For a cancer app it is not. The bet is that an AI trial explainer is only shippable with a hard safety boundary (no diagnosis, no treatment advice, no eligibility confirmation, no enrollment recommendations) and an evaluation loop that measures whether every explanation traces back to the official record. The search UI and discussion sheet were the easy 20 percent. The evidence track is the product.',
     mvp: {
       shipped: [
-        'Trial search over the ClinicalTrials.gov v2 API using basic context only: cancer type, age group, location.',
+        'Trial search over the ClinicalTrials.gov v2 API by cancer type, age group, and location, with optional stage, biomarkers, and prior treatments.',
         'Plain-English explanation boxes per trial: why it may be relevant, possible eligibility concerns, what information is missing, and questions to ask the oncology team.',
         'Safety validator on every explanation, with a deterministic source-grounded fallback when the model is unavailable or output fails checks.',
         'Printable doctor discussion sheet with saved trials.',
-        'Browser localStorage persistence with no accounts and no PHI.',
+        'Saved searches and the discussion sheet in browser localStorage, with no accounts.',
         'A reproducible eval test set snapshotted from about a dozen real trials across cancer types and complexity.',
         'A faithfulness judge from a different model family that grades each claim as supported, partially supported, unsupported, or overstated.',
         'Human calibration of the judge against blind hand-labels.',
@@ -952,7 +951,7 @@ export const productAnalyses = [
         'Diagnosis, treatment recommendations, and eligibility confirmation.',
         'Trial ranking or best-match scoring.',
         'Telling anyone to enroll.',
-        'Collecting health records, identifiers, or any server-side storage of personal context.',
+        'Accounts, names, health record uploads, and saving searches in a server database.',
         'The model’s free-form warnings field, removed after it invented unsourced clinical risk claims.',
         'Shipping the 81 percent judge score as an accuracy claim.',
       ],
@@ -966,11 +965,11 @@ export const productAnalyses = [
           'Defined before features: the app only summarizes public information to prepare a conversation with a care team. Everything it refuses to do is scope, not a disclaimer.',
       },
       {
-        initiative: 'No-PHI architecture',
+        initiative: 'No accounts, local saves',
         value: 'High',
         effort: 'S',
         decision:
-          'Browser-local storage only. Collecting no protected health information sidesteps HIPAA by design and keeps the app honest about what it can protect.',
+          'Saved searches and the discussion sheet stay in the browser. The search itself still goes to the server and ClinicalTrials.gov, and no privacy or HIPAA review has been done.',
       },
       {
         initiative: 'Plain-English explanations',
@@ -1065,7 +1064,7 @@ export const productAnalyses = [
       ],
       observabilityLabel: 'Evaluation and evidence',
       observability:
-        'The trust surface is the eval bench, not production telemetry: a frozen test set of about a dozen real trials, usable-output measurement, per-claim faithfulness grades from a different model family than the generator, and human calibration labels. The app itself keeps context in the browser only, so there is no server-side data to protect and no PHI anywhere in the system.',
+        'The trust surface is the eval bench, not production telemetry: a frozen test set of about a dozen real trials, usable-output measurement, per-claim faithfulness grades from a different model family than the generator, and human calibration labels. The app keeps saved searches and the discussion sheet in the browser, but each search passes through its server to ClinicalTrials.gov, and the cancer type and age group go to the model provider.',
       dashboards: [
         'Usable output rate per harness run',
         'Faithfulness grade distribution per trial',
@@ -1079,7 +1078,7 @@ export const productAnalyses = [
       {
         label: 'Core app',
         detail:
-          'Built the core app: ClinicalTrials.gov v2 search, plain-English explanation boxes, a printable doctor discussion sheet, and browser-local saved searches with no PHI collected.',
+          'Built the core app: ClinicalTrials.gov v2 search, plain-English explanation boxes, a printable doctor discussion sheet, and saved searches kept in the browser.',
         url: 'https://github.com/codyjohnsontx/ocnoPath',
       },
       {
