@@ -650,103 +650,6 @@ h2.eyebrow { line-height: calc(16 / 11 * 1.55); }
   .proof-strip__inner { grid-template-columns: 1fr; }
 }
 
-/* ---------------- Product card (compact) ---------------- */
-.prod-card {
-  display: grid;
-  grid-template-columns: 60px 1fr auto auto;
-  gap: 24px;
-  padding: 28px 0;
-  border-top: 1px solid var(--rule);
-  cursor: pointer;
-  position: relative;
-  transition: padding 0.25s ease;
-}
-.prod-card:last-of-type { border-bottom: 1px solid var(--rule); }
-.prod-card:hover { padding-left: 16px; padding-right: 16px; }
-.prod-card .num {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--ink-3);
-  padding-top: 8px;
-}
-.prod-card__main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.prod-card__title {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(28px, 3.4vw, 44px);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
-  margin: 0;
-}
-.prod-card__one {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 350;
-  color: var(--ink-2);
-  font-size: clamp(15px, 1.5vw, 18px);
-  max-width: 60ch;
-  margin: 0;
-}
-.prod-card__expand {
-  overflow: hidden;
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-    visibility 0.45s;
-}
-.prod-card.is-open .prod-card__expand {
-  grid-template-rows: 1fr;
-  visibility: visible;
-}
-.prod-card__expand-inner { min-height: 0; padding-top: 0; }
-.prod-card.is-open .prod-card__expand-inner { padding-top: 24px; }
-.prod-card__detail-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 32px;
-  align-items: start;
-}
-@media (max-width: 800px) {
-  .prod-card { grid-template-columns: 32px 1fr auto; }
-  .prod-card__detail-grid { grid-template-columns: 1fr; gap: 16px; }
-}
-/* A real <button>, so the browser's button chrome is reset here; the glyph
-   inside rotates, the button itself keeps a 44px hit target. */
-.prod-card__caret {
-  /* Last visually, second in the DOM: see the comment in ProductList.jsx. */
-  order: 1;
-  align-self: start;
-  margin-top: 2px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-family: var(--mono);
-  font-size: 14px;
-  line-height: 1;
-  color: var(--ink-3);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.prod-card__caret > span {
-  display: inline-block;
-  transition: transform 0.35s ease;
-}
-.prod-card__caret:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 2px;
-}
-.prod-card.is-open .prod-card__caret { color: var(--ink); }
-.prod-card.is-open .prod-card__caret > span { transform: rotate(45deg); }
 
 /* ---------------- Feature product ---------------- */
 .prod-feature {
@@ -1025,26 +928,6 @@ h2.eyebrow { line-height: calc(16 / 11 * 1.55); }
   align-items: center;
 }
 .page-hero .crumbs a:hover { color: var(--ink); }
-
-/* ---------------- Case study layouts ---------------- */
-.case-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-}
-@media (max-width: 800px) { .case-grid { grid-template-columns: 1fr; } }
-
-.case-card {
-  border: 1px solid var(--rule);
-  padding: clamp(28px, 3vw, 40px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  background: var(--bg-2);
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
-}
-.case-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(24, 21, 18, 0.10); }
 
 .case-row {
   display: grid;
@@ -1486,7 +1369,7 @@ h2.eyebrow { line-height: calc(16 / 11 * 1.55); }
 .research-heatmap__value--high {
   background: var(--accent);
   border-color: var(--accent);
-  color: #181512;
+  color: var(--accent-ink);
 }
 .research-heatmap__value--medium {
   background: var(--bg-2);
@@ -1613,27 +1496,6 @@ h2.eyebrow { line-height: calc(16 / 11 * 1.55); }
   align-items: start;
 }
 @media (max-width: 800px) { .closing-grid { grid-template-columns: 1fr; } }
-
-/* ---------------- Filter pill ---------------- */
-.pill-group {
-  display: flex;
-  gap: 4px;
-  border: 1px solid var(--rule-2);
-  border-radius: 999px;
-  padding: 3px;
-}
-.pill-group button {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink-3);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-.pill-group button.active { background: var(--ink); color: var(--bg); }
 
 /* ---------------- Utility ---------------- */
 .clip-text {

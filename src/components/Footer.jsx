@@ -1,9 +1,45 @@
+import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { profile } from '../content/profile';
 import { flagshipProducts } from '../content/projects';
 import { useKineticText, useMagnetic } from '../motion/hooks';
 
-export default function Footer() {
+const INDEX = [
+  { to: '/', label: 'Home' },
+  { to: '/products', label: 'Work' },
+  { to: '/notes', label: 'Notes' },
+];
+
+const EMAIL = profile.contactLinks.find((link) => link.href.startsWith('mailto:'));
+
+/* The home page and the product wall close on their own tiles, the contact
+   tile among them, so under them the footer is one row: the index, on the
+   wall's own left edge. */
+function CompactFooter() {
+  return (
+    <footer className="site-footer site-footer--compact">
+      <div className="site-footer__strip">
+        <ul>
+          {INDEX.map((item) => (
+            <li key={item.to}>
+              <Link to={item.to}>{item.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  );
+}
+
+export default function Footer({ compact = false }) {
+  return compact ? <CompactFooter /> : <FullFooter />;
+}
+
+Footer.propTypes = {
+  compact: PropTypes.bool,
+};
+
+function FullFooter() {
   const ctaRef = useKineticText({ mode: 'chars', stagger: 0.022, y: '105%' });
   const mailRef = useMagnetic({ strength: 0.24 });
 
@@ -11,17 +47,14 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="shell">
         <div className="site-footer__cta">
-          <span className="mono">Open to business analyst and software engineering roles</span>
           <h2 className="display site-footer__headline" ref={ctaRef} style={{ opacity: 0 }}>
             Let&rsquo;s build
           </h2>
-          <a
-            ref={mailRef}
-            href="mailto:codyjohnsontx@gmail.com"
-            className="pill pill--solid site-footer__mail"
-          >
-            codyjohnsontx@gmail.com
-          </a>
+          {EMAIL ? (
+            <a ref={mailRef} href={EMAIL.href} className="pill pill--solid site-footer__mail">
+              {EMAIL.href.replace('mailto:', '')}
+            </a>
+          ) : null}
         </div>
 
         <hr className="hair" />
@@ -30,9 +63,11 @@ export default function Footer() {
           <div>
             <span className="mono">Index</span>
             <ul>
-              <li><Link to="/">Home</Link></li>
-              <li><Link to="/products">Work</Link></li>
-              <li><Link to="/notes">Notes</Link></li>
+              {INDEX.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to}>{item.label}</Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
@@ -72,7 +107,6 @@ export default function Footer() {
         </div>
 
         <div className="site-footer__base">
-          <span className="mono">© {new Date().getFullYear()} Cody Johnson</span>
           <span className="mono">Built with React, GSAP &amp; WebGL</span>
         </div>
       </div>

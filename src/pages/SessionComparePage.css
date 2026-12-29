@@ -5,7 +5,7 @@
   color: #eef1f3;
   min-height: 100vh;
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  /* The site TopBar is fixed and 80px tall, so the backbar starts below it. */
+  /* The backbar starts below the 80px strip painted behind the fixed TopBar. */
   padding: 96px clamp(20px, 5vw, 80px) 120px;
 }
 
@@ -13,7 +13,7 @@
    which is unreadable over this page's dark ground in light theme. `main` sits
    below the bar's stacking context, so a fixed strip declared here lands behind
    the bar rather than over it, and --void is the ground the bar was drawn for.
-   In dark theme it matches this page's background, so nothing shows. */
+   In dark theme both are near-black, so the strip barely shows. */
 .sc-page::before {
   content: '';
   position: fixed;
