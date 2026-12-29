@@ -631,12 +631,24 @@ describe('portfolio routes and metadata', () => {
     const wallShot = tileFor('/products/systemscape').querySelector('img');
     expect(wallShot.getAttribute('srcset')).toBe(systemscape.tile.image);
     expect(wallShot.style.objectPosition).toBe(systemscape.tile.anchor);
+    expect(document.querySelector('main picture')).toBeNull();
     wall.unmount();
 
+    /* The home page's first row turns tall at 1200px, where the close-up
+       would show lines over its upper part. From that width the tile swaps
+       in a taller cut of the same view; no other tile carries a second one. */
     const home = renderApp('/');
     const homeShot = tileFor('/products/systemscape').querySelector('img');
     expect(homeShot.getAttribute('srcset')).toBe(systemscape.tile.image);
     expect(homeShot.style.objectPosition).toBe(systemscape.tile.anchor);
+    expect(systemscape.tile.tallImage).toBeTruthy();
+    expect(systemscape.tile.tallImage).not.toBe(systemscape.tile.image);
+    const sources = [...document.querySelectorAll('#work picture > source')];
+    expect(sources.length).toBe(1);
+    expect(sources[0].parentElement).toBe(homeShot.parentElement);
+    expect(sources[0].getAttribute('media')).toBe('(min-width: 1200px)');
+    expect(sources[0].getAttribute('srcset')).toBe(systemscape.tile.tallImage);
+    expect(sources[0].getAttribute('sizes')).toBe(homeShot.getAttribute('sizes'));
     home.unmount();
 
     renderApp('/products/systemscape');

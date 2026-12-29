@@ -89,7 +89,12 @@ export function WallRow({ className = '', children, ...rest }) {
    is a text tile with its `tile.tag` chip in the screenshot's place.
    `compact` is the home page's tile: the shorter line, no stack.
    `image` is a screenshot to draw in place of the tile's own, which is
-   `tile.image` where the product has one and its `image` otherwise. */
+   `tile.image` where the product has one and its `image` otherwise.
+   `tallImage` is a second screenshot for a row whose tiles turn tall at
+   TALL_FROM: the browser swaps it in from that width and the tile is
+   otherwise the same, anchor included. */
+const TALL_FROM = '(min-width: 1200px)';
+
 export function ProductTile({
   product,
   as: Heading = 'h2',
@@ -97,6 +102,7 @@ export function ProductTile({
   sizes,
   eager = false,
   image = product.tile?.image ?? product.image,
+  tallImage,
 }) {
   const tile = product.tile ?? {};
   const name = tile.name ?? product.name;
@@ -123,18 +129,23 @@ export function ProductTile({
     );
   }
 
+  const shot = (
+    <Shot source={image} alt="" sizes={sizes} eager={eager} style={shotStyle(tile)} />
+  );
+
   return (
     <article className={'tile tile--shot' + (compact ? ' tile--compact' : '')}>
       <div className="tile__shot">
         {/* Decorative here: the tile's name is its accessible name, and the
             product page carries the described screenshots. */}
-        <Shot
-          source={image}
-          alt=""
-          sizes={sizes}
-          eager={eager}
-          style={shotStyle(tile)}
-        />
+        {tallImage ? (
+          <picture>
+            <source media={TALL_FROM} srcSet={tallImage} sizes={sizes} />
+            {shot}
+          </picture>
+        ) : (
+          shot
+        )}
       </div>
       <div className="tile__caption">
         {text}
@@ -200,6 +211,7 @@ ProductTile.propTypes = {
       trim: PropTypes.string,
       image: PropTypes.string,
       homeImage: PropTypes.string,
+      tallImage: PropTypes.string,
       studyAnchor: PropTypes.string,
     }),
   }).isRequired,
@@ -207,6 +219,8 @@ ProductTile.propTypes = {
   compact: PropTypes.bool,
   /** a srcset string from a `?shot` import; defaults to the product's own */
   image: PropTypes.string,
+  /** a srcset string from a `?shot` import, drawn from 1200px in its place */
+  tallImage: PropTypes.string,
   /** describes the tile's rendered width, so a phone fetches the small file;
       a tile with no screenshot never reads it */
   sizes: PropTypes.string,

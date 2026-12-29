@@ -64,6 +64,7 @@ import systemscapeSystem from '../assets/systemscape/systemscape-02-system.png?s
 import systemscapeComponentDetails from '../assets/systemscape/systemscape-03-component-details.png?shot';
 import systemscapeBreakMode from '../assets/systemscape/systemscape-04-break-mode.png?shot';
 import systemscapeCloseUp from '../assets/systemscape/systemscape-05-containers-close-up.png?shot';
+import systemscapeCloseUpTall from '../assets/systemscape/systemscape-06-containers-close-up-tall.png?shot';
 /* Not a screenshot: the owner's Excalidraw drawing of the system, exported once as a
    static SVG with its handwriting font embedded and a white background, so it renders the
    same everywhere and opens full-size on its own. The editable scene sits beside it;
@@ -104,7 +105,9 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    page still opens on. `tile.homeImage` is a second screenshot for the home page's tile,
    for a product whose own `image` the home page already shows in the case study under
    the tiles, and `tile.studyAnchor` is the corner that case study's wider picture keeps
-   where it is not the tile's. */
+   where it is not the tile's. `tile.tallImage` is a screenshot for the home page's first
+   row from 1200px, where a tile's screenshot is taller than it is wide and would
+   otherwise show only the middle of a wide capture; it keeps the tile's anchor. */
 const allProducts = [
   {
     name: 'Oasis Race Control',
@@ -1197,12 +1200,16 @@ const allProducts = [
     scopeHeading: 'What the public repository does today',
     /* At a tile's width the whole window leaves the map's boxes too small to read a
        name. So the tiles draw a close-up of the same map at the Containers level, in the
-       app's dark theme: a part of the canvas that holds no button, hint or panel. */
+       app's dark theme: a part of the canvas that holds no button, hint or panel. The
+       tall picture is the same view at the same zoom, cut higher and a little lower, so
+       the home page's tall tile is filled with boxes and takes in the one below. Both
+       end just under a box, which is why both hold on to their foot. */
     tile: {
       line: 'A public GitHub repo drawn as a three-level map, every box linked to its files.',
       short: 'A public GitHub repo drawn as a three-level architecture map.',
       stack: ['Next.js 16', 'web-tree-sitter'],
       image: systemscapeCloseUp,
+      tallImage: systemscapeCloseUpTall,
       anchor: 'center bottom',
     },
     oneLiner:
