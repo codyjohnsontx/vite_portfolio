@@ -1,5 +1,5 @@
 /* Order follows the resume: the freelance engineering work first, then the two
-   roles that ran alongside it. Only company, role, dates, summary and tags
+   roles that ran alongside it. Only company, role, dates and summary
    render (HomePage.jsx); `evidence` is kept as the resume's own bullets. */
 export const experience = [
   {
@@ -22,7 +22,6 @@ export const experience = [
       'Developed volunteer automation tools for the Humane Society of New Braunfels Area to streamline administrative workflows, maintain animal records, and correct historical data within the organization’s existing management platform.',
       'Implemented data validation, application logging, and error handling to improve reliability and support troubleshooting of automated processes.',
     ],
-    tags: ['C#/.NET 8', 'TypeScript', 'Next.js', 'PostgreSQL', 'Selenium'],
   },
   {
     company: 'CTX Motoworks',
@@ -36,7 +35,6 @@ export const experience = [
       'Built AI-assisted workflows that analyze customer conversations, generate summaries, recommend next actions, and prioritize follow-up work.',
       'Worked directly with dealership staff to identify operational problems, gather requirements, and implement process improvements.',
     ],
-    tags: ['Next.js', 'PostgreSQL', 'Twilio', 'OpenAI'],
   },
   {
     company: 'Lambda Curry',
@@ -50,6 +48,5 @@ export const experience = [
       'Participated in application design, defect investigation, regression testing, and release validation.',
       'Defined requirements and success measures for a checkout redesign that contributed to a 12% first-week sales increase.',
     ],
-    tags: ['Requirements', 'Defect investigation', 'Release validation'],
   },
 ];

@@ -430,8 +430,8 @@ main,
 }
 
 /* The home page and the product wall end on their own tiles, so they close on
-   one quiet row instead of the full footer: the same roles line, the same
-   index, no second headline under the wall. */
+   one quiet row instead of the full footer: the same index, starting on the
+   wall's left edge, and no second headline under the wall. */
 .site-footer--compact {
   margin-top: 0;
   padding: 0 0 40px;
@@ -442,11 +442,6 @@ main,
   max-width: var(--shell);
   margin-inline: auto;
   padding-inline: var(--wall-gutter);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 28px;
 }
 .site-footer__strip ul {
   display: flex;
