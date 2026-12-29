@@ -18,7 +18,6 @@ import { productAnalyses } from './content/productAnalyses';
 import {
   allProducts,
   flagshipProducts,
-  homeProducts,
   homeRows,
   olderProducts,
   products,
@@ -265,7 +264,7 @@ describe('portfolio routes and metadata', () => {
 
     wall.unmount();
     renderApp('/');
-    homeProducts.forEach((product) => {
+    homeRows.flat().forEach((product) => {
       const tile = tileFor(`/products/${product.slug}`);
       expect(within(tile).getAllByRole('link').length).toBe(1);
       expect(
@@ -352,7 +351,6 @@ describe('portfolio routes and metadata', () => {
       ['track-tuner', 'dragonglass', 'diaz-on-demand'],
     ];
     expect(homeRows.map((row) => row.map((p) => p.slug))).toEqual(homeOrder);
-    expect(homeProducts.map((p) => p.slug)).toEqual(homeOrder.flat());
 
     const wall = renderApp('/products');
     expect(

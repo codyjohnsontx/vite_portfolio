@@ -2652,7 +2652,6 @@ const HOME_ROWS = [
 export const homeRows = HOME_ROWS.map((row) =>
   row.map((slug) => flagshipProducts.find((product) => product.slug === slug)).filter(Boolean),
 );
-export const homeProducts = homeRows.flat();
 
 /* Every listed product that is not featured: the plain list under the wall. */
 export const olderProducts = listedProducts.filter(
