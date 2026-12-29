@@ -5,6 +5,8 @@ import dmaCoaches1440 from '../assets/diaz-martial-arts/design-coaches-1440.jpg?
 import dmaHeroBefore1440 from '../assets/diaz-martial-arts/design-hero-before-2026-08-1440.jpg?shot';
 import dmaWhyBefore390 from '../assets/diaz-martial-arts/design-why-before-2026-11-390.jpg?shot';
 import dmaWhyAfter390 from '../assets/diaz-martial-arts/design-why-after-390.jpg?shot';
+import moonfinDetailBefore from '../assets/moonfin-offline-progress/detail-before.png?shot';
+import moonfinDetailAfter from '../assets/moonfin-offline-progress/detail-after.png?shot';
 
 /* `subjects` is what this study is about: a product slug from projects.js or an
    engagement slug from engagements.js. It is the only link between a piece of
@@ -19,6 +21,84 @@ export const caseStudies = [
   // not fit: a shorter `company`, `role` or `title`, and `line`, which restates
   // `featuredOutcome` (and for one study its deck) shorter. It may drop detail
   // but must never say more than the fields it is cut from.
+  {
+    slug: 'moonfin-offline-progress',
+    // Empty on purpose, like the firstmate study further down: these are
+    // fixes to someone else's open-source project, not one of the products,
+    // so the page has no Related block.
+    subjects: [],
+    // Listed on /notes and open at its own URL, but not drawn on the home
+    // page, whose case study rows are a drawn layout of seven. Set this to
+    // true, or delete the line, to give the study a home page tile.
+    home: false,
+    company: 'Moonfin-Client/Moonfin-Core',
+    timeframe: 'Open-source contribution, September to November 2026',
+    // Same shape as the firstmate study: no `tagline`, `team`, `challenge` or
+    // `impactHighlights`, so the page goes from the title straight to the
+    // numbered sections, and `deck` is the line the /notes row prints. `role`
+    // and `featuredOutcome` are what a home page tile would print; nothing
+    // draws them while `home` is false.
+    role: 'Contributor',
+    title: 'The sync that ran too early',
+    deck: 'Moonfin lost your place in a downloaded film if you closed the app and opened it again with the network back. The sync that should have saved it ran once, before sign-in had finished.',
+    featuredOutcome:
+      'Offline progress now reaches the server when the app is opened with the network already up.',
+    /* Both shots are the item detail screen on an iPhone simulator at 3x,
+       cropped to the top 582 points, after the same steps on the build
+       before the fix and on the fix. The film is a ten-minute test clip. */
+    figures: [
+      {
+        after: 'goal',
+        caption:
+          'The same steps on the build before the fix and on the fix: watch a download with the server off, close the app, bring the server back, open the app. The download had been played to 3:23 in the first run and to 4:12 in the second.',
+        shots: [
+          {
+            source: moonfinDetailBefore,
+            alt: 'Before: the detail screen of a ten-minute test film in Moonfin, with a button reading Resume from 1m.',
+            width: 402,
+            height: 582,
+            label: 'Before',
+          },
+          {
+            source: moonfinDetailAfter,
+            alt: 'After: the same detail screen, with the button reading Resume from 4m.',
+            width: 402,
+            height: 582,
+            label: 'After',
+          },
+        ],
+      },
+    ],
+    sections: {
+      context:
+        "Moonfin is an open-source client for Jellyfin media servers that runs on phones, TVs, desktops and the web. It can download a film and play it with no network. When the server is reachable again it reconciles the two positions by a rule the project already had: the furthest progress wins. I don't maintain Moonfin. I picked up a bug report from someone who uses it, and everything below was merged by the people who do maintain it.",
+      problem:
+        "The report was short. Watch a download with no network, close the app completely, reconnect, open the app, and your progress is back at whatever the server last had. I reproduced it on an iPhone simulator against a Jellyfin server. The download had been played to 3:23, the item offered Resume from 1m, and pressing Resume saved 1:08 over the offline position. The rule was fine. It wasn't running. The sync only started when the app saw the server go from unreachable to reachable, and on a cold start with the network already up that moment never comes. The app tried once at launch, before sign-in had produced a server client, found nothing to sync with and returned silently. In a debug build the client registered about 1.4 seconds later, and nothing tried again.",
+      goal:
+        "Run the sync the project already had at the first moment it can work, which is when a server client is signed in. Same rule, same order. The reporter's steps should end with the server holding the offline position.",
+      decisions: [
+        'The smallest fix was to remember the dropped launch attempt and replay it once the session was ready. I had that working first and said so on the issue. But it only helps a sign-in that passes through the startup screen, and the login screen, Quick Connect, a server switch and a deep link never do.',
+        "So the trigger went into the one function every sign-in ends in. That choice turned up a second bug. The sync wasn't scoped to a server, and Jellyfin answers a stop report for an item it doesn't have with success. With downloads from two servers, a sync while signed into B pushed A's progress to B and marked it synced, and A never got it. A sync at every sign-in would do that on every server switch, so scoping it to the active server went into the same pull request.",
+        'The third piece is a guard. Sign-in, the launch check and a network change can all ask for the sync within a second of each other, so it now runs one at a time, and a server that signs in during a run gets its own run afterwards.',
+      ],
+      tradeoffs: [
+        "I tested it on iOS only. The change is in shared code, so the pull request says that plainly and covers Android's different startup with a unit test.",
+        'For a second or two after launch the screen still shows the older position, until the sync lands. I listed that in the pull request with the other open questions I had found, for the maintainers to decide, and kept the fix to the bug that was reported.',
+      ],
+      execution: [
+        'Fourteen unit tests, the first on this path. They run the real sync and connectivity code against a fake server that answers the way Jellyfin does. With each part of the fix taken out on purpose, the matching tests fail.',
+        "Then the real app, with positions read from the server's API and the app's own database at every step instead of from the screen. On the reporter's steps the server had the offline 4:12 two seconds after launch. Across repeated cold starts the fix pushed the offline progress 6 times out of 6, and the build before it 0 out of 6. With two servers, each one received only its own progress.",
+      ],
+      outcomes: [
+        'Offline progress now reaches the server when the app is opened with the network already up, and after a sign-in from the login screen or Quick Connect. Before, it only did when the connection came back while the app was open.',
+        'Source of record: https://github.com/Moonfin-Client/Moonfin-Core/pull/1621 - merged 2026-09-27, authored by codyjohnsontx, 668 lines added, 558 of them the test file. It closed the report it started from: https://github.com/Moonfin-Client/Moonfin-Core/issues/1603',
+        'Three smaller fixes followed in November, all in how the app shows and changes artwork. A maintainer trimmed each of them before merging it, and the lines below describe what was merged.',
+        "https://github.com/Moonfin-Client/Moonfin-Core/pull/2406 - merged 2026-11-25. A playlist keeps its own backdrop once its tracks load, where it used to switch to the first track's cover.",
+        'https://github.com/Moonfin-Client/Moonfin-Core/pull/2425 - merged 2026-11-26. A backdrop set in the Change Artwork dialog shows on the detail page without reopening the item, however the dialog was closed.',
+        'https://github.com/Moonfin-Client/Moonfin-Core/pull/2503 - merged 2026-11-28. Clear All in that dialog removes every image, including when it is confirmed while the item is still loading.',
+      ],
+    },
+  },
   {
     slug: 'diaz-martial-arts-design',
     subjects: ['diaz-martial-arts'],
@@ -594,7 +674,9 @@ export function getCaseStudyTile(study) {
 /* The home page is a drawn layout: one study leads as the wide tile with a
    screenshot beside it, and the rest follow in the order they were drawn. A
    study missing from this list is appended, so a new case study shows up on
-   the home page before anyone decides where it belongs. */
+   the home page before anyone decides where it belongs. The one way to keep
+   a study off the home page is `home: false` on its record; it stays on
+   /notes and at its own URL. */
 const HOME_ORDER = [
   'track-tuner-atomic-save',
   'diaz-deploy-gate',
@@ -605,7 +687,9 @@ const HOME_ORDER = [
   'lambda-curry-scope-monitoring',
 ];
 
+const onHomePage = caseStudies.filter((study) => study.home !== false);
+
 export const homeCaseStudies = [
-  ...HOME_ORDER.map((slug) => caseStudies.find((study) => study.slug === slug)).filter(Boolean),
-  ...caseStudies.filter((study) => !HOME_ORDER.includes(study.slug)),
+  ...HOME_ORDER.map((slug) => onHomePage.find((study) => study.slug === slug)).filter(Boolean),
+  ...onHomePage.filter((study) => !HOME_ORDER.includes(study.slug)),
 ];
