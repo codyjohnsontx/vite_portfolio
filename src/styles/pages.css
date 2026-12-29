@@ -560,12 +560,12 @@
 
 /* Leading is overridden here rather than on the shared .display rule. Both hero
    lines render italic, and italic Source Serif 4 drops the "g" of "Ambiguous"
-   0.26em below the baseline - at .display's 0.87 that leaves only 0.05em between
-   it and the tittle of the "i" in "shipped" sitting directly beneath, which reads
-   as one smudged mark at display size. 0.92 doubles the clearance to 0.10em and
-   is still tighter than every other heading on the site. The .display headings
-   elsewhere are upright and mostly single-line, so they never collide - leave
-   that rule alone. */
+   0.26em below the baseline - at 0.87, which .display used to be, that leaves
+   only 0.05em between it and the tittle of the "i" in "shipped" sitting directly
+   beneath, which reads as one smudged mark at display size. 0.92 doubles the
+   clearance to 0.10em. .display itself is 1.03 now, set for the headings that
+   wrap (its comment in signal.css says why); the hero keeps its own tighter
+   0.92 on purpose. */
 .hero__title {
   /* 168px in the tile as drawn (1360px wide, 1280px inside its padding),
      scaled with the tile */
