@@ -11,7 +11,7 @@ import AuroraField from '../webgl/AuroraField';
    file that fits. Below 1200px every tile is half the window or all of it. */
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 const SIZES = {
-  lead: `${NARROW}, 760px`,
+  lead: '(max-width: 1199px) 92vw, 760px',
   three: `${NARROW}, 420px`,
   last: `${NARROW}, 540px`,
 };
