@@ -4,8 +4,6 @@ import { profile } from '../content/profile';
 import { flagshipProducts } from '../content/projects';
 import { useKineticText, useMagnetic } from '../motion/hooks';
 
-const ROLES_LINE = 'Open to business analyst and software engineering roles';
-
 const INDEX = [
   { to: '/', label: 'Home' },
   { to: '/products', label: 'Work' },
@@ -15,13 +13,12 @@ const INDEX = [
 const EMAIL = profile.contactLinks.find((link) => link.href.startsWith('mailto:'));
 
 /* The home page and the product wall close on their own tiles, the contact
-   tile among them, so under them the footer is one row: the roles line, the
-   index, the place. */
+   tile among them, so under them the footer is one row: the index, on the
+   wall's own left edge. */
 function CompactFooter() {
   return (
     <footer className="site-footer site-footer--compact">
       <div className="site-footer__strip">
-        <span className="mono">{ROLES_LINE}</span>
         <ul>
           {INDEX.map((item) => (
             <li key={item.to}>
@@ -29,7 +26,6 @@ function CompactFooter() {
             </li>
           ))}
         </ul>
-        <span className="mono">© {new Date().getFullYear()} Cody Johnson · Austin, Texas</span>
       </div>
     </footer>
   );
@@ -51,7 +47,6 @@ function FullFooter() {
     <footer className="site-footer">
       <div className="shell">
         <div className="site-footer__cta">
-          <span className="mono">{ROLES_LINE}</span>
           <h2 className="display site-footer__headline" ref={ctaRef} style={{ opacity: 0 }}>
             Let&rsquo;s build
           </h2>
@@ -112,7 +107,6 @@ function FullFooter() {
         </div>
 
         <div className="site-footer__base">
-          <span className="mono">© {new Date().getFullYear()} Cody Johnson</span>
           <span className="mono">Built with React, GSAP &amp; WebGL</span>
         </div>
       </div>

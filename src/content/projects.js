@@ -1232,7 +1232,7 @@ const allProducts = [
       'Lint, tests and a production build on every pull request and every push to main in GitHub Actions',
     ],
     evidenceSignal:
-      'Checked against the public repository at commit f5b9701 (2026-12-21) and the CI run of that commit: 911 tests, all passing. No usage figures are claimed.',
+      'Checked against the public repository at commit f5b9701 (2026-12-21) and the CI run of that commit: 911 tests, all passing.',
     nextStep:
       'Read routes and database schemas as facts. A map would then show what an app serves and stores as well as what it imports. Both are in the repository’s build plan and are not built yet.',
     standaloneMockStatus: 'planned',

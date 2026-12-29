@@ -704,13 +704,49 @@ describe('portfolio routes and metadata', () => {
     expect(screen.getByRole('heading', { name: /^Notes\.$/ })).toBeTruthy();
   });
 
-  it('shows the open-to-roles line in the footer', () => {
+  /* The availability line and the copyright line are gone from both footers,
+     so each is pinned by what is left in it rather than by the old words. */
+  it('closes the wall pages on the index links and nothing else', () => {
     renderApp('/');
 
     const footer = screen.getByRole('contentinfo');
+    expect([...footer.querySelectorAll('a')].map((link) => link.textContent)).toEqual([
+      'Home',
+      'Work',
+      'Notes',
+    ]);
+    expect(footer.textContent).toBe('HomeWorkNotes');
+  });
+
+  it('keeps the full footer to its headline, mail link, columns and build line', () => {
+    renderApp('/notes');
+
+    const footer = screen.getByRole('contentinfo');
+    const cta = footer.querySelector('.site-footer__cta');
+    expect([...cta.children].map((node) => node.tagName)).toEqual(['H2', 'A']);
     expect(
-      within(footer).getByText('Open to business analyst and software engineering roles'),
-    ).toBeTruthy();
+      [...footer.querySelectorAll('.site-footer__grid > div > .mono')].map((label) => label.textContent),
+    ).toEqual(['Index', 'Active builds', 'Elsewhere', 'Based in']);
+    expect(footer.querySelector('.site-footer__base').textContent).toBe(
+      'Built with React, GSAP & WebGL',
+    );
+  });
+
+  /* The experience tags are gone: a row is its dates, company, role and
+     summary. */
+  it('draws each experience row without a tag list', () => {
+    renderApp('/');
+
+    const rows = [...document.querySelectorAll('.xp__row')];
+    expect(rows).toHaveLength(3);
+    rows.forEach((row) => {
+      expect(row.querySelector('ul')).toBeNull();
+      expect([...row.querySelector('.xp__what').children].map((node) => node.tagName)).toEqual([
+        'H3',
+        'P',
+        'P',
+      ]);
+    });
   });
 
   /* Every route names itself in the browser tab, and the home page keeps the

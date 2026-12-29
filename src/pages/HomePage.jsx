@@ -264,11 +264,6 @@ function Experience() {
                   <h3 className="xp__company">{job.company}</h3>
                   <p className="tile__kicker">{job.role}</p>
                   <p className="tile__body">{job.summary}</p>
-                  <ul className="xp__tags">
-                    {job.tags.map((tag) => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
                 </div>
               </li>
             ))}
