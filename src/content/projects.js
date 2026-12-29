@@ -2436,8 +2436,7 @@ export const flagshipProducts = listedProducts.filter(
 
 /* The product wall is a drawn layout, not a list: its first tile is the large one beside
    the page's headline. So the wall has its own order, separate from the owner's featured
-   order above. A featured product missing from this list is drawn after the ones on it,
-   so adding a product cannot leave it off the wall. */
+   order above. */
 const WALL_ORDER = [
   'oasis-race-control',
   'ctx-chat',
@@ -2448,12 +2447,9 @@ const WALL_ORDER = [
   'diaz-martial-arts',
 ];
 
-export const wallProducts = [
-  ...WALL_ORDER.map((slug) => flagshipProducts.find((product) => product.slug === slug)).filter(
-    Boolean,
-  ),
-  ...flagshipProducts.filter((product) => !WALL_ORDER.includes(product.slug)),
-];
+export const wallProducts = WALL_ORDER.map((slug) =>
+  flagshipProducts.find((product) => product.slug === slug),
+).filter(Boolean);
 
 /* The three tiles the home page shows beside its link to the wall. */
 const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'shelter-flow'];

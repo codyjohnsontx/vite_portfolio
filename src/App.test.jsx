@@ -343,6 +343,12 @@ describe('portfolio routes and metadata', () => {
     expect(
       [...document.querySelectorAll('main a.tile__link')].map((link) => link.getAttribute('href')),
     ).toEqual(wallOrder.map((slug) => `/products/${slug}`));
+    // one beside the headline, then three, then three
+    expect(
+      [...document.querySelectorAll('main .products-wall > .wall__row')].map(
+        (row) => row.querySelectorAll('a.tile__link').length,
+      ),
+    ).toEqual([1, 3, 3]);
 
     wall.unmount();
     renderApp('/');
