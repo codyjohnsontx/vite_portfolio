@@ -434,8 +434,7 @@ describe('portfolio routes and metadata', () => {
     const dragonglass = products.find((product) => product.slug === 'dragonglass');
     expect(dragonglass.tile.line).toMatch(/in development/);
     expect(dragonglass.tile.short).toMatch(/in development/);
-    expect(dragonglass.oneLiner).toMatch(/in development/);
-    expect(dragonglass.oneLiner).toMatch(/not yet in the community plugin directory/);
+    expect(dragonglass.oneLiner).toMatch(/MIT licensed and in development\.$/);
     expect(dragonglass.liveUrl).toBeUndefined();
 
     renderApp('/products/dragonglass');

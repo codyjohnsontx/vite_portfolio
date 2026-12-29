@@ -1308,7 +1308,7 @@ const allProducts = [
   },
   /* Sits where the owner's ordered list puts it, after Systemscape, and is still off
      the wall and the footer: its page and its row in the older work list show. It has
-     no release and is installed by hand, which the tile and the one-liner both say.
+     no release, so the tile and the one-liner both say it is in development.
      The screenshots are the plugin built from its repository in early November 2026
      and run in a throwaway Obsidian vault of made-up notes against a local Ollama
      model; every chat reply in them is the model's real output. */
@@ -1332,7 +1332,7 @@ const allProducts = [
       anchor: 'right top',
     },
     oneLiner:
-      'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed and in development: not yet in the community plugin directory, so it is installed by hand.',
+      'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed and in development.',
     audience:
       'Obsidian users who want an AI assistant inside their vault without a subscription, an account, or their notes leaving the machine unless they choose a cloud provider.',
     jtbd:
@@ -1363,7 +1363,7 @@ const allProducts = [
       'Get it into the community plugin directory. Further down the roadmap is what the vault still lacks: Canvas and Bases, and optional semantic retrieval alongside the keyword search.',
     visualAssets: {
       note:
-        'Screenshots of the plugin built from its repository in early November 2026 and running in Obsidian 1.14 on a demo vault of made-up notes, with a local Ollama model (qwen3:8b). The answers and the proposed edit are the model’s real output. The sidebar has since gained a Check lore button beside Send.',
+        'Screenshots of the plugin built from its repository in early November 2026 and running in Obsidian 1.14 on a demo vault of made-up notes, with a local Ollama model (qwen3:8b). The answers and the proposed edit are the model’s real output.',
       items: [
         {
           label: 'Vault answer',
