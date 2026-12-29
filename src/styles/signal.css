@@ -232,7 +232,7 @@ button {
 .display {
   font-size: clamp(3.4rem, 11.5vw, 12.5rem);
   /* Set for the headings that wrap. At 0.87 a descender on one line ran into
-     the ascender or capital beneath it on six pages, by up to 0.14em ("g" over
+     the ascender or capital beneath it on several pages, by up to 0.14em ("g" over
      "h"). 1.03 is the tightest leading that leaves a clear pixel row between
      every pair of lines from 320px to 1920px on a standard-density screen; at
      1.02 the worst pair still touches at some widths. Re-measure the wrapped
