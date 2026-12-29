@@ -7,7 +7,7 @@
   background-size: 24px 24px;
   font-family: Arial, Helvetica, sans-serif;
   color: #2b2b2b;
-  /* The site TopBar is fixed and 80px tall, so the backbar starts below it. */
+  /* The backbar starts below the 80px strip painted behind the fixed TopBar. */
   padding: 96px 0 90px;
 }
 

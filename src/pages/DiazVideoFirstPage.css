@@ -6,7 +6,7 @@
   background: #08090b;
   color: #f3f0e8;
   font-family: 'Barlow', system-ui, -apple-system, sans-serif;
-  /* The site TopBar is fixed and 80px tall, so the backbar starts below it. */
+  /* The backbar starts below the 80px strip painted behind the fixed TopBar. */
   padding: 96px clamp(18px, 5vw, 72px) 120px;
 }
 
@@ -20,7 +20,7 @@
    `main` sits below the bar's stacking context, so a fixed strip declared here
    lands behind the bar rather than over it, and painting it with --void keeps
    the pairing the shell already ships in both themes. In dark theme --void and
-   this page's background are the same colour, so nothing shows. */
+   this page's background are both near-black, so the strip barely shows. */
 .dvb-page::before {
   content: '';
   position: fixed;

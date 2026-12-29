@@ -1,9 +1,9 @@
-import PropTypes from 'prop-types';
 import { useEffect, useRef } from 'react';
 import { FRAG, VERT } from './auroraShaders';
 
-/* Reads the aurora colour stops off CSS custom properties so the theme
-   toggle drives the shader too - one source of truth for the palette. */
+/* Reads the aurora colour stops off CSS custom properties, so the palette has
+   one home (signal.css) and a theme could restyle the field without touching
+   the shader. */
 function readStops() {
   const cs = getComputedStyle(document.documentElement);
   const triple = (name, fallback) => {
@@ -11,12 +11,12 @@ function readStops() {
     const parts = raw.split(/\s+/).map(Number);
     return parts.length === 3 && parts.every((n) => Number.isFinite(n)) ? parts : fallback;
   };
-  return {
-    a: triple('--aurora-a', [0.36, 0.26, 0.72]),
-    b: triple('--aurora-b', [0.12, 0.1, 0.3]),
-    c: triple('--aurora-c', [0.86, 0.52, 0.34]),
-    lift: Number(cs.getPropertyValue('--aurora-lift')) || 0,
-  };
+  return [
+    triple('--aurora-1', [0.102, 0.075, 0.247]),
+    triple('--aurora-2', [0.353, 0.247, 0.69]),
+    triple('--aurora-3', [0.765, 0.396, 0.255]),
+    triple('--aurora-4', [0.043, 0.039, 0.071]),
+  ];
 }
 
 function compile(gl, type, src) {
@@ -31,20 +31,20 @@ function compile(gl, type, src) {
   return sh;
 }
 
-const lerp = (a, b, t) => a + (b - a) * t;
+/* Where along the lower-left to upper-right diagonal (0 to 1) the shader's
+   brightness ceiling starts and finishes lifting. It is read off the
+   `--aurora-open` custom property because how much of a tile its copy leaves
+   free depends on the layout, and the breakpoints live in the stylesheet. */
+const CLOSED = [2, 3];
+function readOpen(el) {
+  const parts = getComputedStyle(el).getPropertyValue('--aurora-open').trim().split(/\s+/).map(Number);
+  return parts.length === 2 && parts.every((n) => Number.isFinite(n)) ? parts : CLOSED;
+}
 
-export default function AuroraField({ intensity = 1 }) {
+/* The field fills whatever positioned box it is put in; the hero tiles give it
+   one. */
+export default function AuroraField() {
   const canvasRef = useRef(null);
-  const intensityRef = useRef(intensity);
-  // set by the render loop below so prop changes can wake a stopped loop
-  const wakeRef = useRef(null);
-
-  /* Writing a ref during render is a side effect that can run for renders
-     that never commit, so the sync happens here instead. */
-  useEffect(() => {
-    intensityRef.current = intensity;
-    wakeRef.current?.();
-  }, [intensity]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -103,41 +103,37 @@ export default function AuroraField({ intensity = 1 }) {
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
     const u = {};
-    [
-      'uRes', 'uTime', 'uPointer', 'uPointerVel', 'uDrag',
-      'uColorA', 'uColorB', 'uColorC', 'uLift', 'uIntensity', 'uScroll',
-    ].forEach((n) => {
+    ['uRes', 'uTime', 'uColor1', 'uColor2', 'uColor3', 'uColor4', 'uOpen'].forEach((n) => {
       u[n] = gl.getUniformLocation(program, n);
     });
 
-    // ---- interaction state ----
-    const target = { x: 0, y: 0 };
-    const smooth = { x: 0, y: 0 };
-    const drag = { x: 0, y: 0 };
-    const dragVel = { x: 0, y: 0 };
-    let dragging = false;
-    let last = { x: 0, y: 0 };
-    let vel = 0;
-    let velTarget = 0;
     let stops = readStops();
-    let fade = 0;
-    let scroll = 0;
-    let heroFalloff = 1;
+    let open = CLOSED;
     let raf = 0;
-    let visible = true;
+    let visible = !document.hidden;
+    let onScreen = true;
     let width = 0;
     let height = 0;
 
     const dpr = () => Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.6);
 
-    /* Under reduced motion the loop stops once the field has settled, so
-       anything that changes what should be on screen has to ask for a
-       single repaint. A no-op while the loop is already running. */
+    /* Under reduced motion the loop stops after one frame, and it also stops
+       while the tab is hidden or the tile is scrolled away, so anything that
+       changes what should be on screen has to ask for a repaint. A no-op
+       while the loop is already running. */
     const requestFrame = () => {
-      if (!raf && visible) raf = requestAnimationFrame(frame);
+      if (!raf && visible && onScreen) raf = requestAnimationFrame(frame);
     };
 
     const resize = () => {
+      /* The stylesheet moves the open range at a breakpoint, and the tile can
+         cross one without its backing store changing size, so a new range
+         asks for a repaint itself. */
+      const next = readOpen(canvas);
+      if (next[0] !== open[0] || next[1] !== open[1]) {
+        open = next;
+        requestFrame();
+      }
       const r = dpr();
       const w = Math.round(canvas.clientWidth * r);
       const h = Math.round(canvas.clientHeight * r);
@@ -151,54 +147,13 @@ export default function AuroraField({ intensity = 1 }) {
       requestFrame();
     };
 
-    const toField = (clientX, clientY) => {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.height) return { x: 0, y: 0 };
-      return {
-        x: ((clientX - rect.left) * 2 - rect.width) / rect.height,
-        y: -(((clientY - rect.top) * 2 - rect.height) / rect.height),
-      };
-    };
-
-    const onPointerMove = (e) => {
-      const p = toField(e.clientX, e.clientY);
-      const dx = p.x - target.x;
-      const dy = p.y - target.y;
-      velTarget = Math.min(Math.hypot(dx, dy) * 5, 1);
-      target.x = p.x;
-      target.y = p.y;
-      if (dragging) {
-        dragVel.x += (e.clientX - last.x) * 0.0011;
-        dragVel.y -= (e.clientY - last.y) * 0.0011;
-        last = { x: e.clientX, y: e.clientY };
-      }
-    };
-
-    const onPointerDown = (e) => {
-      dragging = true;
-      last = { x: e.clientX, y: e.clientY };
-    };
-    const onPointerUp = () => {
-      dragging = false;
-    };
-
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      scroll = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-      // The field is a hero device. Once the reader is into the content it
-      // recedes to a dim wash so type stays legible on top of it.
-      const past = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1);
-      heroFalloff = 1 - 0.8 * (past * past * (3 - 2 * past));
-      requestFrame();
-    };
-
     const onVisibility = () => {
       visible = !document.hidden;
       requestFrame();
     };
 
-    // theme flips rewrite the CSS custom properties; re-read them, then ask
-    // for a repaint so a stopped reduced-motion loop picks up the new palette
+    // a theme flip may rewrite the CSS custom properties; re-read them, then
+    // ask for a repaint so a stopped reduced-motion loop picks up the palette
     const themeObserver = new MutationObserver(() => {
       stops = readStops();
       requestFrame();
@@ -219,53 +174,38 @@ export default function AuroraField({ intensity = 1 }) {
       window.addEventListener('resize', resize);
     }
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
+    /* The field is one tile, not the page, so there is nothing to draw once it
+       has scrolled away. Without IntersectionObserver it simply keeps drawing. */
+    let io = null;
+    if (typeof IntersectionObserver === 'function') {
+      io = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        requestFrame();
+      });
+      io.observe(canvas);
+    }
+
     document.addEventListener('visibilitychange', onVisibility);
 
     resize();
-    onScroll();
 
     const start = performance.now();
 
     function frame(now) {
       raf = 0;
-      if (!visible) return;
+      if (!visible || !onScreen) return;
 
-      const t = (now - start) / 1000;
-
-      smooth.x = lerp(smooth.x, target.x, 0.055);
-      smooth.y = lerp(smooth.y, target.y, 0.055);
-      velTarget *= 0.94;
-      vel = lerp(vel, velTarget, 0.1);
-
-      // drag inertia: velocity decays, offset springs back to centre
-      drag.x += dragVel.x;
-      drag.y += dragVel.y;
-      dragVel.x *= 0.92;
-      dragVel.y *= 0.92;
-      drag.x *= 0.975;
-      drag.y *= 0.975;
-
-      // reduced motion gets no easing, so a single woken frame lands exactly
-      // where it should instead of creeping toward it
-      const targetFade = intensityRef.current * heroFalloff;
-      fade = reduce ? targetFade : lerp(fade, targetFade, 0.06);
+      /* Time zero is the frame the design was drawn with, so it is where the
+         loop starts and the one frame a reduced-motion visitor gets. */
+      const t = reduce ? 0 : (now - start) / 1000;
 
       gl.uniform2f(u.uRes, width, height);
-      gl.uniform1f(u.uTime, reduce ? 0 : t);
-      gl.uniform2f(u.uPointer, smooth.x, smooth.y);
-      gl.uniform1f(u.uPointerVel, reduce ? 0 : vel);
-      gl.uniform2f(u.uDrag, drag.x, drag.y);
-      gl.uniform3fv(u.uColorA, stops.a);
-      gl.uniform3fv(u.uColorB, stops.b);
-      gl.uniform3fv(u.uColorC, stops.c);
-      gl.uniform1f(u.uLift, stops.lift);
-      gl.uniform1f(u.uIntensity, fade);
-      gl.uniform1f(u.uScroll, scroll);
+      gl.uniform1f(u.uTime, t);
+      gl.uniform3fv(u.uColor1, stops[0]);
+      gl.uniform3fv(u.uColor2, stops[1]);
+      gl.uniform3fv(u.uColor3, stops[2]);
+      gl.uniform3fv(u.uColor4, stops[3]);
+      gl.uniform2f(u.uOpen, open[0], open[1]);
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -274,25 +214,19 @@ export default function AuroraField({ intensity = 1 }) {
       raf = requestAnimationFrame(frame);
     }
 
-    wakeRef.current = requestFrame;
     /* Start through requestFrame, not a bare requestAnimationFrame: the
-       resize()/onScroll() calls above may already have queued one, and
-       overwriting `raf` here would orphan it. An orphan survives cleanup and
-       then runs against the *next* mount's program, which WebGL rejects as
-       "location is not from the associated program". */
+       resize() call above may already have queued one, and overwriting `raf`
+       here would orphan it. An orphan survives cleanup and then runs against
+       the *next* mount's program, which WebGL rejects as "location is not
+       from the associated program". */
     requestFrame();
 
     return () => {
-      wakeRef.current = null;
       if (raf) cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
       else window.removeEventListener('resize', resize);
+      if (io) io.disconnect();
       themeObserver.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       gl.deleteProgram(program);
       gl.deleteBuffer(buf);
@@ -308,7 +242,3 @@ export default function AuroraField({ intensity = 1 }) {
     </div>
   );
 }
-
-AuroraField.propTypes = {
-  intensity: PropTypes.number,
-};
