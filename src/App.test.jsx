@@ -616,6 +616,35 @@ describe('portfolio routes and metadata', () => {
     ).toBe(dragonglass.image);
   });
 
+  /* The whole Systemscape window leaves the map's boxes too small to read at
+     a tile's width, so both tiles draw a close-up of the map and the page
+     still opens on the whole window. */
+  it('draws the Systemscape tiles from a close-up of the map its page opens on', () => {
+    const systemscape = products.find((product) => product.slug === 'systemscape');
+    expect(systemscape.tile.image).toBeTruthy();
+    expect(systemscape.tile.image).not.toBe(systemscape.image);
+    expect(systemscape.visualAssets.items.map((item) => item.src)).not.toContain(
+      systemscape.tile.image,
+    );
+
+    const wall = renderApp('/products');
+    const wallShot = tileFor('/products/systemscape').querySelector('img');
+    expect(wallShot.getAttribute('srcset')).toBe(systemscape.tile.image);
+    expect(wallShot.style.objectPosition).toBe(systemscape.tile.anchor);
+    wall.unmount();
+
+    const home = renderApp('/');
+    const homeShot = tileFor('/products/systemscape').querySelector('img');
+    expect(homeShot.getAttribute('srcset')).toBe(systemscape.tile.image);
+    expect(homeShot.style.objectPosition).toBe(systemscape.tile.anchor);
+    home.unmount();
+
+    renderApp('/products/systemscape');
+    expect(
+      screen.getAllByRole('img', { name: 'Systemscape' })[0].getAttribute('srcset'),
+    ).toBe(systemscape.image);
+  });
+
   it('does not expose Overlap on primary public product surfaces', () => {
     const firstRender = renderApp('/');
     expect(screen.queryByRole('heading', { name: 'Overlap' })).toBeNull();

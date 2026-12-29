@@ -63,6 +63,7 @@ import systemscapeContainers from '../assets/systemscape/systemscape-01-containe
 import systemscapeSystem from '../assets/systemscape/systemscape-02-system.png?shot';
 import systemscapeComponentDetails from '../assets/systemscape/systemscape-03-component-details.png?shot';
 import systemscapeBreakMode from '../assets/systemscape/systemscape-04-break-mode.png?shot';
+import systemscapeCloseUp from '../assets/systemscape/systemscape-05-containers-close-up.png?shot';
 /* Not a screenshot: the owner's Excalidraw drawing of the system, exported once as a
    static SVG with its handwriting font embedded and a white background, so it renders the
    same everywhere and opens full-size on its own. The editable scene sits beside it;
@@ -1194,11 +1195,15 @@ const allProducts = [
     ],
     scopeLabel: 'What is built',
     scopeHeading: 'What the public repository does today',
+    /* At a tile's width the whole window leaves the map's boxes too small to read a
+       name. So the tiles draw a close-up of the same map at the Containers level, in the
+       app's dark theme: a part of the canvas that holds no button, hint or panel. */
     tile: {
       line: 'A public GitHub repo drawn as a three-level map, every box linked to its files.',
       short: 'A public GitHub repo drawn as a three-level architecture map.',
       stack: ['Next.js 16', 'web-tree-sitter'],
-      anchor: 'left top',
+      image: systemscapeCloseUp,
+      anchor: 'center bottom',
     },
     oneLiner:
       'Paste a public GitHub repo and get its architecture as a map at three levels: the system and its outside services, each app or package, and the modules inside them. Every box links to the files it was drawn from, and a question about the code is answered on the map as proposed boxes and edges.',
