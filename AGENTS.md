@@ -15,9 +15,9 @@ that are easy to get wrong:
   `src/content/projects.js` is the update feed, rendered by the `04 Updates` section of
   `src/pages/ProductDetailPage.jsx`. Newest entry first, and for the Trackday Tuner, Oasis
   Race Control, Attend, draftSpace, Diaz on Demand, Dealership Parts Demand Forecasting,
-  Shelter Flow, and Redline feeds `src/App.test.jsx` pins the newest entry's date, tag,
-  title, and pull request or commit link, so adding an entry to one of those means
-  updating that test in the same commit.
+  Shelter Flow, Redline, and Systemscape feeds `src/App.test.jsx` pins the newest entry's
+  date, tag, title, and pull request or commit link, so adding an entry to one of those
+  means updating that test in the same commit.
 - `src/content/latestSignal.js` drives the home page "Latest" block, and
   `src/App.test.jsx` asserts its heading, body, and link targets. Changing that
   copy means updating that test in the same commit.
@@ -54,9 +54,9 @@ new status value, and treat `evidenceSignal` as an internal note whose text reac
 rendered surface, so editing it does not change the site. And a product with no screenshot
 should omit `image` and `visualAssets` rather than carry a placeholder path.
 
-Seven products are featured, in the owner's order: Attend, Dealership Parts Demand
-Forecasting, Shelter Flow, Oasis Race Control, Trackday Tuner, the Diaz Martial Arts website,
-and Diaz on Demand. The older builds carry `featured: false`,
+Eight products are featured, in the owner's order: Oasis Race Control, the Diaz Martial Arts
+website, Diaz on Demand, Attend, Trackday Tuner, Systemscape, Dealership Parts Demand
+Forecasting, and Shelter Flow. The older builds carry `featured: false`,
 which keeps their pages and a row in the `Older work` list under the `/products` wall but
 drops them from `flagshipProducts` and so from every featured surface. Redline and HSNBA
 automation carry `listed: false`, which keeps the page at its own URL and takes the product off
@@ -240,7 +240,7 @@ for the lift to work, and stay true:
 ## Site positioning lives in several places
 
 The home page renders the positioning and experience from `src/content/experience.js`
-(company, role, dates, `summary`, `tags` only, never `evidence`), the hardcoded hero
+(company, role, dates, `summary` only, never `evidence`), the hardcoded hero
 chip and `HERO_LINES` in `src/pages/HomePage.jsx`, the tile copy in `src/content/wall.js`
 (shared with `/products`), the positioning line in `src/components/Preloader.jsx`, and
 `profile.heroSupport`. The titles and descriptions

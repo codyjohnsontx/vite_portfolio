@@ -503,23 +503,6 @@
   line-height: 1.25;
   letter-spacing: -0.3px;
 }
-.xp__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.xp__tags li {
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--tile-chip);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--tile-muted);
-}
 
 /* ------------------------------ hero tiles ------------------------------ */
 
@@ -747,6 +730,8 @@
    so they shrink with the window instead of squeezing their neighbours. */
 
 @media (min-width: 1200px) {
+  /* four across: the home page's intro and three products, and the row of
+     four products that closes the wall */
   .wall__row--work {
     grid-template-columns: 26.47% repeat(3, minmax(0, 1fr));
     min-height: 420px;
@@ -770,10 +755,6 @@
   .wall__row--three {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     height: 420px;
-  }
-  .wall__row--last {
-    grid-template-columns: 41.18% repeat(2, minmax(0, 1fr));
-    min-height: 400px;
   }
   /* Captions in one row wrap to different heights. Under the lead row each
      tile borrows its row's two tracks, so the screenshots end on one line and
@@ -840,9 +821,9 @@
   .products-wall > .wall__row {
     display: contents;
   }
-  /* The headline and the lead product each take a row to themselves, which
-     leaves six tiles to pair up. */
-  .products-wall > .wall__row--lead > .tile,
+  /* The headline takes a row to itself, which leaves the eight tiles to
+     pair up. */
+  .products-wall > .wall__row > .wall-hero,
   .products-wall > .older {
     grid-column: 1 / -1;
   }
