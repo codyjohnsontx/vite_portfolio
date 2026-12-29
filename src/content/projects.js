@@ -1301,9 +1301,11 @@ const allProducts = [
     ],
   },
   /* Sits where the owner's ordered list puts it, after Systemscape, and is still off
-     the featured surfaces: only its page and its row in the older work list show. The screenshots are the plugin built from its
-     repository and run in a throwaway Obsidian vault of made-up notes against a local
-     Ollama model; every chat reply in them is the model's real output. */
+     the wall and the footer: its page and its row in the older work list show. It has
+     no release and is installed by hand, which the tile and the one-liner both say.
+     The screenshots are the plugin built from its repository in early November 2026
+     and run in a throwaway Obsidian vault of made-up notes against a local Ollama
+     model; every chat reply in them is the model's real output. */
   {
     name: 'Dragonglass AI',
     slug: 'dragonglass',
@@ -1316,8 +1318,15 @@ const allProducts = [
     repoUrl: 'https://github.com/codyjohnsontx/dragonglass',
     role: 'Full-stack product builder',
     stack: ['TypeScript', 'Obsidian API', 'Ollama', 'OpenAI', 'Anthropic', 'Gemini', 'Vitest'],
+    /* The capture's right third is the plugin's sidebar, so the crop holds that corner. */
+    tile: {
+      line: 'Obsidian assistant, in development: bring your own model, approve every note edit as a diff.',
+      short: 'Obsidian assistant, in development: every edit is a diff you approve.',
+      stack: ['TypeScript', 'Obsidian API', 'Ollama'],
+      anchor: 'right top',
+    },
     oneLiner:
-      'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed.',
+      'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed and in development: not yet in the community plugin directory, so it is installed by hand.',
     audience:
       'Obsidian users who want an AI assistant inside their vault without a subscription, an account, or their notes leaving the machine unless they choose a cloud provider.',
     jtbd:
@@ -1345,10 +1354,10 @@ const allProducts = [
     evidenceSignal:
       'Verified live against a local Ollama model, with every scenario in the README exercised in a real Obsidian instance on a disposable vault. The cloud wire formats are tested against shapes from the official API documentation, not live keys, and the README says so. Not yet in the community plugin directory; installed manually.',
     nextStep:
-      'Get it into the community plugin directory. After that the roadmap is what the vault still lacks: Canvas and Bases, and semantic search instead of keyword matching.',
+      'Get it into the community plugin directory. Further down the roadmap is what the vault still lacks: Canvas and Bases, and optional semantic retrieval alongside the keyword search.',
     visualAssets: {
       note:
-        'Screenshots of the plugin built from its repository and running in Obsidian 1.14 on a demo vault of made-up notes, with a local Ollama model (qwen3:8b). The answers and the proposed edit are the model’s real output.',
+        'Screenshots of the plugin built from its repository in early November 2026 and running in Obsidian 1.14 on a demo vault of made-up notes, with a local Ollama model (qwen3:8b). The answers and the proposed edit are the model’s real output. The sidebar has since gained a Check lore button beside Send.',
       items: [
         {
           label: 'Vault answer',
@@ -1363,7 +1372,7 @@ const allProducts = [
         {
           label: 'Settings',
           src: dragonglassSettings,
-          alt: 'Dragonglass AI settings in Obsidian: a provider picker set to Ollama (local), the Ollama server URL, model, context window, and a let-thinking-models-think toggle, then the OpenAI section with an API key kept in Obsidian’s keychain.',
+          alt: 'Dragonglass AI settings in Obsidian: a provider picker set to Ollama (local), the Ollama server URL, model, context window, and a let-thinking-models-think toggle, then the Test Ollama connection check.',
         },
       ],
     },

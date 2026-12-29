@@ -376,6 +376,21 @@ describe('portfolio routes and metadata', () => {
     });
   });
 
+  /* Dragonglass has no release. Its tile says so at both lengths, and so does
+     the line on its page that the tile is cut from. */
+  it('says in the Dragonglass tile text and on its page that it is in development', () => {
+    const dragonglass = products.find((product) => product.slug === 'dragonglass');
+    expect(dragonglass.tile.line).toMatch(/in development/);
+    expect(dragonglass.tile.short).toMatch(/in development/);
+    expect(dragonglass.oneLiner).toMatch(/in development/);
+    expect(dragonglass.oneLiner).toMatch(/not yet in the community plugin directory/);
+    expect(dragonglass.liveUrl).toBeUndefined();
+
+    renderApp('/products/dragonglass');
+    expect(screen.getByText(dragonglass.oneLiner)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Live at/ })).toBeNull();
+  });
+
   it('does not expose Overlap on primary public product surfaces', () => {
     const firstRender = renderApp('/');
     expect(screen.queryByRole('heading', { name: 'Overlap' })).toBeNull();
