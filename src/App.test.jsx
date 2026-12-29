@@ -394,7 +394,9 @@ describe('portfolio routes and metadata', () => {
 
   /* The case study directly under the tiles is about Trackday Tuner and shows
      that product's own picture, so its tile shows a different capture of the
-     same app. The wall, which has no case study on it, keeps the product's own. */
+     same app. The wall, which has no case study on it, keeps the product's own,
+     held at its left edge where the phone's text starts; the wider picture in
+     the case study stays centred. */
   it('gives the Trackday Tuner home tile a different screenshot from the case study under it', () => {
     const trackTuner = products.find((product) => product.slug === 'track-tuner');
     expect(trackTuner.tile.homeImage).toBeTruthy();
@@ -409,6 +411,7 @@ describe('portfolio routes and metadata', () => {
       '/case-studies/track-tuner-atomic-save',
     );
     expect(featured.querySelector('img').getAttribute('srcset')).toBe(trackTuner.image);
+    expect(featured.querySelector('img').style.objectPosition).toBe('center top');
     expect(tileFor('/products/track-tuner').querySelector('img').getAttribute('srcset')).toBe(
       trackTuner.tile.homeImage,
     );
@@ -419,9 +422,9 @@ describe('portfolio routes and metadata', () => {
 
     home.unmount();
     renderApp('/products');
-    expect(tileFor('/products/track-tuner').querySelector('img').getAttribute('srcset')).toBe(
-      trackTuner.image,
-    );
+    const wallShot = tileFor('/products/track-tuner').querySelector('img');
+    expect(wallShot.getAttribute('srcset')).toBe(trackTuner.image);
+    expect(wallShot.style.objectPosition).toBe('left top');
   });
 
   /* The featured work is the owner's ordered list. The older builds keep their
@@ -563,13 +566,11 @@ describe('portfolio routes and metadata', () => {
     ).toBe('/products/hsnba');
   });
 
-  /* Dragonglass has no release. Its tile says so at both lengths, on the wall
-     and on the home page, and so does the line on its page that the tile is
-     cut from. */
+  /* Dragonglass has no release. Its tile says so, on the wall and on the home
+     page, and so does the line on its page that the tile is cut from. */
   it('says on the Dragonglass tiles and on its page that it is in development', () => {
     const dragonglass = products.find((product) => product.slug === 'dragonglass');
     expect(dragonglass.tile.line).toMatch(/in development/);
-    expect(dragonglass.tile.short).toMatch(/in development/);
     expect(dragonglass.oneLiner).toMatch(/MIT licensed and in development\.$/);
     expect(dragonglass.liveUrl).toBeUndefined();
 
@@ -582,13 +583,39 @@ describe('portfolio routes and metadata', () => {
 
     const home = renderApp('/');
     expect(
-      within(tileFor('/products/dragonglass')).getByText(dragonglass.tile.short),
+      within(tileFor('/products/dragonglass')).getByText(dragonglass.tile.line),
     ).toBeTruthy();
     home.unmount();
 
     renderApp('/products/dragonglass');
     expect(screen.getByText(dragonglass.oneLiner)).toBeTruthy();
     expect(screen.queryByRole('link', { name: /^Live at/ })).toBeNull();
+  });
+
+  /* The whole Obsidian window does not fit a tile without the crop's edge
+     passing through the note beside the plugin, so both Dragonglass tiles draw
+     the plugin's sidebar, cut from the capture its page opens on. */
+  it('draws the Dragonglass tiles from the sidebar of the capture its page opens on', () => {
+    const dragonglass = products.find((product) => product.slug === 'dragonglass');
+    expect(dragonglass.tile.image).toBeTruthy();
+    expect(dragonglass.tile.image).not.toBe(dragonglass.image);
+
+    const wall = renderApp('/products');
+    expect(tileFor('/products/dragonglass').querySelector('img').getAttribute('srcset')).toBe(
+      dragonglass.tile.image,
+    );
+    wall.unmount();
+
+    const home = renderApp('/');
+    expect(tileFor('/products/dragonglass').querySelector('img').getAttribute('srcset')).toBe(
+      dragonglass.tile.image,
+    );
+    home.unmount();
+
+    renderApp('/products/dragonglass');
+    expect(
+      screen.getAllByRole('img', { name: 'Dragonglass AI' })[0].getAttribute('srcset'),
+    ).toBe(dragonglass.image);
   });
 
   it('does not expose Overlap on primary public product surfaces', () => {

@@ -88,14 +88,15 @@ export function WallRow({ className = '', children, ...rest }) {
 /* One product. A product with a screenshot is drawn around it; one without
    is a text tile with its `tile.tag` chip in the screenshot's place.
    `compact` is the home page's tile: the shorter line, no stack.
-   `image` is a screenshot to draw in place of the product's own. */
+   `image` is a screenshot to draw in place of the tile's own, which is
+   `tile.image` where the product has one and its `image` otherwise. */
 export function ProductTile({
   product,
   as: Heading = 'h2',
   compact = false,
   sizes,
   eager = false,
-  image = product.image,
+  image = product.tile?.image ?? product.image,
 }) {
   const tile = product.tile ?? {};
   const name = tile.name ?? product.name;
@@ -197,7 +198,9 @@ ProductTile.propTypes = {
       tag: PropTypes.string,
       anchor: PropTypes.string,
       trim: PropTypes.string,
+      image: PropTypes.string,
       homeImage: PropTypes.string,
+      studyAnchor: PropTypes.string,
     }),
   }).isRequired,
   as: PropTypes.elementType,

@@ -210,7 +210,10 @@ function FeaturedCase({ study }) {
             source={product.image}
             alt=""
             sizes="(max-width: 899px) 92vw, 640px"
-            style={shotStyle(product.tile)}
+            style={shotStyle({
+              ...product.tile,
+              anchor: product.tile?.studyAnchor ?? product.tile?.anchor,
+            })}
           />
         </div>
       ) : null}

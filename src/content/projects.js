@@ -3,6 +3,7 @@ import diazOnDemandShowcaseCourse from '../assets/diaz-on-demand/diaz-on-demand-
 import diazOnDemandFreeLesson from '../assets/diaz-on-demand/diaz-on-demand-03-free-lesson.png?shot';
 import diazMartialArtsHome from '../assets/diaz-martial-arts/diaz-martial-arts-01-home.jpg?shot';
 import dragonglassVaultAnswer from '../assets/dragonglass/dragonglass-01-vault-answer.png?shot';
+import dragonglassSidebar from '../assets/dragonglass/dragonglass-01-vault-answer-sidebar.png?shot';
 import dragonglassEditReview from '../assets/dragonglass/dragonglass-02-edit-review.png?shot';
 import dragonglassSettings from '../assets/dragonglass/dragonglass-03-settings.png?shot';
 import attendCard from '../assets/attend.png?shot';
@@ -98,8 +99,11 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    crop keeps, so a capture whose text starts at its left edge is not cut through it.
    `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
    screenshot height, for a capture that runs on into the next section of its page.
-   `tile.homeImage` is a second screenshot for the home page's tile, for a product whose
-   own `image` the home page already shows in the case study under the tiles. */
+   `tile.image` is a screenshot the tiles draw in place of `image`, which the product's
+   page still opens on. `tile.homeImage` is a second screenshot for the home page's tile,
+   for a product whose own `image` the home page already shows in the case study under
+   the tiles, and `tile.studyAnchor` is the corner that case study's wider picture keeps
+   where it is not the tile's. */
 const allProducts = [
   {
     name: 'Oasis Race Control',
@@ -920,7 +924,10 @@ const allProducts = [
     tile: {
       line: 'Motorsport setup logger for comparing sessions without overreading weak data.',
       stack: ['Next.js', 'PostgreSQL', 'Supabase'],
-      anchor: 'center top',
+      /* The phone's text starts near the capture's left edge, and a narrow tile shows
+         little more than half the capture's width. */
+      anchor: 'left top',
+      studyAnchor: 'center top',
       /* The home page's leading case study is about this product and shows `image`, so
          the tile above it shows the comparison strength banner instead. */
       homeImage: trackTunerStrengthLapMetrics,
@@ -1330,12 +1337,14 @@ const allProducts = [
     repoUrl: 'https://github.com/codyjohnsontx/dragonglass',
     role: 'Full-stack product builder',
     stack: ['TypeScript', 'Obsidian API', 'Ollama', 'OpenAI', 'Anthropic', 'Gemini', 'Vitest'],
-    /* The capture's right third is the plugin's sidebar, so the crop holds that corner. */
+    /* The capture's right third is the plugin's sidebar, and a tile is too narrow to
+       show the whole window without its edge passing through the note's text. So the
+       tiles draw the sidebar alone, cut from that capture. */
     tile: {
-      line: 'Obsidian assistant, in development: bring your own model, approve every note edit as a diff.',
-      short: 'Obsidian assistant, in development: every edit is a diff you approve.',
+      line: 'Obsidian assistant, in development: every edit is a diff you approve.',
       stack: ['TypeScript', 'Obsidian API', 'Ollama'],
-      anchor: 'right top',
+      image: dragonglassSidebar,
+      anchor: 'center top',
     },
     oneLiner:
       'Open-source Obsidian assistant that brings your own model, local through Ollama or cloud through your own API key, reads and searches the vault, and proposes every note edit as a diff you approve before anything is written. MIT licensed and in development.',
