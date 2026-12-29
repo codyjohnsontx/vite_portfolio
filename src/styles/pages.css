@@ -503,23 +503,6 @@
   line-height: 1.25;
   letter-spacing: -0.3px;
 }
-.xp__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.xp__tags li {
-  padding: 5px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--tile-chip);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--tile-muted);
-}
 
 /* ------------------------------ hero tiles ------------------------------ */
 
