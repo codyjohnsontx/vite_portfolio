@@ -1948,7 +1948,11 @@ describe('portfolio routes and metadata', () => {
     expect(
       main.getByText(/Offline progress now reaches the server when the app is opened with the network already up/),
     ).toBeTruthy();
-    expect(main.getByText(/A maintainer trimmed each of them before merging it/)).toBeTruthy();
+    expect(
+      main.getByText(
+        "Three smaller fixes followed in November, all in how the app shows and changes artwork. The project's maintainers reviewed and merged each one.",
+      ),
+    ).toBeTruthy();
   });
 
   it('links the Moonfin case study to its four merged pull requests and the report', () => {
