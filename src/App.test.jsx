@@ -19,6 +19,7 @@ import {
   allProducts,
   flagshipProducts,
   homeProducts,
+  homeRows,
   olderProducts,
   products,
   wallProducts,
@@ -58,7 +59,7 @@ function renderApp(initialEntry = '/') {
 }
 
 describe('portfolio routes and metadata', () => {
-  it('renders the homepage as a wall of tiles: hero, three builds, proof, latest and contact', () => {
+  it('renders the homepage as a wall of tiles: hero, six builds, proof, latest and contact', () => {
     renderApp('/');
 
     expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
@@ -72,17 +73,24 @@ describe('portfolio routes and metadata', () => {
       ),
     ).toBeTruthy();
 
-    /* Three of the ten builds are drawn on the home page; the rest are one
-       link away on the wall. */
-    expect(screen.getByRole('heading', { name: 'Oasis Race Control' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Attend' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Systemscape' })).toBeTruthy();
+    /* Six builds are drawn on the home page, in two rows of three; the rest
+       are one link away on the wall. */
+    for (const name of [
+      'Oasis Race Control',
+      'Attend',
+      'Systemscape',
+      'Trackday Tuner',
+      'Dragonglass AI',
+      'Diaz on Demand',
+    ]) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
+    }
     expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
     expect(screen.getByText('Active builds · 10')).toBeTruthy();
     expect(
       screen.getByRole('link', { name: /^All 10 on the product wall/ }).getAttribute('href'),
     ).toBe('/products');
-    for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Dragonglass AI']) {
+    for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Shelter Flow']) {
       expect(screen.queryByRole('heading', { name })).toBeNull();
     }
 
@@ -311,7 +319,12 @@ describe('portfolio routes and metadata', () => {
     expect([...wallProducts.map((p) => p.slug)].sort()).toEqual(
       [...flagshipProducts.map((p) => p.slug)].sort(),
     );
-    expect(homeProducts.map((p) => p.slug)).toEqual(['oasis-race-control', 'ctx-chat', 'systemscape']);
+    const homeOrder = [
+      ['oasis-race-control', 'ctx-chat', 'systemscape'],
+      ['track-tuner', 'dragonglass', 'diaz-on-demand'],
+    ];
+    expect(homeRows.map((row) => row.map((p) => p.slug))).toEqual(homeOrder);
+    expect(homeProducts.map((p) => p.slug)).toEqual(homeOrder.flat());
 
     const wall = renderApp('/products');
     expect(
@@ -320,9 +333,45 @@ describe('portfolio routes and metadata', () => {
 
     wall.unmount();
     renderApp('/');
-    expect(
-      [...document.querySelectorAll('#work a.tile__link')].map((link) => link.getAttribute('href')),
-    ).toEqual(['/products/oasis-race-control', '/products/ctx-chat', '/products/systemscape']);
+    /* One row beside the intro tile, one under it, and nothing listed in
+       the order is missing from the page. */
+    const rows = [...document.querySelectorAll('#work > .wall__row')].map((row) =>
+      [...row.querySelectorAll('a.tile__link')].map((link) => link.getAttribute('href')),
+    );
+    expect(rows).toEqual(homeOrder.map((row) => row.map((slug) => `/products/${slug}`)));
+    expect(document.querySelector('#work > .wall__row').querySelector('#work-title')).toBeTruthy();
+  });
+
+  /* The case study directly under the tiles is about Trackday Tuner and shows
+     that product's own picture, so its tile shows a different capture of the
+     same app. The wall, which has no case study on it, keeps the product's own. */
+  it('gives the Trackday Tuner home tile a different screenshot from the case study under it', () => {
+    const trackTuner = products.find((product) => product.slug === 'track-tuner');
+    expect(trackTuner.tile.homeImage).toBeTruthy();
+    expect(trackTuner.tile.homeImage).not.toBe(trackTuner.image);
+    expect(trackTuner.visualAssets.items.map((item) => item.src)).toContain(
+      trackTuner.tile.homeImage,
+    );
+
+    const home = renderApp('/');
+    const featured = document.querySelector('.tile--featured');
+    expect(featured.querySelector('a.tile__link').getAttribute('href')).toBe(
+      '/case-studies/track-tuner-atomic-save',
+    );
+    expect(featured.querySelector('img').getAttribute('srcset')).toBe(trackTuner.image);
+    expect(tileFor('/products/track-tuner').querySelector('img').getAttribute('srcset')).toBe(
+      trackTuner.tile.homeImage,
+    );
+    const shots = [...document.querySelectorAll('#work img, .tile--featured img')].map((img) =>
+      img.getAttribute('srcset'),
+    );
+    expect(new Set(shots).size).toBe(shots.length);
+
+    home.unmount();
+    renderApp('/products');
+    expect(tileFor('/products/track-tuner').querySelector('img').getAttribute('srcset')).toBe(
+      trackTuner.image,
+    );
   });
 
   /* The featured work is the owner's ordered list. The older builds keep their
@@ -351,11 +400,14 @@ describe('portfolio routes and metadata', () => {
     }
     expect(olderProducts.map((product) => product.slug).sort()).toEqual([...retired].sort());
 
+    /* Dragonglass is the one build on the home page ahead of its place on
+       the wall. */
     const home = renderApp('/');
     const work = document.querySelector('#work');
-    for (const slug of retired) {
+    for (const slug of retired.filter((retiredSlug) => retiredSlug !== 'dragonglass')) {
       expect(work.querySelector(`a[href="/products/${slug}"]`)).toBeNull();
     }
+    expect(work.querySelector('a[href="/products/dragonglass"]')).toBeTruthy();
 
     home.unmount();
     renderApp('/products');

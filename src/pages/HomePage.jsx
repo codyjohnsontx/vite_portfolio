@@ -17,7 +17,7 @@ import { getCaseStudyDeck, homeCaseStudies } from '../content/caseStudies';
 import { experience } from '../content/experience';
 import { latestSignal } from '../content/latestSignal';
 import { profile } from '../content/profile';
-import { flagshipProducts, getProductBySlug, homeProducts } from '../content/projects';
+import { flagshipProducts, getProductBySlug, homeRows } from '../content/projects';
 import { contactTile, experienceTile, workIntro } from '../content/wall';
 import { usePageTitle } from '../hooks/usePageTitle';
 import AuroraField from '../webgl/AuroraField';
@@ -123,34 +123,56 @@ function Hero({ ready }) {
 
 /* ------------------------------- work ------------------------------- */
 
+/* What a tile's screenshot is drawn at, by row. Below 1200px every tile is
+   half the window or all of it. */
+const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
+
+/* Six products in two rows: three beside the intro tile, then the wall's row
+   of three. A product can name a second screenshot for this page. */
 function Work() {
   const count = flagshipProducts.length;
+  const [beside, below] = homeRows;
   return (
-    <WallRow className="wall__row--work" id="work">
-      <section className="tile tile--intro" aria-labelledby="work-title">
-        <div className="intro__copy">
-          <p className="tile__kicker">
-            {workIntro.kicker} · {String(count).padStart(2, '0')}
-          </p>
-          <h2 className="intro__title" id="work-title">
-            {workIntro.title}
-          </h2>
-          <p className="tile__body">{workIntro.line}</p>
-        </div>
-        <Link className="btn btn--accent" to="/products">
-          All {count} on the product wall <Arrow />
-        </Link>
-      </section>
-      {homeProducts.map((product) => (
-        <ProductTile
-          key={product.slug}
-          product={product}
-          as="h3"
-          compact
-          sizes="(max-width: 699px) 92vw, (max-width: 1199px) 46vw, 300px"
-        />
-      ))}
-    </WallRow>
+    <div className="products-wall" id="work">
+      <WallRow className="wall__row--work">
+        <section className="tile tile--intro" aria-labelledby="work-title">
+          <div className="intro__copy">
+            <p className="tile__kicker">
+              {workIntro.kicker} · {String(count).padStart(2, '0')}
+            </p>
+            <h2 className="intro__title" id="work-title">
+              {workIntro.title}
+            </h2>
+            <p className="tile__body">{workIntro.line}</p>
+          </div>
+          <Link className="btn btn--accent" to="/products">
+            All {count} on the product wall <Arrow />
+          </Link>
+        </section>
+        {beside.map((product) => (
+          <ProductTile
+            key={product.slug}
+            product={product}
+            as="h3"
+            compact
+            sizes={`${NARROW}, 300px`}
+            image={product.tile?.homeImage}
+          />
+        ))}
+      </WallRow>
+      <WallRow className="wall__row--three">
+        {below.map((product) => (
+          <ProductTile
+            key={product.slug}
+            product={product}
+            as="h3"
+            compact
+            sizes={`${NARROW}, 420px`}
+            image={product.tile?.homeImage}
+          />
+        ))}
+      </WallRow>
+    </div>
   );
 }
 

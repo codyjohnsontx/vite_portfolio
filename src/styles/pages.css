@@ -26,7 +26,9 @@
   gap: 16px;
 }
 
-/* a group of rows that is one section of the page: it keeps the wall's gap */
+/* a group of rows that is one section of the page: it keeps the wall's gap.
+   .products-wall is a run of product rows: the wall itself, and the two rows
+   of products on the home page. */
 .wall__section,
 .products-wall {
   display: flex;
@@ -184,7 +186,7 @@
   color: var(--tile-faint);
 }
 
-/* the home page's narrower tiles */
+/* the home page's tiles */
 .tile--compact .tile__caption { gap: 12px; }
 .tile--compact .tile__name { font-size: 20px; letter-spacing: -0.3px; }
 
@@ -870,9 +872,11 @@
   .products-wall > .wall__row {
     display: contents;
   }
-  /* the whole row: the wall's headline and its older list, a last product
-     that would sit on a row by itself, and the contact tile */
+  /* the whole row: the wall's headline and its older list, the home page's
+     intro above its six products, a last product that would sit on a row by
+     itself, and the contact tile */
   .products-wall > .wall__row > .wall-hero,
+  .products-wall > .wall__row > .tile--intro,
   .products-wall > .older,
   .products-wall > .wall__row--odd > .tile:last-child,
   .wall__row--proof > .tile--contact {

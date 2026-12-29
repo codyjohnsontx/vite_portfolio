@@ -70,8 +70,9 @@ import systemscapeBreakMode from '../assets/systemscape/systemscape-04-break-mod
 import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.svg';
 
 /* Entry order is significant. This array flows into `flagshipProducts`, which the footer
-   lists in this order and src/App.test.jsx pins. The product wall and the home page draw
-   the same ten as tiles; see `WALL_ORDER` and `HOME_TILES` at the foot of this file.
+   lists in this order and src/App.test.jsx pins. The product wall draws the same ten as
+   tiles and the home page draws six; see `WALL_ORDER` and `HOME_ROWS` at the foot of this
+   file.
 
    The featured products are the owner's ordered list: Oasis Race Control, the Diaz
    Martial Arts website, Diaz on Demand, the HSNBA automation, Attend, Trackday Tuner
@@ -91,7 +92,9 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    tile that has no screenshot, and `tile.anchor` is the corner of the screenshot the
    crop keeps, so a capture whose text starts at its left edge is not cut through it.
    `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
-   screenshot height, for a capture that runs on into the next section of its page. */
+   screenshot height, for a capture that runs on into the next section of its page.
+   `tile.homeImage` is a second screenshot for the home page's tile, for a product whose
+   own `image` the home page already shows in the case study under the tiles. */
 const allProducts = [
   {
     name: 'Oasis Race Control',
@@ -910,6 +913,9 @@ const allProducts = [
       line: 'Motorsport setup logger for comparing sessions without overreading weak data.',
       stack: ['Next.js', 'PostgreSQL', 'Supabase'],
       anchor: 'center top',
+      /* The home page's leading case study is about this product and shows `image`, so
+         the tile above it shows the comparison strength banner instead. */
+      homeImage: trackTunerStrengthLapMetrics,
     },
     oneLiner:
       'Motorsport setup logger that helps riders and drivers compare sessions, understand setup deltas, and make better trackside decisions without overreading weak data.',
@@ -2614,12 +2620,18 @@ export const wallProducts = WALL_ORDER.map((slug) =>
   flagshipProducts.find((product) => product.slug === slug),
 ).filter(Boolean);
 
-/* The three tiles the home page shows beside its link to the wall. */
-const HOME_TILES = ['oasis-race-control', 'ctx-chat', 'systemscape'];
+/* The six tiles the home page shows, in its two rows: three beside its link to the
+   wall, then a row of three. Dragonglass AI is drawn here ahead of its place on the
+   wall, so a row is looked up among every product with a page. */
+const HOME_ROWS = [
+  ['oasis-race-control', 'ctx-chat', 'systemscape'],
+  ['track-tuner', 'dragonglass', 'diaz-on-demand'],
+];
 
-export const homeProducts = HOME_TILES.map((slug) =>
-  flagshipProducts.find((product) => product.slug === slug),
-).filter(Boolean);
+export const homeRows = HOME_ROWS.map((row) =>
+  row.map((slug) => products.find((product) => product.slug === slug)).filter(Boolean),
+);
+export const homeProducts = homeRows.flat();
 
 /* Everything with a page that is not featured: the plain list under the wall. */
 export const olderProducts = products.filter((product) => !flagshipProducts.includes(product));
