@@ -13,22 +13,8 @@ export const workIntro = {
   more: 'Open any tile for the build log, the decisions behind it, and what comes next.',
 };
 
-/* The dark tile on both pages. Three of the counts the resume and the
-   repositories carry, each one a suite that runs in CI. */
-export const testProof = {
-  titleLines: ['Verified by tests,', 'all in CI'],
-  figures: [
-    {
-      count: '1,082',
-      note: 'TypeScript tests on the Oasis web app, 207 against a real Postgres',
-    },
-    { count: '339', note: 'xUnit tests on the rig agent' },
-    { count: '33', note: 'RAG evaluation cases on every Trackday Tuner pull request' },
-  ],
-};
-
-/* The plain list under the wall: every product with a page that is not
-   featured, then the client engagement. */
+/* The plain list under the wall: every listed product that is not featured,
+   then the client engagement. */
 export const olderWork = {
   title: 'Older work',
 };

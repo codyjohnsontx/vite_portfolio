@@ -54,12 +54,15 @@ new status value, and treat `evidenceSignal` as an internal note whose text reac
 rendered surface, so editing it does not change the site. And a product with no screenshot
 should omit `image` and `visualAssets` rather than carry a placeholder path.
 
-Ten products are featured, in the owner's order: Oasis Race Control, the Diaz Martial Arts
-website, Diaz on Demand, HSNBA automation, Attend, Trackday Tuner, Systemscape, Dealership
-Parts Demand Forecasting, Shelter Flow, and Redline. The older builds carry `featured: false`,
+Eight products are featured, in the owner's order: Oasis Race Control, the Diaz Martial Arts
+website, Diaz on Demand, Attend, Trackday Tuner, Systemscape, Dealership Parts Demand
+Forecasting, and Shelter Flow. The older builds carry `featured: false`,
 which keeps their pages and a row in the `Older work` list under the `/products` wall but
-drops them from `flagshipProducts` and so from every featured surface; read the comment above
-`allProducts` in `src/content/projects.js` before featuring or retiring one. The wall and the
+drops them from `flagshipProducts` and so from every featured surface. Redline and HSNBA
+automation carry `listed: false`, which keeps the page at its own URL and takes the product off
+every list of products, the `Older work` list included; read
+the comment above `allProducts` in `src/content/projects.js` before featuring, retiring or
+unlisting one. The wall and the
 home page's three product tiles are drawn layouts with their own orders, `WALL_ORDER` and
 `HOME_TILES` at the foot of that file, and `src/App.test.jsx` pins both.
 
@@ -101,8 +104,8 @@ Do not attach it to a product.
 `src/content/engagements.js` holds the one client engagement (Lambda Curry), which has no
 live app, no update feed and no product page. It is derived from its case study rather than
 restating it, and it appears as a row in the `Older work` list under the `/products` wall, where
-its `href` opens the case study instead. HSNBA is a product on the `hsnba` slug, which its case study
-and note still point at.
+its `href` opens the case study instead. HSNBA is a product on the `hsnba` slug, not listed, which
+its case study and note still point at.
 
 ## Case study fields, and the diagram pages hung off them
 

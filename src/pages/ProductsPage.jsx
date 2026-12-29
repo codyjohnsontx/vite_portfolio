@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Arrow, ProductTile, TestsTile, TitleLines, WallRow } from '../components/Tiles';
+import { Arrow, ProductTile, TitleLines, WallRow } from '../components/Tiles';
 import { engagements } from '../content/engagements';
 import { profile } from '../content/profile';
 import { olderProducts, wallProducts } from '../content/projects';
@@ -12,9 +12,8 @@ import AuroraField from '../webgl/AuroraField';
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 const SIZES = {
   lead: `${NARROW}, 760px`,
-  third: `${NARROW}, 420px`,
-  half: `${NARROW}, 450px`,
-  quarter: `${NARROW}, 340px`,
+  three: `${NARROW}, 420px`,
+  four: `${NARROW}, 340px`,
 };
 
 /* The older builds and the client engagement, which has no product page: its
@@ -37,12 +36,11 @@ const OLDER = [
 export default function ProductsPage() {
   usePageTitle('Work');
   const github = profile.contactLinks.find((link) => link.label === 'GitHub');
-  /* The wall is drawn for ten: one beside the headline, a row of three, two
-     beside the tests tile, and a closing row of four. */
+  /* The wall is drawn for eight: one beside the headline, a row of three, and
+     a closing row of four. */
   const [lead, ...rest] = wallProducts;
   const three = rest.slice(0, 3);
-  const pair = rest.slice(3, 5);
-  const last = rest.slice(5, 9);
+  const last = rest.slice(3);
 
   return (
     <div className="wall">
@@ -73,26 +71,18 @@ export default function ProductsPage() {
               </div>
             </div>
           </section>
-          {lead ? <ProductTile product={lead} sizes={SIZES.lead} eager /> : null}
+          <ProductTile product={lead} sizes={SIZES.lead} eager />
         </WallRow>
 
         <WallRow className="wall__row--three">
           {three.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.third} />
+            <ProductTile key={product.slug} product={product} sizes={SIZES.three} />
           ))}
         </WallRow>
 
-        <WallRow className="wall__row--tests">
-          <TestsTile />
-          {pair.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.half} />
-          ))}
-        </WallRow>
-
-        {/* wall__row--odd is for ten tiles: below 1200px the last one takes the whole row. */}
-        <WallRow className="wall__row--work wall__row--odd">
+        <WallRow className="wall__row--work">
           {last.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.quarter} />
+            <ProductTile key={product.slug} product={product} sizes={SIZES.four} />
           ))}
         </WallRow>
 
