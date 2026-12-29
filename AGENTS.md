@@ -83,7 +83,9 @@ order in both source files is content. Within `caseStudies.js` that order is new
 case study goes at the top of that array; `src/App.test.jsx` pins that order plus the leading `01`
 numeral on the first row of `/notes`, so a new study changes that test in the same commit. The home
 page draws the studies in its own order, `HOME_ORDER` in `caseStudies.js`: the first is the wide
-tile, a study missing from the list is appended, and the same test pins that order too.
+tile, a study missing from the list is appended unless its record carries `home: false`
+(`moonfin-offline-progress` does, so it is on `/notes` and at its own URL only), and the same test
+pins that order too.
 
 Two things not to undo. The `Case study` / `Note` tag on each row and the pinning of case studies
 above the notes are the only signals separating a tenancy decision from a short essay, because both
@@ -97,9 +99,10 @@ product slugs from `projects.js` or engagement slugs from `engagements.js`, read
 by `getWritingForSubject` and `getSubjectsForWriting`. It is what puts the `06 Decisions & writing`
 block on a product page and the `Related` block on a case study or note. Adding a piece of writing
 without `subjects` silently orphans it from the work it came out of.
-The one deliberate exception is `firstmate-hook-prompt`, an open-source contribution to someone
-else's project: its `subjects` is empty on the owner's decision, so its page has no `Related` block.
-Do not attach it to a product.
+The deliberate exceptions are `firstmate-hook-prompt` and `moonfin-offline-progress`, open-source
+contributions to someone else's project: their `subjects` are empty, the first on the owner's
+decision and the second by following it, so their pages have no `Related` block. Do not attach
+either to a product.
 
 `src/content/engagements.js` holds the one client engagement (Lambda Curry), which has no
 live app, no update feed and no product page. It is derived from its case study rather than
@@ -129,18 +132,19 @@ names (`hero`, `goal` or `decisions`, the only slots the page draws), and each s
 with `source` a `?shot` import, so a content module imports its images the way
 `projects.js` does. A pair of shots shares one row sized by aspect ratio, so a 1440 desktop
 and a 390 phone come out the same height; a `label` is for a bare value only (a width, a
-route, Before or After, a date), never a kicker. `diaz-martial-arts-design` is the one study carrying them, its two
+route, Before or After, a date), never a kicker. Two studies carry them. `diaz-martial-arts-design`'s two
 "before" shots were built from the parent commits named in its comment, and
-`src/App.test.jsx` pins its labels in order and pins that no `.eyebrow` renders on it. Neither
+`src/App.test.jsx` pins its labels in order and pins that no `.eyebrow` renders on it.
+`moonfin-offline-progress` carries one Before and After pair, pinned the same way. Neither
 the case study page nor the note page draws a label over its Related heading either,
 because the owner treats those labels as clutter, and `src/App.test.jsx` pins that on both.
 Everything between the title and `01` is drawn field by field: the `tagline` line, the
 Role / Team / Outcome row (only when all three values exist), `challenge`, and
-`impactHighlights`. `firstmate-hook-prompt`, `track-tuner-atomic-save` and
-`diaz-martial-arts-design` omit them, the first on the owner's review of the rendered page
+`impactHighlights`. `firstmate-hook-prompt`, `track-tuner-atomic-save`,
+`diaz-martial-arts-design` and `moonfin-offline-progress` omit them, the first on the owner's review of the rendered page
 and the others by following it, and carry `deck` instead of `tagline`, which
 `getCaseStudyDeck` hands to the `/notes` row and the home page's wide tile; their `role` and
-`featuredOutcome` stay because the home tiles print them, through `getCaseStudyTile`, which
+`featuredOutcome` stay because the home tiles print them (Moonfin's go undrawn under `home: false`), through `getCaseStudyTile`, which
 prefers a study's shorter `tile` fields where it carries them.
 `src/App.test.jsx` pins the full block on every other study.
 
