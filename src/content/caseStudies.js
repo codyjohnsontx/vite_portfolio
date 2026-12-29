@@ -92,7 +92,7 @@ export const caseStudies = [
       outcomes: [
         'Offline progress now reaches the server when the app is opened with the network already up, and after a sign-in from the login screen or Quick Connect. Before, it only did when the connection came back while the app was open.',
         'Source of record: https://github.com/Moonfin-Client/Moonfin-Core/pull/1621 - merged 2026-09-27, authored by codyjohnsontx, 668 lines added, 558 of them the test file. It closed the report it started from: https://github.com/Moonfin-Client/Moonfin-Core/issues/1603',
-        "Three smaller fixes followed in November, all in how the app shows and changes artwork. The project's maintainers reviewed and merged each one.",
+        "Three smaller fixes followed in November, all in how the app shows and changes artwork. The project's maintainers merged each one.",
         "https://github.com/Moonfin-Client/Moonfin-Core/pull/2406 - merged 2026-11-25. A playlist keeps its own backdrop once its tracks load, where it used to switch to the first track's cover.",
         'https://github.com/Moonfin-Client/Moonfin-Core/pull/2425 - merged 2026-11-26. A backdrop set in the Change Artwork dialog shows on the detail page without reopening the item, however the dialog was closed.',
         'https://github.com/Moonfin-Client/Moonfin-Core/pull/2503 - merged 2026-11-28. Clear All in that dialog removes every image, including when it is confirmed while the item is still loading.',

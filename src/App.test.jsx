@@ -1950,7 +1950,7 @@ describe('portfolio routes and metadata', () => {
     ).toBeTruthy();
     expect(
       main.getByText(
-        "Three smaller fixes followed in November, all in how the app shows and changes artwork. The project's maintainers reviewed and merged each one.",
+        "Three smaller fixes followed in November, all in how the app shows and changes artwork. The project's maintainers merged each one.",
       ),
     ).toBeTruthy();
   });
