@@ -11,9 +11,9 @@ import AuroraField from '../webgl/AuroraField';
    file that fits. Below 1200px every tile is half the window or all of it. */
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 const SIZES = {
-  lead: '(max-width: 1199px) 92vw, 760px',
+  lead: `${NARROW}, 760px`,
   three: `${NARROW}, 420px`,
-  last: `${NARROW}, 540px`,
+  four: `${NARROW}, 340px`,
 };
 
 /* The older builds and the client engagement, which has no product page: its
@@ -36,8 +36,8 @@ const OLDER = [
 export default function ProductsPage() {
   usePageTitle('Work');
   const github = profile.contactLinks.find((link) => link.label === 'GitHub');
-  /* The wall is drawn for seven: one beside the headline, a row of three, and
-     a closing row of three with the wide tile first. */
+  /* The wall is drawn for eight: one beside the headline, a row of three, and
+     a closing row of four. */
   const [lead, ...rest] = wallProducts;
   const three = rest.slice(0, 3);
   const last = rest.slice(3);
@@ -80,9 +80,9 @@ export default function ProductsPage() {
           ))}
         </WallRow>
 
-        <WallRow className="wall__row--last">
+        <WallRow className="wall__row--work">
           {last.map((product) => (
-            <ProductTile key={product.slug} product={product} sizes={SIZES.last} />
+            <ProductTile key={product.slug} product={product} sizes={SIZES.four} />
           ))}
         </WallRow>
 
