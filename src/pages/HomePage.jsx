@@ -6,7 +6,6 @@ import {
   Arrow,
   CaseTile,
   ProductTile,
-  TestsTile,
   TileArrow,
   Title,
   WallRow,
@@ -277,7 +276,7 @@ function Experience() {
   );
 }
 
-/* ------------------------- proof, latest, contact ------------------------- */
+/* --------------------------- latest and contact --------------------------- */
 
 function Latest() {
   return (
@@ -336,8 +335,7 @@ export default function HomePage() {
       {/* The work history is one full-width tile, on the owner's call, placed
           so the page still closes on the row it was drawn to close on. */}
       <Experience />
-      <WallRow className="wall__row--proof">
-        <TestsTile />
+      <WallRow className="wall__row--close">
         <Latest />
         <Contact />
       </WallRow>

@@ -22,8 +22,10 @@ import {
   homeRows,
   olderProducts,
   products,
+  unlistedProducts,
   wallProducts,
 } from './content/projects';
+import { ProductTile } from './components/Tiles';
 import { SITE_TITLE } from './hooks/usePageTitle';
 
 /* A linked tile is an <article> whose name is its one link. */
@@ -59,7 +61,7 @@ function renderApp(initialEntry = '/') {
 }
 
 describe('portfolio routes and metadata', () => {
-  it('renders the homepage as a wall of tiles: hero, six builds, proof, latest and contact', () => {
+  it('renders the homepage as a wall of tiles: hero, six builds, latest and contact', () => {
     renderApp('/');
 
     expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
@@ -86,27 +88,21 @@ describe('portfolio routes and metadata', () => {
       expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
     }
     expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
-    expect(screen.getByText('Active builds · 10')).toBeTruthy();
+    expect(screen.getByText('Active builds · 08')).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: /^All 10 on the product wall/ }).getAttribute('href'),
+      screen.getByRole('link', { name: /^All 8 on the product wall/ }).getAttribute('href'),
     ).toBe('/products');
     for (const name of ['OncoPath', 'RideSense', 'Wattsmith', 'Shelter Flow']) {
       expect(screen.queryByRole('heading', { name })).toBeNull();
     }
 
-    const tests = within(
-      screen.getByRole('region', { name: 'Verified by tests, all in CI' }),
-    );
-    expect(tests.getByText('1,082')).toBeTruthy();
+    /* The home page closes on the latest block and the contact tile. */
+    expect(screen.queryByText(/Verified by tests/)).toBeNull();
     expect(
-      tests.getByText('TypeScript tests on the Oasis web app, 207 against a real Postgres'),
-    ).toBeTruthy();
-    expect(tests.getByText('339')).toBeTruthy();
-    expect(tests.getByText('xUnit tests on the rig agent')).toBeTruthy();
-    expect(tests.getByText('33')).toBeTruthy();
-    expect(
-      tests.getByText('RAG evaluation cases on every Trackday Tuner pull request'),
-    ).toBeTruthy();
+      [...document.querySelectorAll('main .wall__row--close > .tile')].map((tile) =>
+        tile.querySelector('h2').textContent,
+      ),
+    ).toEqual([latestSignal.title, 'Get in touch']);
 
     expect(screen.getByText('Latest')).toBeTruthy();
     expect(
@@ -151,10 +147,10 @@ describe('portfolio routes and metadata', () => {
       if (node.matches('.hero')) return 'hero';
       if (node.id) return node.id;
       if (node.querySelector('#experience')) return 'experience';
-      if (node.matches('.wall__row--proof')) return 'proof';
+      if (node.matches('.wall__row--close')) return 'close';
       return node.className;
     });
-    expect(order).toEqual(['hero', 'work', 'case-studies', 'experience', 'proof']);
+    expect(order).toEqual(['hero', 'work', 'case-studies', 'experience', 'close']);
 
     const experience = document.getElementById('experience');
     expect(experience.querySelector('h2').textContent).toBe('Where the reps came from.');
@@ -224,12 +220,12 @@ describe('portfolio routes and metadata', () => {
     }
   });
 
-  it('renders the product wall with its headline, intro and tests tile', () => {
+  it('renders the product wall with its headline and intro', () => {
     renderApp('/products');
     const main = within(document.querySelector('main'));
 
     expect(main.getByRole('heading', { level: 1 }).textContent).toBe('Products I own end to end.');
-    expect(main.getByText('Active builds · 10')).toBeTruthy();
+    expect(main.getByText('Active builds · 08')).toBeTruthy();
     expect(
       main.getByText(
         'Each one is live code with a real scope decision behind it. Open any tile for the build log, the decisions behind it, and what comes next.',
@@ -238,8 +234,14 @@ describe('portfolio routes and metadata', () => {
     expect(main.getByRole('link', { name: 'Read the case studies' }).getAttribute('href')).toBe(
       '/#case-studies',
     );
-    expect(main.getByRole('heading', { name: 'Verified by tests, all in CI' })).toBeTruthy();
+    expect(main.queryByText(/Verified by tests/)).toBeNull();
     expect(main.getByRole('heading', { name: /Trackday Tuner/ })).toBeTruthy();
+    // the wall is the headline and the product tiles, and nothing else
+    expect(
+      [...document.querySelectorAll('main .products-wall .tile')].filter(
+        (tile) => !tile.matches('.wall-hero, article'),
+      ),
+    ).toEqual([]);
     // the filter pills went with the list they filtered
     expect(main.queryByRole('group', { name: 'Filter work' })).toBeNull();
   });
@@ -250,7 +252,7 @@ describe('portfolio routes and metadata', () => {
      decorative. */
   it('makes every tile one link named for what it opens', () => {
     const wall = renderApp('/products');
-    expect(wallProducts.length).toBe(10);
+    expect(wallProducts.length).toBe(8);
     wallProducts.forEach((product) => {
       const tile = tileFor(`/products/${product.slug}`);
       const name = product.tile?.name ?? product.name;
@@ -278,17 +280,44 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* A product with a screenshot is drawn around it; one without gets a text
-     tile with a chip where the screenshot would be. */
-  it('draws a text tile for the two builds that have no screenshot', () => {
-    renderApp('/products');
+     tile with a chip where the screenshot would be. Every product on the wall
+     has a screenshot today, so the text tile is drawn here from the two
+     records that still carry its copy. */
+  it('draws a text tile for a build that has no screenshot', () => {
+    const textTile = (slug) => {
+      const product = products.find((candidate) => candidate.slug === slug);
+      const { container, unmount } = render(
+        <MemoryRouter>
+          <ProductTile product={product} />
+        </MemoryRouter>,
+      );
+      const tile = container.querySelector('.tile');
+      const seen = {
+        className: tile.className,
+        images: tile.querySelectorAll('img').length,
+        tag: tile.querySelector('.tile__tag').textContent,
+        link: within(tile).getByRole('link', { name: product.name }).getAttribute('href'),
+      };
+      unmount();
+      return seen;
+    };
+    expect(textTile('redline')).toEqual({
+      className: 'tile tile--text',
+      images: 0,
+      tag: 'Work in progress',
+      link: '/products/redline',
+    });
+    expect(textTile('hsnba')).toEqual({
+      className: 'tile tile--text',
+      images: 0,
+      tag: 'Source on GitHub',
+      link: '/products/hsnba',
+    });
 
-    const redline = tileFor('/products/redline');
-    expect(redline.querySelector('img')).toBeNull();
-    expect(within(redline).getByText('Work in progress')).toBeTruthy();
-    const hsnba = tileFor('/products/hsnba');
-    expect(hsnba.querySelector('img')).toBeNull();
-    expect(within(hsnba).getByText('Source on GitHub')).toBeTruthy();
-    expect(tileFor('/products/oasis-race-control').querySelector('img')).toBeTruthy();
+    renderApp('/products');
+    wallProducts.forEach((product) => {
+      expect(tileFor(`/products/${product.slug}`).querySelector('img')).toBeTruthy();
+    });
   });
 
   it('keeps archived concepts outside the visible product exports', () => {
@@ -307,13 +336,11 @@ describe('portfolio routes and metadata', () => {
       'oasis-race-control',
       'diaz-martial-arts',
       'diaz-on-demand',
-      'hsnba',
       'ctx-chat',
       'track-tuner',
       'systemscape',
       'parts-forecast',
       'shelter-flow',
-      'redline',
     ];
     expect(wallProducts.map((p) => p.slug)).toEqual(wallOrder);
     expect([...wallProducts.map((p) => p.slug)].sort()).toEqual(
@@ -330,6 +357,12 @@ describe('portfolio routes and metadata', () => {
     expect(
       [...document.querySelectorAll('main a.tile__link')].map((link) => link.getAttribute('href')),
     ).toEqual(wallOrder.map((slug) => `/products/${slug}`));
+    // one beside the headline, then three, then four
+    expect(
+      [...document.querySelectorAll('main .products-wall > .wall__row')].map(
+        (row) => row.querySelectorAll('a.tile__link').length,
+      ),
+    ).toEqual([1, 3, 4]);
 
     wall.unmount();
     renderApp('/');
@@ -376,18 +409,16 @@ describe('portfolio routes and metadata', () => {
 
   /* The featured work is the owner's ordered list. The older builds keep their
      pages and a plain row under the wall, but nothing featured links to them. */
-  it('features the owner\'s ten projects in order and keeps the retired builds reachable', () => {
+  it('features the owner\'s eight projects in order and keeps the retired builds reachable', () => {
     expect(flagshipProducts.map((p) => p.slug)).toEqual([
       'oasis-race-control',
       'diaz-martial-arts',
       'diaz-on-demand',
-      'hsnba',
       'ctx-chat',
       'track-tuner',
       'systemscape',
       'parts-forecast',
       'shelter-flow',
-      'redline',
     ]);
     /* Dragonglass holds the place after Systemscape in the owner's list while
        it is still off the featured surfaces. */
@@ -420,12 +451,105 @@ describe('portfolio routes and metadata', () => {
       // an older build is a row in the list, never a tile on the wall
       expect(tileFor(`/products/${product.slug}`)).toBeNull();
     });
-    // every product with a page is linked from the work index, exactly once
-    products.forEach((product) => {
+    // every listed product is linked from the work index, exactly once: the
+    // featured ones as tiles, the older ones as rows
+    const listed = products.filter((product) => !unlistedProducts.includes(product));
+    expect(listed.length).toBe(flagshipProducts.length + olderProducts.length);
+    listed.forEach((product) => {
       expect(
         document.querySelectorAll(`main a[href="/products/${product.slug}"]`).length,
       ).toBe(1);
     });
+    flagshipProducts.forEach((product) => {
+      expect(tileFor(`/products/${product.slug}`)).toBeTruthy();
+    });
+    expect(document.querySelectorAll('main article.tile').length).toBe(flagshipProducts.length);
+  });
+
+  /* Redline and the HSNBA automation are not listed: each keeps its page at
+     its own URL and is on no list of products. The case study and the note
+     about the HSNBA work stay where they were: the study's tile on the home
+     page, both rows on /notes, and both pages at their own URLs. */
+  it('keeps the two unlisted products off every list and their pages open', () => {
+    expect(unlistedProducts.map((product) => product.slug)).toEqual(['hsnba', 'redline']);
+    const study = '/case-studies/hsnba-automation-and-gis';
+    const note = '/blog/operational-friction-is-product-scope';
+    const named = (root) =>
+      [...root.querySelectorAll('a')].filter((link) =>
+        /redline|hsnba/i.test(`${link.getAttribute('href')} ${link.textContent}`),
+      );
+    const toProduct = (root) =>
+      [...root.querySelectorAll('a')].filter((link) =>
+        /^\/products\/(redline|hsnba)\b/.test(link.getAttribute('href')),
+      );
+
+    // no product tile on the home page; the case study keeps its tile
+    const home = renderApp('/');
+    expect(toProduct(document.querySelector('main'))).toEqual([]);
+    for (const name of ['Redline', 'HSNBA automation']) {
+      expect(screen.queryByRole('heading', { name })).toBeNull();
+    }
+    expect(named(document.querySelector('main')).map((link) => link.getAttribute('href'))).toEqual([
+      study,
+    ]);
+    expect(tileFor(study).className).toContain('tile--case');
+    // the work history still carries its HSNBA line
+    expect(
+      within(document.getElementById('experience')).getByText(
+        'Oasis Sim Racing · Diaz Martial Arts · HSNBA',
+      ),
+    ).toBeTruthy();
+    home.unmount();
+
+    // no tile and no older work row on the product wall
+    const wall = renderApp('/products');
+    expect(named(document.querySelector('main'))).toEqual([]);
+    expect(document.querySelector('main').textContent).not.toMatch(/Redline|HSNBA/);
+    wall.unmount();
+
+    // the full footer lists the featured products, and only those
+    const notes = renderApp('/notes');
+    const footer = screen.getByRole('contentinfo');
+    expect(
+      [...footer.querySelectorAll('a[href^="/products/"]')].map((link) => link.getAttribute('href')),
+    ).toEqual(flagshipProducts.map((product) => `/products/${product.slug}`));
+    expect(named(footer)).toEqual([]);
+    // the case study and the note are still rows on /notes
+    const rows = [...document.querySelectorAll('main .case-row')].map((row) =>
+      row.getAttribute('href'),
+    );
+    expect(rows).toContain(study);
+    expect(rows).toContain(note);
+    notes.unmount();
+
+    // each page still opens at its own URL, and the writing still links to it
+    unlistedProducts.forEach((product) => {
+      const page = renderApp(`/products/${product.slug}`);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(product.name);
+      expect(screen.queryByRole('heading', { name: /this page does not exist/i })).toBeNull();
+      page.unmount();
+    });
+    const studyPage = renderApp(study);
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Correcting a shelter’s records inside the system it already had',
+      }),
+    ).toBeTruthy();
+    expect(
+      within(document.querySelector('main'))
+        .getByRole('link', { name: /HSNBA automation/i })
+        .getAttribute('href'),
+    ).toBe('/products/hsnba');
+    studyPage.unmount();
+    renderApp(note);
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /this page does not exist/i })).toBeNull();
+    expect(
+      within(document.querySelector('main'))
+        .getByRole('link', { name: /HSNBA automation/i })
+        .getAttribute('href'),
+    ).toBe('/products/hsnba');
   });
 
   /* Dragonglass has no release. Its tile says so at both lengths, and so does
