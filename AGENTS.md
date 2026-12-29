@@ -144,7 +144,7 @@ Role / Team / Outcome row (only when all three values exist), `challenge`, and
 `diaz-martial-arts-design` and `moonfin-offline-progress` omit them, the first on the owner's review of the rendered page
 and the others by following it, and carry `deck` instead of `tagline`, which
 `getCaseStudyDeck` hands to the `/notes` row and the home page's wide tile; their `role` and
-`featuredOutcome` stay because the home tiles print them, through `getCaseStudyTile`, which
+`featuredOutcome` stay because the home tiles print them (Moonfin's go undrawn under `home: false`), through `getCaseStudyTile`, which
 prefers a study's shorter `tile` fields where it carries them.
 `src/App.test.jsx` pins the full block on every other study.
 
