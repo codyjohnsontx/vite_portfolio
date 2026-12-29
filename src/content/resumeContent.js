@@ -54,7 +54,7 @@ export const resumeContent = {
         "Worked directly with the business owner to gather requirements, design solutions, and develop web and mobile applications supporting the school's operations.",
         'Developed a subscription video platform spanning a React frontend, NestJS backend, and mobile application, integrating authentication, billing, and video delivery through third-party APIs.',
         'Implemented webhook signature verification, duplicate-event prevention, and automated tests covering subscriptions, payment events, account permissions, and video access.',
-        "Developed and maintained the school's live website, including responsive interfaces, lead capture, and calendar integration.",
+        "Developed and maintained the school's live website, including responsive interfaces, lead capture, and schedule and events pages.",
         'Humane Society of New Braunfels Area (HSNBA) | Data Engineering & Automation. Python, SQL, Selenium.',
         "Developed automation tools to streamline administrative workflows, maintain animal records, and correct historical data within the organization's existing management platform.",
         'Implemented data validation, application logging, and error handling to improve reliability and support troubleshooting of automated processes.',
