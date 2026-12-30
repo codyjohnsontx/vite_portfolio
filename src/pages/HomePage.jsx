@@ -127,7 +127,8 @@ function Hero({ ready }) {
 const NARROW = '(max-width: 699px) 92vw, (max-width: 1199px) 46vw';
 
 /* Six products in two rows: three beside the intro tile, then a row of
-   three. A product can name a second screenshot for this page. */
+   three. A product can name a second screenshot for this page, and one
+   for the first row alone, whose tiles are tall from 1200px. */
 function Work() {
   const count = flagshipProducts.length;
   const [beside, below] = homeRows;
@@ -156,6 +157,7 @@ function Work() {
             compact
             sizes={`${NARROW}, 300px`}
             image={product.tile?.homeImage}
+            tallImage={product.tile?.tallImage}
           />
         ))}
       </WallRow>

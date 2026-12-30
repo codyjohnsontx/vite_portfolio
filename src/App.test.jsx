@@ -616,6 +616,47 @@ describe('portfolio routes and metadata', () => {
     ).toBe(dragonglass.image);
   });
 
+  /* The whole Systemscape window leaves the map's boxes too small to read at
+     a tile's width, so both tiles draw a close-up of the map and the page
+     still opens on the whole window. */
+  it('draws the Systemscape tiles from a close-up of the map its page opens on', () => {
+    const systemscape = products.find((product) => product.slug === 'systemscape');
+    expect(systemscape.tile.image).toBeTruthy();
+    expect(systemscape.tile.image).not.toBe(systemscape.image);
+    expect(systemscape.visualAssets.items.map((item) => item.src)).not.toContain(
+      systemscape.tile.image,
+    );
+
+    const wall = renderApp('/products');
+    const wallShot = tileFor('/products/systemscape').querySelector('img');
+    expect(wallShot.getAttribute('srcset')).toBe(systemscape.tile.image);
+    expect(wallShot.style.objectPosition).toBe(systemscape.tile.anchor);
+    expect(document.querySelector('main picture')).toBeNull();
+    wall.unmount();
+
+    /* The home page's first row turns tall at 1200px, where the close-up
+       would show lines over its upper part. From that width the tile swaps
+       in a taller cut of the same view; no other tile carries a second one. */
+    const home = renderApp('/');
+    const homeShot = tileFor('/products/systemscape').querySelector('img');
+    expect(homeShot.getAttribute('srcset')).toBe(systemscape.tile.image);
+    expect(homeShot.style.objectPosition).toBe(systemscape.tile.anchor);
+    expect(systemscape.tile.tallImage).toBeTruthy();
+    expect(systemscape.tile.tallImage).not.toBe(systemscape.tile.image);
+    const sources = [...document.querySelectorAll('#work picture > source')];
+    expect(sources.length).toBe(1);
+    expect(sources[0].parentElement).toBe(homeShot.parentElement);
+    expect(sources[0].getAttribute('media')).toBe('(min-width: 1200px)');
+    expect(sources[0].getAttribute('srcset')).toBe(systemscape.tile.tallImage);
+    expect(sources[0].getAttribute('sizes')).toBe(homeShot.getAttribute('sizes'));
+    home.unmount();
+
+    renderApp('/products/systemscape');
+    expect(
+      screen.getAllByRole('img', { name: 'Systemscape' })[0].getAttribute('srcset'),
+    ).toBe(systemscape.image);
+  });
+
   it('does not expose Overlap on primary public product surfaces', () => {
     const firstRender = renderApp('/');
     expect(screen.queryByRole('heading', { name: 'Overlap' })).toBeNull();
