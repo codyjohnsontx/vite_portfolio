@@ -868,8 +868,8 @@ describe('portfolio routes and metadata', () => {
 
   /* /notes is one merged index and /case-studies redirects to it, so the Case
      studies link is not a second index: it lands on the home page's case study
-     tiles, the way Experience lands on the work history. The menu is the same
-     five links for the widths where the bar cannot hold them. */
+     tiles, the way Experience lands on the work history. The menu has the bar's
+     four links, plus the email link the bar does not carry. */
   it('puts the same five links in the top bar and in the menu', () => {
     renderApp('/notes');
 
