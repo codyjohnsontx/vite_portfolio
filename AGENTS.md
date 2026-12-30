@@ -240,8 +240,8 @@ for the lift to work, and stay true:
 ## Site positioning lives in several places
 
 The home page renders the positioning and experience from `src/content/experience.js`
-(company, role, dates, `summary` only, never `evidence`), the hardcoded hero
-chip and `HERO_LINES` in `src/pages/HomePage.jsx`, the tile copy in `src/content/wall.js`
+(company, role, dates, `summary` only, never `evidence`), the hardcoded
+`HERO_LINES` in `src/pages/HomePage.jsx`, the tile copy in `src/content/wall.js`
 (shared with `/products`), the positioning line in `src/components/Preloader.jsx`, and
 `profile.heroSupport`. The titles and descriptions
 in `index.html` carry it too. In `src/content/profile.js`, only `heroSupport` and

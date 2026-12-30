@@ -47,9 +47,6 @@ export default function ProductsPage() {
         <WallRow className="wall__row--lead">
           <section className="tile tile--hero wall-hero" aria-labelledby="wall-title">
             <AuroraField />
-            <p className="hero__chip">
-              {workIntro.kicker} · {String(wallProducts.length).padStart(2, '0')}
-            </p>
             <div className="hero__body">
               <h1 className="wall-hero__title" id="wall-title">
                 <TitleLines lines={workIntro.titleLines} />

@@ -65,9 +65,10 @@ describe('portfolio routes and metadata', () => {
 
     expect(screen.getAllByRole('heading', { level: 1 }).length).toBe(1);
     expect(screen.getByText('Ambiguous to shipped')).toBeTruthy();
-    expect(
-      screen.getByText(/Full stack software engineer · C#\/\.NET · TypeScript · React · SQL · Austin, TX/i),
-    ).toBeTruthy();
+    /* Nothing sits above the headline: the hero tile is the field and the copy. */
+    const hero = document.querySelector('.tile--hero');
+    expect([...hero.children].map((node) => node.className)).toEqual(['aurora', 'hero__body']);
+    expect(hero.textContent).not.toMatch(/Full stack software engineer/i);
     expect(
       screen.getByText(
         'I build business applications, third-party integrations and operational systems that hold up under failure: gathering the requirements, designing the solution, implementing the APIs and supporting it through deployment.',
@@ -224,7 +225,10 @@ describe('portfolio routes and metadata', () => {
     const main = within(document.querySelector('main'));
 
     expect(main.getByRole('heading', { level: 1 }).textContent).toBe('Products I own end to end.');
-    expect(main.getByText('Active builds · 09')).toBeTruthy();
+    /* No label above the headline: the hero tile is the field and the copy. */
+    const hero = document.querySelector('.tile--hero');
+    expect([...hero.children].map((node) => node.className)).toEqual(['aurora', 'hero__body']);
+    expect(main.queryByText('Active builds · 09')).toBeNull();
     expect(
       main.getByText(
         'Each one is live code with a real scope decision behind it. Open any tile for the build log, the decisions behind it, and what comes next.',
@@ -775,10 +779,29 @@ describe('portfolio routes and metadata', () => {
     expect([...cta.children].map((node) => node.tagName)).toEqual(['H2', 'A']);
     expect(
       [...footer.querySelectorAll('.site-footer__grid > div > .mono')].map((label) => label.textContent),
-    ).toEqual(['Index', 'Active builds', 'Elsewhere', 'Based in']);
+    ).toEqual(['Index', 'Active builds', 'Elsewhere']);
     expect(footer.querySelector('.site-footer__base').textContent).toBe(
       'Built with React, GSAP & WebGL',
     );
+  });
+
+  /* The shell is what every page shares: the bar, its menu, a hero tile where
+     the page has one, and the footer, full on /notes and compact elsewhere. */
+  it('shows no location in the page shell', () => {
+    for (const route of ['/', '/products', '/notes']) {
+      const page = renderApp(route);
+      const shell = [
+        screen.getByRole('banner'),
+        document.getElementById('site-menu'),
+        screen.getByRole('contentinfo'),
+        ...document.querySelectorAll('.tile--hero'),
+      ];
+      expect(shell.length).toBe(route === '/notes' ? 3 : 4);
+      shell.forEach((node) => {
+        expect(node.textContent).not.toMatch(/Austin|Texas|\bTX\b|Central time|Based in/i);
+      });
+      page.unmount();
+    }
   });
 
   /* The experience tags are gone: a row is its dates, company, role and
@@ -871,9 +894,13 @@ describe('portfolio routes and metadata', () => {
     expect(links(primary)).toEqual(expected);
     expect(within(primary).getByRole('link', { name: 'Notes' }).className).toContain('is-active');
     expect(within(primary).queryByRole('link', { name: 'Blog' })).toBeNull();
-    expect(within(banner).getByRole('link', { name: 'Email me' }).getAttribute('href')).toMatch(
-      /^mailto:/,
-    );
+    /* The bar ends on the theme switch and, below 900px, the Menu button; the
+       email link is in the menu, not in the bar. */
+    expect(within(banner).queryByRole('link', { name: 'Email me' })).toBeNull();
+    expect(banner.querySelector('[href^="mailto:"]')).toBeNull();
+    expect(
+      [...banner.querySelector('.topbar__end').children].map((node) => node.className),
+    ).toEqual(['topbar__icon-btn', 'topbar__menu']);
 
     // Closed, the menu is hidden from assistive tech and out of the tab order.
     const toggle = within(banner).getByRole('button', { name: /menu/i });

@@ -1,7 +1,6 @@
 export const profile = {
   name: 'Cody Johnson',
   targetRole: 'Full Stack Software Engineer',
-  location: 'Austin, Texas',
   headline: 'Full Stack Software Engineer | C#/.NET | TypeScript | React | SQL',
   heroSupport:
     'I build business applications, third-party integrations and operational systems that hold up under failure: gathering the requirements, designing the solution, implementing the APIs and supporting it through deployment.',

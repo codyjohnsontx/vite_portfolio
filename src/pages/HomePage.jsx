@@ -56,13 +56,11 @@ function Hero({ ready }) {
 
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
-      tl.from('.hero__chip', { opacity: 0, y: 12, duration: 0.9 });
-
       chars.forEach((set, i) => {
         tl.from(
           set,
           { yPercent: 128, duration: 1.35, stagger: 0.028 },
-          i === 0 ? '-=0.75' : '-=1.18',
+          i === 0 ? 0 : '-=1.18',
         );
       });
 
@@ -75,10 +73,6 @@ function Hero({ ready }) {
   return (
     <section className="tile tile--hero hero" ref={rootRef} aria-labelledby="hero-title">
       <AuroraField />
-
-      <p className="hero__chip" data-hero style={{ opacity: 0 }}>
-        Full stack software engineer · C#/.NET · TypeScript · React · SQL · Austin, TX
-      </p>
 
       <div className="hero__body">
         <h1 className="display hero__title" id="hero-title">
