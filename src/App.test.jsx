@@ -870,7 +870,7 @@ describe('portfolio routes and metadata', () => {
      studies link is not a second index: it lands on the home page's case study
      tiles, the way Experience lands on the work history. The menu has the bar's
      four links, plus the email link the bar does not carry. */
-  it('puts the same five links in the top bar and in the menu', () => {
+  it('puts the same four links in the top bar and in the menu, and the email link only in the menu', () => {
     renderApp('/notes');
 
     const footerNotesLink = within(screen.getByRole('contentinfo')).getByRole('link', {
