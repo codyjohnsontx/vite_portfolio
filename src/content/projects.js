@@ -656,7 +656,7 @@ const allProducts = [
       'Credentials kept in a local .env file, appropriate for a script a staff member runs on their own machine',
     ],
     evidenceSignal:
-      'Both jobs run end to end against the live system and a rerun leaves an already-correct record alone. No count of records corrected or hours saved is claimed.',
+      'Both jobs run end to end against the live system and a rerun leaves an already-correct record alone.',
     nextStep:
       'Keep the scripts working as the vendor changes its pages. Browser automation breaks when a page does, and an API would be the long-run approach if ShelterManager ever exposes one to the shelter. Until then the next backlog is another report-driven job in the same shape, with the same state checks before every write.',
     standaloneMockStatus: 'planned',
@@ -1547,7 +1547,7 @@ const allProducts = [
       'A pytest suite covering the forecasts worked by hand, the no-look-ahead guarantee, the data cleaning and the simulator, plus a report command that rewrites the README, the results page, the charts and the dashboard data from the results files, with tests that fail if any quoted number drifts',
     ],
     evidenceSignal:
-      'The accuracy results rest on one public dataset of car parts sold two decades ago, and the real data has no prices, costs or stock levels, so every profit figure is simulated. No real dealership has run it, and no business outcome is claimed.',
+      'The accuracy results rest on one public dataset of car parts sold two decades ago, and the real data has no prices, costs or stock levels, so every profit figure is simulated.',
     nextStep:
       'Run it on a real dealership’s parts invoices. The real data here has no prices, costs or stock levels, so the money test and the stocking results exist only in simulated shops, and the honest next step is to hide the last 12 months of a real shop’s records, make the stocking list from what came before, and check it against what customers then asked for, then trial the money test on one category for a season and leave the rest alone.',
     standaloneMockStatus: 'planned',
@@ -1689,7 +1689,7 @@ const allProducts = [
       'A frozen study, not a live forecast: the city changed software on 2025-05-05 and the newer records do not join to the older ones, so the dashboard replays the past and says so on every page',
     ],
     evidenceSignal:
-      'The results are a backtest on one shelter’s public records, frozen at May 2025. The count includes animals in foster homes because the files cannot separate them, so it is not a kennel count. No shelter has used it to plan, and no operational outcome is claimed.',
+      'The results are a backtest on one shelter’s public records, frozen at May 2025. The count includes animals in foster homes because the files cannot separate them, so it is not a kennel count.',
     nextStep:
       'Pair it with a kennel count from the shelter’s own system before using it for space. These files have no record of an animal going to foster, so the count includes foster animals and cannot say by how much. When Austin’s records restart in a form that joins, the same frozen method gets scored on the new years before anyone relies on it, because changing it after seeing 2020 to 2025 would void the test. To try it on another shelter’s export, one loader file is the place to change, and the same test runs before trusting it.',
     standaloneMockStatus: 'planned',
