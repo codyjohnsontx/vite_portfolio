@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { blogPosts } from './content/blogPosts';
-import { caseStudies, homeCaseStudies } from './content/caseStudies';
+import { caseStudies, getCaseStudyTile, homeCaseStudies } from './content/caseStudies';
 import { engagements } from './content/engagements';
 import { KIND_LABEL, RELATED_HEADING, getRelatedForWriting, writing } from './content/writing';
 import { latestSignal } from './content/latestSignal';
@@ -684,6 +684,7 @@ describe('portfolio routes and metadata', () => {
     // The order is authored, not derived, so it is pinned here: the index
     // renders src/content/caseStudies.js in plain array order.
     const newestFirst = [
+      '/case-studies/moonfin-offline-progress',
       '/case-studies/diaz-martial-arts-design',
       '/case-studies/track-tuner-atomic-save',
       '/case-studies/firstmate-hook-prompt',
@@ -696,10 +697,12 @@ describe('portfolio routes and metadata', () => {
 
     const indexPage = renderApp('/notes');
 
-    // Case studies are pinned above the notes, so they are the first rows.
+    // Case studies are pinned above the notes, so they are the first rows,
+    // and every study in the content module is one of them.
     expect(hrefs(document.querySelectorAll('main .case-row')).slice(0, newestFirst.length)).toEqual(
       newestFirst,
     );
+    expect(newestFirst).toEqual(caseStudies.map((study) => `/case-studies/${study.slug}`));
     // The index numbers entries by position, so the newest study reads 01.
     expect(document.querySelector('main .case-row .numeral').textContent).toBe('01');
 
@@ -707,7 +710,8 @@ describe('portfolio routes and metadata', () => {
     renderApp('/');
 
     // The home page is a drawn layout: one study leads as the wide tile, and
-    // the other six follow in two rows of three. Every study is on it.
+    // the other six follow in two rows of three. Every study is on it except
+    // the ones that opt out with `home: false`.
     const drawn = [
       '/case-studies/track-tuner-atomic-save',
       '/case-studies/diaz-deploy-gate',
@@ -720,7 +724,11 @@ describe('portfolio routes and metadata', () => {
     expect(hrefs(document.querySelectorAll('#case-studies a[href^="/case-studies/"]'))).toEqual(
       drawn,
     );
-    expect([...drawn].sort()).toEqual([...newestFirst].sort());
+    const optedOut = caseStudies
+      .filter((study) => study.home === false)
+      .map((study) => `/case-studies/${study.slug}`);
+    expect(optedOut).toEqual(['/case-studies/moonfin-offline-progress']);
+    expect([...drawn, ...optedOut].sort()).toEqual([...newestFirst].sort());
     expect(tileFor(drawn[0]).className).toContain('tile--featured');
   });
 
@@ -1968,6 +1976,7 @@ describe('portfolio routes and metadata', () => {
      Outcome row with its values, the Challenge, and every impact highlight. */
   const SUMMARY_LABELS = ['Role', 'Team', 'Outcome', 'Challenge', 'Impact highlights'];
   const OPENS_ON_SECTIONS = [
+    'moonfin-offline-progress',
     'diaz-martial-arts-design',
     'track-tuner-atomic-save',
     'firstmate-hook-prompt',
@@ -2034,20 +2043,26 @@ describe('portfolio routes and metadata', () => {
     expect(card.textContent).toContain('Every second review since has started clean.');
   });
 
-  /* The firstmate contribution is the one case study that names none of the
-     products, so its subjects list is empty on purpose. It still has to render
-     everywhere a case study does, and it must not grow a Related block. */
+  /* The two open-source contributions are the case studies that name none of
+     the products, so their subjects lists are empty on purpose. Each still has
+     to render everywhere a case study does, and must not grow a Related block. */
   it('renders a case study with no subject, without a Related block', () => {
     const subjectless = caseStudies.filter((study) => !study.subjects?.length);
-    expect(subjectless.map((study) => study.slug)).toEqual(['firstmate-hook-prompt']);
+    expect(subjectless.map((study) => study.slug)).toEqual([
+      'moonfin-offline-progress',
+      'firstmate-hook-prompt',
+    ]);
 
-    renderApp('/case-studies/firstmate-hook-prompt');
+    subjectless.forEach((study) => {
+      const page = renderApp(`/case-studies/${study.slug}`);
 
-    expect(screen.getByRole('heading', { name: 'A prompt nobody could answer' })).toBeTruthy();
-    const main = within(document.querySelector('main'));
-    expect(main.queryByRole('heading', { name: RELATED_HEADING.withSubject })).toBeNull();
-    expect(main.queryByRole('heading', { name: RELATED_HEADING.writingOnly })).toBeNull();
-    expect(getRelatedForWriting('/case-studies/firstmate-hook-prompt').items).toEqual([]);
+      expect(screen.getByRole('heading', { level: 1, name: study.title })).toBeTruthy();
+      const main = within(document.querySelector('main'));
+      expect(main.queryByRole('heading', { name: RELATED_HEADING.withSubject })).toBeNull();
+      expect(main.queryByRole('heading', { name: RELATED_HEADING.writingOnly })).toBeNull();
+      expect(getRelatedForWriting(`/case-studies/${study.slug}`).items).toEqual([]);
+      page.unmount();
+    });
   });
 
   it('draws no label over the Related heading on a case study or a note', () => {
@@ -2084,6 +2099,159 @@ describe('portfolio routes and metadata', () => {
       'Source of record: https://github.com/kunchenguid/firstmate/pull/4689 - merged 2026-09-17, authored by codyjohnsontx, 234 lines added.',
     );
     expect(main.queryByText(/Solo/)).toBeNull();
+  });
+
+  /* The Moonfin study is fixes to someone else's project. Its page has to say
+     what was merged and where, in the words below, and carry the two shots of
+     the same screen on the build before the fix and on the fix. */
+  it('opens the Moonfin case study straight onto its numbered sections, with its before and after', () => {
+    renderApp('/case-studies/moonfin-offline-progress');
+
+    const main = document.querySelector('main');
+    const page = within(main);
+    const title = page.getByRole('heading', { level: 1, name: 'The sync that ran too early' });
+    expect(title.nextElementSibling).toBeNull();
+    SUMMARY_LABELS.forEach((label) => expect(page.queryByText(label)).toBeNull());
+    expect(main.querySelector('.case-stats')).toBeNull();
+    expect(main.querySelector('.case-grid-2')).toBeNull();
+    expect(main.querySelectorAll('.eyebrow')).toHaveLength(0);
+    expect(page.queryByText('Contributor')).toBeNull();
+    expect(page.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Context',
+      'The problem',
+      'The goal',
+      'Decisions',
+      'Tradeoffs',
+      'Execution',
+      'Outcomes',
+    ]);
+
+    // One figure, after the goal: the same screen before and after.
+    const figures = [...main.querySelectorAll('figure.case-figure')];
+    expect(figures).toHaveLength(1);
+    const goal = page.getByRole('heading', { level: 2, name: 'The goal' }).closest('section');
+    expect(goal.nextElementSibling.querySelector('figure.case-figure')).toBe(figures[0]);
+    expect([...figures[0].querySelectorAll('.case-figure__label')].map((n) => n.textContent)).toEqual(
+      ['Before', 'After'],
+    );
+    const [before, after] = figures[0].querySelectorAll('img');
+    expect(before.getAttribute('alt')).toContain('Resume from 1m');
+    expect(after.getAttribute('alt')).toContain('Resume from 4m');
+    [before, after].forEach((img) => {
+      expect(img.getAttribute('srcset')).toContain('640w');
+      expect(img.getAttribute('width')).toBe('402');
+      expect(img.getAttribute('height')).toBe('582');
+    });
+    expect(main.textContent).not.toContain('\u2014');
+  });
+
+  it('states what the Moonfin fix was and how it was proved', () => {
+    renderApp('/case-studies/moonfin-offline-progress');
+
+    const main = within(document.querySelector('main'));
+    // Whose project it is.
+    expect(main.getByText(/I don't maintain Moonfin\./)).toBeTruthy();
+    expect(main.getByText(/merged by the people who do maintain it/)).toBeTruthy();
+    // What a person saw, and the cause.
+    expect(main.getByText(/the item offered Resume from 1m/)).toBeTruthy();
+    expect(main.getByText(/The rule was fine\. It wasn't running\./)).toBeTruthy();
+    expect(
+      main.getByText(/before sign-in had produced a server client, found nothing to sync with and returned silently/),
+    ).toBeTruthy();
+    // The design choice, and the second bug it turned up.
+    expect(main.getByText(/the trigger went into the one function every sign-in ends in/)).toBeTruthy();
+    expect(main.getByText(/pushed A's progress to B and marked it synced, and A never got it/)).toBeTruthy();
+    expect(main.getByText(/it now runs one at a time/)).toBeTruthy();
+    // How it was proved, with the figures the pull request records.
+    expect(main.getByText(/Fourteen unit tests, the first on this path/)).toBeTruthy();
+    expect(main.getByText(/the server had the offline 4:12 two seconds after launch/)).toBeTruthy();
+    expect(
+      main.getByText(/the fix pushed the offline progress 6 times out of 6, and the build before it 0 out of 6/),
+    ).toBeTruthy();
+    // The one tradeoff the page carries, whole.
+    expect(
+      main.getByText(
+        'I kept the fix to the bug that was reported, and raised the other questions I had found with the maintainers in the pull request.',
+      ),
+    ).toBeTruthy();
+    expect(
+      caseStudies.find((study) => study.slug === 'moonfin-offline-progress').sections.tradeoffs,
+    ).toHaveLength(1);
+    // What changed.
+    expect(
+      main.getByText(/Offline progress now reaches the server when the app is opened with the network already up/),
+    ).toBeTruthy();
+    expect(
+      main.getByText(
+        "Three smaller fixes followed in November, all in how the app shows and changes artwork. The project's maintainers merged each one.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it('links the Moonfin case study to its four merged pull requests and the report', () => {
+    renderApp('/case-studies/moonfin-offline-progress');
+
+    const main = within(document.querySelector('main'));
+    const repo = 'https://github.com/Moonfin-Client/Moonfin-Core';
+    const lineFor = (url) => {
+      const link = main.getByRole('link', { name: url });
+      expect(link.getAttribute('href')).toBe(url);
+      // The sentence the link sits in, without the row's numeral.
+      return link.parentElement.textContent;
+    };
+
+    expect(lineFor(`${repo}/pull/1621`)).toBe(
+      `Source of record: ${repo}/pull/1621 - merged 2026-09-27, authored by codyjohnsontx, 668 lines added, 558 of them the test file. It closed the report it started from: ${repo}/issues/1603`,
+    );
+    expect(lineFor(`${repo}/issues/1603`)).toContain('It closed the report it started from');
+    expect(lineFor(`${repo}/pull/2406`)).toBe(
+      `${repo}/pull/2406 - merged 2026-11-25. A playlist keeps its own backdrop once its tracks load, where it used to switch to the first track's cover.`,
+    );
+    expect(lineFor(`${repo}/pull/2425`)).toBe(
+      `${repo}/pull/2425 - merged 2026-11-26. A backdrop set in the Change Artwork dialog shows on the detail page without reopening the item, however the dialog was closed.`,
+    );
+    expect(lineFor(`${repo}/pull/2503`)).toBe(
+      `${repo}/pull/2503 - merged 2026-11-28. Clear All in that dialog removes every image, including when it is confirmed while the item is still loading.`,
+    );
+    expect(
+      main.getAllByRole('link', { name: new RegExp(`^${repo}/`) }).map((a) => a.getAttribute('href')),
+    ).toEqual([
+      `${repo}/pull/1621`,
+      `${repo}/issues/1603`,
+      `${repo}/pull/2406`,
+      `${repo}/pull/2425`,
+      `${repo}/pull/2503`,
+    ]);
+  });
+
+  /* The study is on the notes index with its deck and opens at its own URL.
+     It is the one study not drawn on the home page, whose case study rows
+     stay as they were drawn; its record still carries everything a tile
+     prints, so turning `home` on is the whole change. */
+  it('lists the Moonfin case study on the notes index and keeps it off the home page', () => {
+    const notes = renderApp('/notes');
+    const row = screen.getByRole('link', { name: /The sync that ran too early/ });
+    expect(row.getAttribute('href')).toBe('/case-studies/moonfin-offline-progress');
+    expect(row.textContent).toContain('Case study');
+    expect(row.textContent).toContain(
+      'Moonfin-Client/Moonfin-Core · Open-source contribution, September to November 2026',
+    );
+    expect(row.textContent).toContain(
+      'Moonfin lost your place in a downloaded film if you closed the app and opened it again with the network back. The sync that should have saved it ran once, before sign-in had finished.',
+    );
+
+    notes.unmount();
+    renderApp('/');
+    expect(document.querySelector('a[href="/case-studies/moonfin-offline-progress"]')).toBeNull();
+    expect(document.querySelectorAll('#case-studies .wall__row--cases .tile')).toHaveLength(6);
+    expect(homeCaseStudies.map((study) => study.slug)).not.toContain('moonfin-offline-progress');
+
+    caseStudies.forEach((study) => {
+      Object.values(getCaseStudyTile(study)).forEach((printed) => {
+        expect(typeof printed).toBe('string');
+        expect(printed.length).toBeGreaterThan(0);
+      });
+    });
   });
 
   it('opens the Track Tuner case study onto its drawing and then its numbered sections', () => {
