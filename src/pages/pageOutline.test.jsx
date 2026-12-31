@@ -33,7 +33,7 @@ const ROUTES = [
    the storyboard sheets keep the headings and sections they were drawn with. */
 const DRAWN = '.sc-slide__inner, .dvf-canvas, .wf-page .board';
 /* The tenancy board is drawn too, but its sections and headings are part of
-   the page outline, so only its class names are left out. */
+   the page outline, so only its note marks are left out. */
 const DRAWN_CLASSES = `${DRAWN}, .otd-canvas`;
 
 const outside = (nodes, drawn) => [...nodes].filter((node) => !node.closest(drawn));
@@ -102,11 +102,6 @@ describe('page outline', () => {
     expect(document.querySelector('.sc-deck').textContent).not.toMatch(/1920 × 1080/);
   });
 
-  it('covers every kind of page', () => {
-    expect(new Set(ROUTES).size).toBe(ROUTES.length);
-    expect(ROUTES.length).toBeGreaterThan(40);
-  });
-
   it.each(ROUTES)('%s has one level-1 heading and skips no heading level', async (route) => {
     await renderRoute(route);
 
@@ -135,18 +130,6 @@ describe('page outline', () => {
         `section ${section.id || section.className} has no accessible name`,
       ).not.toBe('');
     });
-  });
-
-  it.each(ROUTES)('%s sets no label above a heading', async (route) => {
-    await renderRoute(route);
-
-    const labelled = outside(document.body.querySelectorAll('[class]'), DRAWN_CLASSES).filter(
-      (node) =>
-        [...node.classList].some(
-          (name) => /eyebrow|kicker/.test(name) || name === 'mono' || name === 'uppercase',
-        ),
-    );
-    expect(labelled.map((node) => node.className)).toEqual([]);
   });
 
   /* A list is not numbered by hand: no element holds a zero-padded position

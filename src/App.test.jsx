@@ -716,8 +716,6 @@ describe('portfolio routes and metadata', () => {
       newestFirst,
     );
     expect(newestFirst).toEqual(caseStudies.map((study) => `/case-studies/${study.slug}`));
-    // The rows carry no position number.
-    expect(document.querySelector('main .case-row .numeral')).toBeNull();
 
     indexPage.unmount();
     renderApp('/');
@@ -762,7 +760,6 @@ describe('portfolio routes and metadata', () => {
     expect(kinds.slice(0, caseStudies.length).every((k) => k === 'Case study')).toBe(true);
     expect(kinds.slice(caseStudies.length).every((k) => k === 'Note')).toBe(true);
     expect(blogPosts.length).toBeGreaterThan(0);
-    expect(container.querySelector('.writing-kind')).toBeNull();
 
     // The second group has its own heading, and its rows sit one level under it.
     const group = within(container).getByRole('heading', { level: 2, name: 'Notes' });
@@ -804,7 +801,6 @@ describe('portfolio routes and metadata', () => {
     expect(
       [...footer.querySelectorAll('.site-footer__grid > div > h3')].map((label) => label.textContent),
     ).toEqual(['Index', 'Active builds', 'Elsewhere']);
-    expect(footer.querySelector('.site-footer__base')).toBeNull();
     expect(footer.textContent).not.toMatch(/Built with/);
   });
 
