@@ -884,9 +884,11 @@ button { font-family: inherit; cursor: pointer; border: 0; background: 0; color:
   background: var(--bg-2);
   padding: 22px;
 }
-.priority-card__name,
-.metric-card__label {
-  margin: 0 0 12px;
+/* Two classes deep so the gap under a card's name outranks the `.subhead`
+   reset, which loads later. */
+.priority-card .priority-card__name,
+.metric-card .metric-card__label {
+  margin: 0 0 8px;
 }
 .priority-card h3,
 .priority-card h4:not(.priority-card__name) {
