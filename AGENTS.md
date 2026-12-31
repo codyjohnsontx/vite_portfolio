@@ -133,7 +133,7 @@ with `source` a `?shot` import, so a content module imports its images the way
 and a 390 phone come out the same height; a `label` is for a bare value only (a width, a
 route, Before or After, a date), never a kicker. Two studies carry them. `diaz-martial-arts-design`'s two
 "before" shots were built from the parent commits named in its comment, and
-`src/App.test.jsx` pins its labels in order and pins that no `.eyebrow` renders on it.
+`src/App.test.jsx` pins its labels in order and pins that nothing follows its title in the hero.
 `moonfin-offline-progress` carries one Before and After pair, pinned the same way. Neither
 the case study page nor the note page draws a label over its Related heading either,
 because the owner treats those labels as clutter, and `src/App.test.jsx` pins that on both.

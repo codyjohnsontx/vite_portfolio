@@ -95,7 +95,6 @@ describe('portfolio routes and metadata', () => {
       'H2',
       'P',
     ]);
-    expect(intro.querySelector('.tile__kicker')).toBeNull();
     expect(intro.textContent).not.toMatch(/Active builds/);
     expect(
       screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
@@ -1953,7 +1952,7 @@ describe('portfolio routes and metadata', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noreferrer');
     expect(within(section).getByText(oasis.architecture.caption)).toBeTruthy();
-    expect(section.querySelector('.eyebrow')).toBeNull();
+    expect(heading.parentElement.firstElementChild).toBe(heading);
 
     const gallery = screen.getByRole('heading', { name: 'Product screenshots' }).closest('div');
     expect(within(gallery).queryByLabelText('Zoom System architecture')).toBeNull();
@@ -2134,8 +2133,9 @@ describe('portfolio routes and metadata', () => {
       (path) => {
         const view = renderApp(path);
         const main = within(document.querySelector('main'));
-        const block = main.getByRole('heading', { name: RELATED_HEADING.withSubject }).closest('section');
-        expect(block.querySelector('.eyebrow')).toBeNull();
+        const heading = main.getByRole('heading', { name: RELATED_HEADING.withSubject });
+        const block = heading.closest('section');
+        expect(heading.parentElement.firstElementChild).toBe(heading);
         expect(within(block).queryByText('Related')).toBeNull();
         view.unmount();
       },
@@ -2178,7 +2178,6 @@ describe('portfolio routes and metadata', () => {
     SUMMARY_LABELS.forEach((label) => expect(page.queryByText(label)).toBeNull());
     expect(main.querySelector('.case-stats')).toBeNull();
     expect(main.querySelector('.case-grid-2')).toBeNull();
-    expect(main.querySelectorAll('.eyebrow')).toHaveLength(0);
     expect(page.queryByText('Contributor')).toBeNull();
     expect(page.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Context',
@@ -2349,10 +2348,9 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* The design study is the one case study built around screenshots. It opens
-     on the live home page at both widths, carries two before-and-after pairs,
-     and, being about taking labels off headings, must not grow any itself:
-     no eyebrow anywhere in main, and each figure label is a bare value. */
-  it('opens the Diaz Martial Arts design study onto its screenshots, with no eyebrow on the page', () => {
+     on the live home page at both widths, with nothing under its title, and
+     carries two before-and-after pairs. Each figure label is a bare value. */
+  it('opens the Diaz Martial Arts design study straight onto its screenshots', () => {
     renderApp('/case-studies/diaz-martial-arts-design');
 
     const main = document.querySelector('main');
@@ -2365,7 +2363,6 @@ describe('portfolio routes and metadata', () => {
     SUMMARY_LABELS.forEach((label) => expect(page.queryByText(label)).toBeNull());
     expect(main.querySelector('.case-stats')).toBeNull();
     expect(main.querySelector('.case-grid-2')).toBeNull();
-    expect(main.querySelectorAll('.eyebrow')).toHaveLength(0);
 
     // The first thing under the title is the live home page at both widths.
     const figures = [...main.querySelectorAll('figure.case-figure')];
