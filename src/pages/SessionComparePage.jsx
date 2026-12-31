@@ -71,6 +71,9 @@ export default function SessionComparePage() {
 
         <header className="sc-hero">
           <h1 className="sc-hero__title">Session Compare</h1>
+          <p className="sc-hero__lead" style={{ marginBottom: 12 }}>
+            Shipped feature
+          </p>
           <p className="sc-hero__lead">
             Session Comparison v1 moves Trackday Tuner from setup logging toward a setup-learning
             workflow. Pro users can choose a baseline session from the same vehicle and compare

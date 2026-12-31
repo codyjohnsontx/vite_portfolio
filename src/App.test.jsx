@@ -1357,6 +1357,15 @@ describe('portfolio routes and metadata', () => {
     }
   });
 
+  it('says on the Session Compare brief that the feature shipped', async () => {
+    renderApp('/products/track-tuner/session-compare');
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Session Compare' })).toBeTruthy(),
+    );
+    expect(within(document.querySelector('main')).getByText('Shipped feature')).toBeTruthy();
+  });
+
   /* The Diaz on Demand video-first pair follows the Trackday Tuner
      featurePresentations shape, and the two routes are guarded to that one
      product the same way Session Compare is guarded to Trackday Tuner. */
