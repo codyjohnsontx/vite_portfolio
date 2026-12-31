@@ -412,7 +412,8 @@ describe('portfolio routes and metadata', () => {
      the wall tile and the wide case study tile on the home page. That case
      study sits directly under the home page's tiles, so the product's own
      tile there draws the comparison's lap metrics card instead. Both cards
-     sit in the middle of their picture, so every crop is held at the centre. */
+     sit in the middle of clear ground, and the tiles draw the picture whole,
+     because a narrow tile's crop cuts into the card. */
   it('draws the Trackday Tuner tiles from the garage card and the lap metrics card', () => {
     const trackTuner = products.find((product) => product.slug === 'track-tuner');
     expect(trackTuner.image).toBe(trackTunerDashboardAndComparison);
@@ -457,9 +458,11 @@ describe('portfolio routes and metadata', () => {
     expect(featured.querySelectorAll('img').length).toBe(1);
     expect(featured.querySelector('img').getAttribute('srcset')).toBe(trackTunerGarageCard);
     expect(featured.querySelector('img').style.objectPosition).toBe('center');
+    expect(featured.querySelector('img').style.objectFit).toBe('contain');
     const homeShot = tileFor('/products/track-tuner').querySelector('img');
     expect(homeShot.getAttribute('srcset')).toBe(trackTunerLapMetricsCard);
     expect(homeShot.style.objectPosition).toBe('center');
+    expect(homeShot.style.objectFit).toBe('contain');
     const shots = [...document.querySelectorAll('#work img, .tile--featured img')].map((img) =>
       img.getAttribute('srcset'),
     );
@@ -470,6 +473,7 @@ describe('portfolio routes and metadata', () => {
     const wallShot = tileFor('/products/track-tuner').querySelector('img');
     expect(wallShot.getAttribute('srcset')).toBe(trackTunerGarageCard);
     expect(wallShot.style.objectPosition).toBe('center');
+    expect(wallShot.style.objectFit).toBe('contain');
   });
 
   /* Two phones side by side are too small to read on a phone, so the

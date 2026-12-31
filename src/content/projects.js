@@ -104,6 +104,8 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    crop keeps, so a capture whose text starts at its left edge is not cut through it.
    `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
    screenshot height, for a capture that runs on into the next section of its page.
+   `tile.fit: 'contain'` draws the tile's pictures whole instead of cropping them, for a
+   picture with clear ground of its own.
    `tile.image` is a screenshot the tiles draw in place of `image`, which the product's
    page still opens on; the home page's leading case study draws it too where it is about
    the product. `tile.homeImage` is a second screenshot for the home page's tile, for a
@@ -937,8 +939,10 @@ const allProducts = [
       stack: ['Next.js', 'PostgreSQL', 'Supabase'],
       /* A whole phone is taller than any tile, so the tiles draw the dashboard's garage
          card on its own. The card sits in the middle of its picture with clear ground
-         round it, so every crop is held at the centre and cuts ground only. */
+         round it, so the picture is drawn whole: a crop cuts into the card where a tile
+         is narrow, and the clear ground does not show where the picture ends. */
       image: trackTunerGarageCard,
+      fit: 'contain',
       anchor: 'center',
       studyAnchor: 'center',
       /* The home page's leading case study is about this product and shows the garage
