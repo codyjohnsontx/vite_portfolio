@@ -343,7 +343,6 @@ export default function ProductAnalysisPage() {
               {analysis.shippedHighlights.map((item, index) => (
                 <Reveal as="article" key={item.label} className="update" delay={(index % 4) * 80}>
                   <div className="update__body">
-                    <p className="update__meta">{item.label}</p>
                     <h3>
                       {item.url ? (
                         <a href={item.url} target="_blank" rel="noreferrer">
@@ -353,6 +352,7 @@ export default function ProductAnalysisPage() {
                         item.detail
                       )}
                     </h3>
+                    <p className="update__meta">{item.label}</p>
                   </div>
                 </Reveal>
               ))}

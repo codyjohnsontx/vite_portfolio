@@ -35,6 +35,38 @@ const DRAWN = '.sc-slide__inner, .dvf-canvas, .wf-page .board';
 
 const outside = (nodes, drawn) => [...nodes].filter((node) => !node.closest(drawn));
 
+const HEADINGS = 'h1, h2, h3, h4, h5, h6';
+/* What may come before the first heading of a block. Breadcrumbs, a back bar
+   and the side index are navigation, and the dates of a job stand in a column
+   beside it. The tenancy board is a drawing whose cards keep the word over
+   their name, so it is read as the other drawings are. */
+const BEFORE_A_HEADING = '.crumbs, [class$="-backbar"], .sidenav, .xp__row > .tile__line';
+const DRAWN_WITH_BOARD = `${DRAWN}, .otd-canvas`;
+const LINE_LENGTH = 160;
+
+/* The short line of text that sits over a heading, if the heading has one: the
+   element before the first heading of its block, when it holds one line of
+   plain text and nothing else. A heading that opens a wrapper is read from the
+   wrapper, so a line beside the wrapper counts too. */
+function lineOver(heading) {
+  let block = heading;
+  while (
+    !block.previousElementSibling &&
+    block.parentElement &&
+    !block.parentElement.matches('main, body, #root')
+  ) {
+    block = block.parentElement;
+  }
+  const line = block.previousElementSibling;
+  if (!line || line.matches(BEFORE_A_HEADING)) return null;
+  for (let node = line; node; node = node.previousElementSibling) {
+    if (node.matches(HEADINGS)) return null;
+  }
+  if (line.querySelector(`${HEADINGS}, img, svg, picture, video, table, ul, ol, button`)) return null;
+  const text = line.textContent.replace(/\s+/g, ' ').trim();
+  return text && text.length <= LINE_LENGTH ? text : null;
+}
+
 /* Some pages load on demand, so a page is read once its title is on it. */
 async function renderRoute(route) {
   render(
@@ -127,6 +159,18 @@ describe('page outline', () => {
         `section ${section.id || section.className} has no accessible name`,
       ).not.toBe('');
     });
+  });
+
+  /* A heading opens its block. A date, a company and role or a kind of page
+     reads under the title, never over it. */
+  it.each(ROUTES)('%s sets no line of text over a heading', async (route) => {
+    await renderRoute(route);
+
+    const lines = outside(document.body.querySelectorAll(HEADINGS), DRAWN_WITH_BOARD)
+      .map((heading) => [lineOver(heading), heading.textContent.trim()])
+      .filter(([line]) => line)
+      .map(([line, heading]) => `"${line}" over "${heading}"`);
+    expect(lines).toEqual([]);
   });
 
   /* A list is not numbered by hand: no element holds a zero-padded position

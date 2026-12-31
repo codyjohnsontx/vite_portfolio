@@ -156,7 +156,15 @@
   font-family: var(--display);
   font-weight: 400;
   letter-spacing: -0.02em;
-  margin: 0 0 10px;
+  margin: 0 0 4px;
+}
+
+/* The date and tag read under the title, as one block with it. */
+.update__body .update__meta {
+  margin: 0 0 8px;
+}
+.update__body .update__meta:last-child {
+  margin-bottom: 0;
 }
 
 .update__body a {

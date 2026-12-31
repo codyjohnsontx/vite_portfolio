@@ -27,17 +27,17 @@ export default function BlogPostPage() {
             <span>/</span>
             <span>{post.title}</span>
           </div>
-          <p className="body">
-            {post.date} · {post.readingTime}
-          </p>
           <h1
             className="display"
             id="post-title"
-            style={{ margin: '24px 0 0', fontSize: 'clamp(40px, 5.6vw, 84px)' }}
+            style={{ margin: 0, fontSize: 'clamp(40px, 5.6vw, 84px)' }}
           >
             {post.title}
           </h1>
-          <p className="lead" style={{ marginTop: 24, maxWidth: '60ch' }}>
+          <p className="body" style={{ marginTop: 20 }}>
+            {post.date} · {post.readingTime}
+          </p>
+          <p className="lead" style={{ marginTop: 12, maxWidth: '60ch' }}>
             {post.deck}
           </p>
         </div>

@@ -53,12 +53,12 @@ export default function NotesIndexPage() {
               ) : null}
               <Reveal as={Link} to={piece.href} className="case-row" delay={(i % 4) * 90}>
                 <div>
-                  <p className="body">
-                    {[KIND_LABEL[piece.kind], ...piece.meta.filter(Boolean)].join(' · ')}
-                  </p>
-                  <Heading className="h2" style={{ margin: '8px 0 12px' }}>
+                  <Heading className="h2" style={{ margin: '0 0 10px' }}>
                     {piece.title}
                   </Heading>
+                  <p className="body" style={{ margin: '0 0 8px' }}>
+                    {[KIND_LABEL[piece.kind], ...piece.meta.filter(Boolean)].join(' · ')}
+                  </p>
                   <p
                     className="body"
                     style={{ color: 'var(--ink-2)', maxWidth: '70ch', margin: 0 }}

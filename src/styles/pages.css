@@ -163,6 +163,13 @@
   line-height: 20px;
   color: var(--tile-muted);
 }
+/* Under a title the line belongs to it, so it sits closer to the title than
+   the description sits to the line. */
+.tile__title + .tile__line,
+.featured__title + .tile__line,
+.latest__title + .tile__line {
+  margin-top: -4px;
+}
 .tile__stack {
   margin: 0;
   font-size: 13px;

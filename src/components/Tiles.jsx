@@ -160,14 +160,14 @@ export function CaseTile({ study }) {
   return (
     <article className="tile tile--case">
       <div className="tile__top">
-        <p className="tile__line">
-          {tile.company} · {tile.role}
-        </p>
         <h3 className="tile__title">
           <Link className="tile__link" to={`/case-studies/${study.slug}`}>
             <Title>{tile.title}</Title>
           </Link>
         </h3>
+        <p className="tile__line">
+          {tile.company} · {tile.role}
+        </p>
         <p className="tile__body">{tile.line}</p>
       </div>
       <span className="tile__read" aria-hidden="true">

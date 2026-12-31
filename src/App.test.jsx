@@ -745,12 +745,15 @@ describe('portfolio routes and metadata', () => {
   /* The two kinds share the same row markup, so the kind that opens each row's
      first line and the order are the only things telling a reader that a case
      study is not a short essay. */
-  it('pins case studies above notes and opens every row with its kind', () => {
+  it('pins case studies above notes and names the kind under every row title', () => {
     const { container } = renderApp('/notes');
 
-    const firstLines = [...container.querySelectorAll('.case-row > div:first-child > p:first-child')].map(
-      (n) => n.textContent,
+    // A row opens on its title, and the line under the title starts with the kind.
+    const rows = [...container.querySelectorAll('.case-row > div:first-child')];
+    expect(rows.map((row) => row.firstElementChild.textContent)).toEqual(
+      writing.map((piece) => piece.title),
     );
+    const firstLines = rows.map((row) => row.querySelector('h2 + p, h3 + p').textContent);
     expect(firstLines).toEqual(
       writing.map((piece) => [KIND_LABEL[piece.kind], ...piece.meta.filter(Boolean)].join(' · ')),
     );
@@ -1910,7 +1913,7 @@ describe('portfolio routes and metadata', () => {
     expect(document.getElementById('shipped').textContent).toBe(
       [
         'The milestones that changed the product',
-        ...analysis.shippedHighlights.flatMap((item) => [item.label, item.detail]),
+        ...analysis.shippedHighlights.flatMap((item) => [item.detail, item.label]),
       ].join(''),
     );
   });

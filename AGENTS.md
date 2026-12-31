@@ -86,7 +86,7 @@ tile, a study missing from the list is appended unless its record carries `home:
 (`moonfin-offline-progress` does, so it is on `/notes` and at its own URL only), and the same test
 pins that order too.
 
-Two things not to undo. The `Case study` / `Note` word that opens each row and the pinning of case studies
+Two things not to undo. The `Case study` / `Note` word that opens the line under each row's title and the pinning of case studies
 above the notes are the only signals separating a tenancy decision from a short essay, because both
 kinds render through the identical `case-row` markup. And `/case-studies` and `/blog` are redirects
 to `/notes`, while every item URL beneath them (`/case-studies/:slug`, `/blog/:slug`,

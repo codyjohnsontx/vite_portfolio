@@ -565,11 +565,6 @@ export default function ProductDetailPage() {
                   delay={(i % 4) * 80}
                 >
                   <div className="update__body">
-                    {u.date || u.tag ? (
-                      <p className="update__meta">
-                        {[u.date, u.tag].filter(Boolean).join(' · ')}
-                      </p>
-                    ) : null}
                     <h3>
                       {u.url ? (
                         <a href={u.url} target="_blank" rel="noreferrer">
@@ -579,6 +574,11 @@ export default function ProductDetailPage() {
                         u.title
                       )}
                     </h3>
+                    {u.date || u.tag ? (
+                      <p className="update__meta">
+                        {[u.date, u.tag].filter(Boolean).join(' · ')}
+                      </p>
+                    ) : null}
                     <p>{u.body}</p>
                   </div>
                 </Reveal>
