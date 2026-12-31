@@ -222,7 +222,7 @@ for the lift to work, and stay true:
   open.
 - `.dvf-canvas` goes on the frame wrappers, never on the page root. The artifact's token block
   redefines `--bg` and `--text`, which the portfolio also owns, so the shadowing has to stay inside
-  artifact-only subtrees. `.body`, `.mono` and `.shell` are class names both sides use; the resets
+  artifact-only subtrees. `.body` and `.shell` are class names both sides use; the resets
   under the `PRODUCT SURFACE` rule are why the drawing survives the site's globals.
 - Each frame is drawn at the width it was reviewed at, 1280px or 390px, and scaled to fit by
   `ScaledFrame` rather than reflowed. Its `ResizeObserver` watches the fixed-width inner element

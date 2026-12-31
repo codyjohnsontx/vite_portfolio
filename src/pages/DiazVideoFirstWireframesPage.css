@@ -370,16 +370,11 @@
   height: auto;
 }
 
-/* Site-wide rules that would otherwise reach into the drawing: .body and .mono
-   are portfolio classes too, and the artifact uses both names. */
+/* Site-wide rules that would otherwise reach into the drawing: .body
+   is a portfolio class too, and the artifact uses the same name. */
 .dvf-canvas .body {
   margin: 0;
   text-wrap: wrap;
-}
-
-.dvf-canvas .gradpost .mono {
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .dvf-canvas p {
