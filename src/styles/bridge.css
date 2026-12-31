@@ -70,6 +70,14 @@
   -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
+/* legacy laid these three out as open page sections with no side padding, which
+   puts their text on the edge of the shaded ground. Same inset as .pd-grid. */
+.research-insight,
+.research-persona,
+.analysis-observability {
+  padding: clamp(20px, 2.4vw, 30px);
+}
+
 /* legacy pages open below the fixed top bar */
 .page-hero {
   padding-top: clamp(120px, 16vh, 190px);
