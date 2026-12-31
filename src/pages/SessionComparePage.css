@@ -92,21 +92,12 @@
 }
 
 .sc-slide__caption {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 18px 22px 14px;
+  margin: 0;
+  padding: 16px 22px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #8b929b;
-}
-
-.sc-slide__caption strong {
-  color: #c6f24e;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .sc-slide__frame {
@@ -133,11 +124,13 @@
 }
 
 .sc-slide__notes-label {
-  display: block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #5b626b;
-  margin-bottom: 8px;
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #eef1f3;
+}
+
+.sc-slide__notes p {
+  margin: 0;
 }

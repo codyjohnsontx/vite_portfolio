@@ -95,10 +95,6 @@
 }
 
 /* legacy heading utilities that the new type scale should own */
-.numeral {
-  font-family: var(--display);
-}
-
 .drop-cap::first-letter {
   font-family: var(--display);
 }

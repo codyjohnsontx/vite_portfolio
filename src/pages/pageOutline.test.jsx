@@ -6,7 +6,7 @@ import { blogPosts } from '../content/blogPosts';
 import { caseStudies } from '../content/caseStudies';
 import { productAnalyses } from '../content/productAnalyses';
 import { productResearch } from '../content/productResearch';
-import { allProducts } from '../content/projects';
+import { allProducts, getProductBySlug } from '../content/projects';
 
 /* Every address the router serves a page at. */
 const ROUTES = [
@@ -68,6 +68,40 @@ const ownText = (node) =>
     .trim();
 
 describe('page outline', () => {
+  /* The steps of a workflow are an ordered list, so their order is in the
+     markup and the rows hold the step and nothing else. */
+  it('lists the workflow steps of a product in an ordered list', async () => {
+    await renderRoute('/products/track-tuner');
+
+    const steps = document.querySelector('#workflow ol');
+    expect([...steps.children].map((step) => step.tagName)).toEqual(
+      getProductBySlug('track-tuner').coreWorkflow.map(() => 'LI'),
+    );
+    expect([...steps.children].map((step) => step.textContent)).toEqual(
+      getProductBySlug('track-tuner').coreWorkflow,
+    );
+  });
+
+  /* Each slide is headed by its name alone, one level under the page title. */
+  it('heads each Session Compare slide with its name', async () => {
+    await renderRoute('/products/track-tuner/session-compare');
+
+    const captions = [...document.querySelectorAll('.sc-slide > h2')].map((h) => h.textContent);
+    expect(captions).toEqual([
+      'Title',
+      'Problem',
+      'User',
+      'Current State',
+      'Opportunity',
+      'V1 Scope',
+      'Workflow',
+      'Chart Strategy',
+      'Wireframes',
+      'Measurement',
+    ]);
+    expect(document.querySelector('.sc-deck').textContent).not.toMatch(/1920 × 1080/);
+  });
+
   it('covers every kind of page', () => {
     expect(new Set(ROUTES).size).toBe(ROUTES.length);
     expect(ROUTES.length).toBeGreaterThan(40);
@@ -117,14 +151,11 @@ describe('page outline', () => {
 
   /* A list is not numbered by hand: no element holds a zero-padded position
      such as 01, alone or leading a line as "01 ·" or "01 /". Any list numbered
-     that way has one in its first nine rows. The workflow steps on a product
-     page and the slide captions are the two places that still count. */
+     that way has one in its first nine rows. */
   it.each(ROUTES)('%s prints no position numbers', async (route) => {
     await renderRoute(route);
 
-    const counted = '#workflow .numeral, .sc-slide__caption, .sc-slide__caption *';
     const numbered = outside(document.body.querySelectorAll('*'), DRAWN_CLASSES)
-      .filter((node) => !node.matches(counted))
       .map(ownText)
       .filter((text) => /^0\d(\s*[·/]|$)/.test(text));
     expect(numbered).toEqual([]);

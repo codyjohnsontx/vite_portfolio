@@ -113,14 +113,31 @@ button { font-family: inherit; cursor: pointer; border: 0; background: 0; color:
 
 .italic { font-style: italic; }
 
-.numeral {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(72px, 10vw, 144px);
-  line-height: 0.85;
-  font-style: italic;
-  letter-spacing: -0.04em;
+/* Steps in order. The list is a real ordered list; each row prints its
+   position as a plain number in the text face, in a column of its own so the
+   rule above each row runs the full width. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 2em 1fr;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule-2);
+  font-size: 17px;
+  line-height: 1.6;
   color: var(--ink);
+  text-wrap: pretty;
+  counter-increment: step;
+}
+.steps > li::before {
+  content: counter(step);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------------- Layout primitives ---------------- */

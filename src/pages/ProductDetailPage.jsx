@@ -503,32 +503,10 @@ export default function ProductDetailPage() {
               <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 How it works end-to-end
               </h2>
-              <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+              <ol className="steps">
                 {p.coreWorkflow.map((step, i) => (
-                  <Reveal
-                    as="li"
-                    key={step}
-                    delay={(i % 4) * 80}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '60px 1fr',
-                      gap: 24,
-                      padding: '20px 0',
-                      borderTop: '1px solid var(--rule-2)',
-                    }}
-                  >
-                    <span
-                      className="numeral"
-                      style={{ fontSize: 36, color: p.accent }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <p
-                      className="body"
-                      style={{ margin: 0, color: 'var(--ink)', fontSize: 17 }}
-                    >
-                      {step}
-                    </p>
+                  <Reveal as="li" key={step} delay={(i % 4) * 80}>
+                    {step}
                   </Reveal>
                 ))}
               </ol>

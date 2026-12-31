@@ -91,17 +91,12 @@ export default function SessionComparePage() {
         <div className="sc-deck">
           {SESSION_COMPARE_SLIDES.map((slide) => (
             <article key={slide.screen} className="sc-slide">
-              <div className="sc-slide__caption">
-                <span>
-                  <strong>{slide.screen}</strong> · {slide.label}
-                </span>
-                <span>1920 × 1080</span>
-              </div>
+              <h2 className="sc-slide__caption">{slide.label}</h2>
               <ScaledSlide html={slide.html} />
               {slide.notes ? (
                 <div className="sc-slide__notes">
-                  <span className="sc-slide__notes-label">Speaker notes</span>
-                  {slide.notes}
+                  <h3 className="sc-slide__notes-label">Speaker notes</h3>
+                  <p>{slide.notes}</p>
                 </div>
               ) : null}
             </article>
