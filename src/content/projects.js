@@ -539,7 +539,6 @@ const allProducts = [
     featurePresentations: [
       {
         slug: 'video-first',
-        eyebrow: 'Design brief · Browse & watch',
         title: 'Video-first browse and watch',
         summary:
           'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and the drawings are the proposal for the next build.',
@@ -975,7 +974,6 @@ const allProducts = [
     featurePresentations: [
       {
         slug: 'session-compare',
-        eyebrow: 'Shipped feature · product brief',
         title: 'Session Compare',
         summary:
           'Shipped Session Comparison v1 for Trackday Tuner: a Pro workflow where users choose a same-vehicle baseline and compare setup changes, conditions, lap-summary metrics, and context warnings without treating the result as proof of causation.',

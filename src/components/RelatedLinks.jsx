@@ -23,7 +23,7 @@ export default function RelatedLinks({ items }) {
           <Link to={item.href} className="related__link">
             {/* The space is a real text node on purpose: without it the
                 accessible name runs the label straight into the title. */}
-            <span className="related__label mono">{item.label}</span>{' '}
+            <span className="related__label body">{item.label}</span>{' '}
             <span className="related__body">
               <span className="related__title">{item.title}</span>
               {item.note ? <span className="related__note body">{item.note}</span> : null}

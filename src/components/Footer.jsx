@@ -61,7 +61,7 @@ function FullFooter() {
 
         <div className="site-footer__grid">
           <div>
-            <span className="mono">Index</span>
+            <h3 className="subhead">Index</h3>
             <ul>
               {INDEX.map((item) => (
                 <li key={item.to}>
@@ -71,7 +71,7 @@ function FullFooter() {
             </ul>
           </div>
           <div>
-            <span className="mono">Active builds</span>
+            <h3 className="subhead">Active builds</h3>
             <ul>
               {flagshipProducts.map((p) => (
                 <li key={p.slug}>
@@ -81,7 +81,7 @@ function FullFooter() {
             </ul>
           </div>
           <div>
-            <span className="mono">Elsewhere</span>
+            <h3 className="subhead">Elsewhere</h3>
             <ul>
               {profile.contactLinks.map((l) => (
                 <li key={l.label}>
@@ -97,10 +97,6 @@ function FullFooter() {
               ))}
             </ul>
           </div>
-        </div>
-
-        <div className="site-footer__base">
-          <span className="mono">Built with React, GSAP &amp; WebGL</span>
         </div>
       </div>
     </footer>

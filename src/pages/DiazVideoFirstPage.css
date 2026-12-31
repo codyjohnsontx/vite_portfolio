@@ -41,10 +41,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: #9aa3af;
   margin-bottom: 34px;
 }
@@ -62,23 +59,13 @@
   text-decoration: underline;
 }
 
-.dvb-eyebrow {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #e0643f;
-  margin: 0;
-}
-
 .dvb-title {
   font-family: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(40px, 5.6vw, 70px);
   line-height: 0.94;
   letter-spacing: 0.01em;
-  margin: 14px 0 20px;
+  margin: 0 0 20px;
 }
 
 .dvb-lead {
@@ -103,11 +90,8 @@
   background: rgba(224, 100, 63, 0.1);
   border-radius: 7px;
   padding: 12px 20px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .dvb-cta:hover {
@@ -175,7 +159,7 @@
   font-size: clamp(28px, 3.4vw, 42px);
   line-height: 1;
   letter-spacing: 0.01em;
-  margin: 8px 0 0;
+  margin: 0;
 }
 
 .dvb-body {
@@ -237,10 +221,7 @@
 
 .dvb-table th {
   text-align: left;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: #9aa3af;
   font-weight: 600;
   padding: 0 14px 10px;
@@ -273,14 +254,20 @@
   max-width: 72ch;
 }
 
-.dvb-thread b {
-  display: block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.dvb-thread h3,
+.dvb-open h3 {
+  font: inherit;
+  font-weight: 600;
+  margin: 0 0 7px;
+}
+
+.dvb-thread h3 {
   color: #35e0a1;
-  margin-bottom: 7px;
+}
+
+.dvb-thread p,
+.dvb-open p {
+  margin: 0;
 }
 
 .dvb-open {
@@ -295,14 +282,8 @@
   max-width: 72ch;
 }
 
-.dvb-open b {
-  display: block;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.dvb-open h3 {
   color: #f2c14e;
-  margin-bottom: 7px;
 }
 
 .dvb-footer {
@@ -313,8 +294,5 @@
   margin-top: 72px;
   padding-top: 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 14px;
 }

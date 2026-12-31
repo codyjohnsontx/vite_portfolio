@@ -79,11 +79,11 @@ const ledger = (label, items) => `
 /* ---------- 1. Today ---------- */
 
 export const STATE_TODAY_HTML = `
-  <section class="otd-state">
+  <section class="otd-state" aria-labelledby="otd-state-today">
     <div class="otd-thesis">
       <span class="otd-thesis__mark">1</span>
       <div>
-        <h2 class="otd-thesis__title">Today &middot; one venue</h2>
+        <h2 class="otd-thesis__title" id="otd-state-today">Today &middot; one venue</h2>
         <p class="otd-thesis__body">One shop, twenty-odd iRacing machines, one
           application, one database. It was built this way because there was one
           venue, and every assumption below was the right call when it was made.</p>
@@ -158,11 +158,11 @@ export const STATE_TODAY_HTML = `
 /* ---------- 2. Shared database with a venue column ---------- */
 
 export const STATE_SHARED_HTML = `
-  <section class="otd-state">
+  <section class="otd-state" aria-labelledby="otd-state-shared">
     <div class="otd-thesis">
       <span class="otd-thesis__mark otd-thesis__mark--teal">2</span>
       <div>
-        <h2 class="otd-thesis__title">One shared database, with a venue column</h2>
+        <h2 class="otd-thesis__title" id="otd-state-shared">One shared database, with a venue column</h2>
         <p class="otd-thesis__body">Every venue keeps its own rigs and its own
           board. The venue dimension goes through the whole schema instead of
           through the infrastructure. The network leaderboard is the query that
@@ -271,11 +271,11 @@ export const STATE_SHARED_HTML = `
 /* ---------- 3. A database per franchise ---------- */
 
 export const STATE_SPLIT_HTML = `
-  <section class="otd-state">
+  <section class="otd-state" aria-labelledby="otd-state-split">
     <div class="otd-thesis">
       <span class="otd-thesis__mark otd-thesis__mark--amber">3</span>
       <div>
-        <h2 class="otd-thesis__title">A database per franchise</h2>
+        <h2 class="otd-thesis__title" id="otd-state-split">A database per franchise</h2>
         <p class="otd-thesis__body">Worth taking seriously, because it is not a bad
           answer. Isolation stops being a promise and becomes physical, a bug cannot
           cross a connection boundary because there is no connection to cross, and a

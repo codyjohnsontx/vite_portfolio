@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowGlyph, Eyebrow, StackRow } from '../components/Editorial';
+import { ArrowGlyph, StackRow } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { getProductAnalysisBySlug } from '../content/productAnalyses';
 import { getProductBySlug } from '../content/projects';
@@ -12,14 +12,14 @@ import Shot from '../components/Shot';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
-  { id: 'overview', label: '01 Overview' },
-  { id: 'workflow', label: '02 Workflow' },
-  { id: 'scope', label: '03 MVP scope' },
-  { id: 'updates', label: '04 Updates' },
-  { id: 'whats-next', label: "05 What's next" },
+  { id: 'overview', label: 'Overview' },
+  { id: 'workflow', label: 'Workflow' },
+  { id: 'scope', label: 'MVP scope' },
+  { id: 'updates', label: 'Updates' },
+  { id: 'whats-next', label: "What's next" },
   /* Only rendered when this product has writing behind it; the scroll spy
      already skips a section whose element is not on the page. */
-  { id: 'writing', label: '06 Decisions & writing' },
+  { id: 'writing', label: 'Decisions & writing' },
 ];
 
 const HERO_IMAGE_STYLE = {
@@ -126,17 +126,17 @@ export default function ProductDetailPage() {
   const nextSummary = p.nextStep.split('.')[0] + '.';
   const relatedWriting = getWritingForSubject(p.slug);
   /* A product that is a study rather than a shipping app can rename the
-     scope section: a forecast has findings, not an MVP. */
+     scope section in the side index: a forecast has findings, not an MVP. */
   const scopeLabel = p.scopeLabel ?? 'MVP scope';
   const scopeHeading = p.scopeHeading ?? 'What ships first';
   const sections = (relatedWriting.length
     ? SECTIONS
     : SECTIONS.filter((section) => section.id !== 'writing')
-  ).map((section) => (section.id === 'scope' ? { ...section, label: `03 ${scopeLabel}` } : section));
+  ).map((section) => (section.id === 'scope' ? { ...section, label: scopeLabel } : section));
 
   return (
     <div className="fade-in">
-      <Reveal as="section" className="page-hero" duration={900}>
+      <Reveal as="section" className="page-hero" duration={900} aria-labelledby="product-title">
         <div className="shell">
           <div className="crumbs">
             <Link to="/">Index</Link>
@@ -147,6 +147,7 @@ export default function ProductDetailPage() {
           </div>
           <h1
             className="display"
+            id="product-title"
             style={{ margin: 0, fontSize: 'clamp(48px, 7vw, 110px)' }}
           >
             {p.name}
@@ -279,9 +280,10 @@ export default function ProductDetailPage() {
           as="section"
           className="bay--tight"
           style={{ borderBottom: '1px solid var(--rule)' }}
+          aria-labelledby="architecture-title"
         >
           <div className="shell">
-            <h2 className="h2" style={{ margin: '0 0 24px' }}>
+            <h2 className="h2" id="architecture-title" style={{ margin: '0 0 24px' }}>
               Architecture
             </h2>
             <figure style={{ margin: 0 }}>
@@ -319,9 +321,7 @@ export default function ProductDetailPage() {
                 <span className="body" style={{ color: 'var(--ink-2)' }}>
                   {p.architecture.caption}
                 </span>
-                <span className="mono small uppercase" style={{ color: 'var(--ink-3)' }}>
-                  Opens full-size ↗
-                </span>
+                <span className="small">Opens full-size ↗</span>
               </figcaption>
             </figure>
           </div>
@@ -333,10 +333,10 @@ export default function ProductDetailPage() {
           as="section"
           className="bay--tight"
           style={{ borderBottom: '1px solid var(--rule)' }}
+          aria-labelledby="briefs-title"
         >
           <div className="shell">
-            <Eyebrow>Feature presentations</Eyebrow>
-            <h2 className="h2" style={{ margin: '12px 0 12px' }}>
+            <h2 className="h2" id="briefs-title" style={{ margin: '0 0 12px' }}>
               Working briefs and wireframes
             </h2>
             <p className="body" style={{ margin: 0, maxWidth: '58ch', color: 'var(--ink-2)' }}>
@@ -365,7 +365,6 @@ export default function ProductDetailPage() {
                     gap: 14,
                   }}
                 >
-                  <Eyebrow>{feature.eyebrow}</Eyebrow>
                   <h3
                     className="h3"
                     style={{ margin: 0, fontSize: 'clamp(24px, 2.4vw, 32px)' }}
@@ -396,10 +395,10 @@ export default function ProductDetailPage() {
           as="section"
           className="bay--tight"
           style={{ borderBottom: '1px solid var(--rule)' }}
+          aria-labelledby="screenshots-title"
         >
           <div className="shell">
-            <Eyebrow>Visual proof</Eyebrow>
-            <h2 className="h2" style={{ margin: '12px 0 12px' }}>
+            <h2 className="h2" id="screenshots-title" style={{ margin: '0 0 12px' }}>
               {p.visualAssets.heading ?? 'Product screenshots'}
             </h2>
             {p.visualAssets.note ? (
@@ -455,10 +454,7 @@ export default function ProductDetailPage() {
                       <Shot source={asset.src} alt={asset.alt} sizes={ASSET_SIZES} style={ASSET_IMAGE_STYLE} />
                     </button>
                   )}
-                  <figcaption
-                    className="mono small uppercase"
-                    style={{ marginTop: 12, color: 'var(--ink-3)' }}
-                  >
+                  <figcaption className="small" style={{ marginTop: 12 }}>
                     {asset.href ? `${asset.label} ↗` : asset.label}
                   </figcaption>
                 </Reveal>
@@ -468,7 +464,7 @@ export default function ProductDetailPage() {
         </Reveal>
       ) : null}
 
-      <section className="bay--tight">
+      <div className="bay--tight">
         <div className="shell pd-layout">
           <aside className="sidenav">
             {sections.map((it) => (
@@ -485,8 +481,7 @@ export default function ProductDetailPage() {
 
           <div style={{ minWidth: 0 }}>
             <Reveal id="overview" style={{ marginBottom: 80 }}>
-              <Eyebrow>01 · Overview</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 24px' }}>
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 The problem
               </h2>
               <p className="lead" style={{ margin: 0, color: 'var(--ink)' }}>
@@ -494,19 +489,18 @@ export default function ProductDetailPage() {
               </p>
               <div className="pd-grid">
                 <Reveal delay={100}>
-                  <Eyebrow>Audience</Eyebrow>
+                  <h3 className="subhead">Audience</h3>
                   <p className="body" style={{ marginTop: 8 }}>{p.audience}</p>
                 </Reveal>
                 <Reveal delay={180}>
-                  <Eyebrow>Job to be done</Eyebrow>
+                  <h3 className="subhead">Job to be done</h3>
                   <p className="body" style={{ marginTop: 8 }}>{p.jtbd}</p>
                 </Reveal>
               </div>
             </Reveal>
 
             <Reveal id="workflow" style={{ marginBottom: 80 }}>
-              <Eyebrow>02 · Workflow</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 24px' }}>
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 How it works end-to-end
               </h2>
               <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
@@ -541,8 +535,7 @@ export default function ProductDetailPage() {
             </Reveal>
 
             <Reveal id="scope" style={{ marginBottom: 80 }}>
-              <Eyebrow>03 · {scopeLabel}</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 24px' }}>
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 {scopeHeading}
               </h2>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
@@ -551,20 +544,8 @@ export default function ProductDetailPage() {
                     as="li"
                     key={s}
                     delay={(i % 4) * 70}
-                    style={{
-                      padding: '14px 0',
-                      borderTop: '1px solid var(--rule-2)',
-                      display: 'flex',
-                      alignItems: 'baseline',
-                      gap: 16,
-                    }}
+                    style={{ padding: '14px 0', borderTop: '1px solid var(--rule-2)' }}
                   >
-                    <span
-                      className="mono small"
-                      style={{ color: 'var(--ink-3)', minWidth: 32 }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
                     <span
                       style={{
                         fontFamily: 'var(--serif)',
@@ -580,8 +561,7 @@ export default function ProductDetailPage() {
             </Reveal>
 
             <Reveal id="updates" style={{ marginBottom: 80 }}>
-              <Eyebrow>04 · Updates</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 12px' }}>
+              <h2 className="h2" style={{ margin: '0 0 12px' }}>
                 Working in public
               </h2>
               <p
@@ -612,7 +592,7 @@ export default function ProductDetailPage() {
                         {[u.date, u.tag].filter(Boolean).join(' · ')}
                       </p>
                     ) : null}
-                    <h4>
+                    <h3>
                       {u.url ? (
                         <a href={u.url} target="_blank" rel="noreferrer">
                           {u.title}
@@ -620,7 +600,7 @@ export default function ProductDetailPage() {
                       ) : (
                         u.title
                       )}
-                    </h4>
+                    </h3>
                     <p>{u.body}</p>
                   </div>
                 </Reveal>
@@ -633,8 +613,7 @@ export default function ProductDetailPage() {
             </Reveal>
 
             <Reveal id="whats-next">
-              <Eyebrow>05 · What&rsquo;s next</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 16px' }}>
+              <h2 className="h2" style={{ margin: '0 0 16px' }}>
                 {nextSummary}
               </h2>
               <p
@@ -655,8 +634,7 @@ export default function ProductDetailPage() {
 
             {relatedWriting.length ? (
               <Reveal id="writing" style={{ marginTop: 80 }}>
-                <Eyebrow>06 · Decisions &amp; writing</Eyebrow>
-                <h2 className="h2" style={{ margin: '12px 0 16px' }}>
+                <h2 className="h2" style={{ margin: '0 0 16px' }}>
                   What has been written about this build.
                 </h2>
                 <p
@@ -696,7 +674,7 @@ export default function ProductDetailPage() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </div>
 
       {selectedVisualAsset
         ? createPortal(
@@ -737,13 +715,13 @@ export default function ProductDetailPage() {
                     gap: 16,
                   }}
                 >
-                  <figcaption className="mono small uppercase" style={{ color: '#f4efe6' }}>
+                  <figcaption className="small" style={{ color: '#f4efe6' }}>
                     {selectedVisualAsset.label}
                   </figcaption>
                   <button
                     ref={closeBtnRef}
                     type="button"
-                    className="mono small uppercase"
+                    className="small"
                     onClick={() => setSelectedVisualAsset(null)}
                     style={{
                       color: '#f4efe6',

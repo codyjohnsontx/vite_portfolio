@@ -131,6 +131,9 @@ export default function Preloader({ onDone }) {
 
   return (
     <div className="preloader" ref={rootRef}>
+      <p className="sr-only" role="status">
+        Loading
+      </p>
       <div className="preloader__inner">
         <div className="preloader__wordmark" aria-hidden="true">
           {[...WORDMARK].map((ch, i) => (
@@ -139,9 +142,8 @@ export default function Preloader({ onDone }) {
             </span>
           ))}
         </div>
-        <div className="preloader__meta">
-          <span className="mono">Full stack software engineer · C#/.NET</span>
-          <span className="mono tabular" ref={countRef}>
+        <div className="preloader__meta" aria-hidden="true">
+          <span className="tabular" ref={countRef}>
             000
           </span>
         </div>

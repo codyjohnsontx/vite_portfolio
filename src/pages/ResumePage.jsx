@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Eyebrow } from '../components/Editorial';
 import { products } from '../content/projects';
 import { resumeContent } from '../content/resumeContent';
 
@@ -30,7 +29,7 @@ export default function ResumePage() {
       <section className="section">
         <div className="container">
           <div className="r-grid">
-            <Eyebrow>Summary</Eyebrow>
+            <h2 className="subhead">Summary</h2>
             <div>
               {r.summary.map((p, i) => (
                 <p
@@ -45,7 +44,7 @@ export default function ResumePage() {
           </div>
 
           <div className="r-grid">
-            <Eyebrow>Strengths</Eyebrow>
+            <h2 className="subhead">Strengths</h2>
             <div className="strengths-grid">
               {r.strengths.map((g) => (
                 <div key={g.label}>
@@ -54,16 +53,7 @@ export default function ResumePage() {
                   </h3>
                   <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                     {g.items.map((it) => (
-                      <li
-                        key={it}
-                        style={{
-                          fontFamily: 'var(--mono)',
-                          fontSize: 12,
-                          letterSpacing: '0.06em',
-                          color: 'var(--ink-2)',
-                          padding: '4px 0',
-                        }}
-                      >
+                      <li key={it} className="body" style={{ padding: '4px 0' }}>
                         {it}
                       </li>
                     ))}
@@ -74,7 +64,7 @@ export default function ResumePage() {
           </div>
 
           <div className="r-grid">
-            <Eyebrow>Experience</Eyebrow>
+            <h2 className="subhead">Experience</h2>
             <div>
               {r.experience.map((e) => (
                 <article key={`${e.company}-${e.role}`} className="exp-row">
@@ -99,23 +89,20 @@ export default function ResumePage() {
           </div>
 
           <div className="r-grid">
-            <Eyebrow>Selected products</Eyebrow>
+            <h2 className="subhead">Selected products</h2>
             <div>
-              {featuredProducts.map((p, i) => (
+              {featuredProducts.map((p) => (
                 <div
                   key={p.slug}
                   style={{
                     padding: '14px 0',
                     borderTop: '1px solid var(--rule-2)',
                     display: 'grid',
-                    gridTemplateColumns: '32px 1fr auto',
+                    gridTemplateColumns: '1fr auto',
                     gap: 16,
                     alignItems: 'baseline',
                   }}
                 >
-                  <span className="mono small" style={{ color: 'var(--ink-3)' }}>
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
                   <span>
                     <span style={{ fontFamily: 'var(--serif)', fontSize: 19 }}>
                       {p.name}
@@ -127,11 +114,7 @@ export default function ResumePage() {
                       · {p.oneLiner}
                     </span>
                   </span>
-                  <Link
-                    to={`/products/${p.slug}`}
-                    className="mono small uppercase"
-                    style={{ color: 'var(--ink-3)' }}
-                  >
+                  <Link to={`/products/${p.slug}`} className="small">
                     Open ↗
                   </Link>
                 </div>
@@ -140,7 +123,7 @@ export default function ResumePage() {
           </div>
 
           <div className="r-grid" style={{ marginBottom: 0 }}>
-            <Eyebrow>Credentials</Eyebrow>
+            <h2 className="subhead">Credentials</h2>
             <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
               {r.credentials.map((c) => (
                 <li

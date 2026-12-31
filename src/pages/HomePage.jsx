@@ -179,7 +179,7 @@ function FeaturedCase({ study }) {
     <article className="tile tile--featured">
       <div className="featured__copy">
         <div className="featured__top">
-          <p className="tile__kicker tile__kicker--accent">
+          <p className="tile__line">
             Case study · {study.company} · {study.role}
           </p>
           <h3 className="featured__title">
@@ -191,7 +191,7 @@ function FeaturedCase({ study }) {
         </div>
         <div className="featured__bottom">
           <div className="featured__outcome">
-            <p className="tile__kicker">What happened after</p>
+            <h4 className="featured__outcome-title">What happened after</h4>
             <p className="featured__outcome-text">{study.featuredOutcome}</p>
           </div>
           <TileArrow />
@@ -243,19 +243,16 @@ function Experience() {
     <div className="wall__section" id="experience" tabIndex={-1}>
       <WallRow>
         <section className="tile tile--experience" aria-labelledby="experience-title">
-          <div className="intro__copy">
-            <p className="tile__kicker">{experienceTile.kicker}</p>
-            <h2 className="intro__title" id="experience-title">
-              {experienceTile.title}
-            </h2>
-          </div>
+          <h2 className="intro__title" id="experience-title">
+            {experienceTile.title}
+          </h2>
           <ol className="xp">
             {experience.map((job) => (
               <li className="xp__row" key={`${job.company}-${job.dates}`}>
-                <p className="tile__kicker">{job.dates}</p>
+                <p className="tile__line">{job.dates}</p>
                 <div className="xp__what">
                   <h3 className="xp__company">{job.company}</h3>
-                  <p className="tile__kicker">{job.role}</p>
+                  <p className="tile__line">{job.role}</p>
                   <p className="tile__body">{job.summary}</p>
                 </div>
               </li>
@@ -273,9 +270,7 @@ function Latest() {
   return (
     <section className="tile tile--latest" aria-labelledby="latest-title">
       <div className="latest__top">
-        <p className="tile__kicker tile__kicker--accent">
-          <span>Latest</span> · {latestSignal.date}
-        </p>
+        <p className="tile__line">Latest · {latestSignal.date}</p>
         <h2 className="latest__title" id="latest-title">
           {latestSignal.title}
         </h2>

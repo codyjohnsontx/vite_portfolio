@@ -160,7 +160,7 @@ export function CaseTile({ study }) {
   return (
     <article className="tile tile--case">
       <div className="tile__top">
-        <p className="tile__kicker">
+        <p className="tile__line">
           {tile.company} · {tile.role}
         </p>
         <h3 className="tile__title">

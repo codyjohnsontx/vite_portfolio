@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowGlyph, Eyebrow } from '../components/Editorial';
+import { ArrowGlyph } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { getProductAnalysisBySlug } from '../content/productAnalyses';
 import { getProductBySlug } from '../content/projects';
@@ -10,12 +10,12 @@ import Shot from '../components/Shot';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
-  { id: 'problem', label: '01 Problem' },
-  { id: 'dimensions', label: '02 Dimensions' },
-  { id: 'archetypes', label: '03 Archetypes' },
-  { id: 'priority', label: '04 Priority' },
-  { id: 'insights', label: '05 Insights' },
-  { id: 'system', label: '06 Research' },
+  { id: 'problem', label: 'Problem' },
+  { id: 'dimensions', label: 'Dimensions' },
+  { id: 'archetypes', label: 'Archetypes' },
+  { id: 'priority', label: 'Priority' },
+  { id: 'insights', label: 'Insights' },
+  { id: 'system', label: 'Research' },
 ];
 
 const valueClass = {
@@ -27,11 +27,8 @@ const valueClass = {
 function ResearchList({ items }) {
   return (
     <ul className="research-list">
-      {items.map((item, index) => (
-        <li key={item}>
-          <span className="mono small">{String(index + 1).padStart(2, '0')}</span>
-          <span>{item}</span>
-        </li>
+      {items.map((item) => (
+        <li key={item}>{item}</li>
       ))}
     </ul>
   );
@@ -81,7 +78,12 @@ export default function ProductResearchPage() {
 
   return (
     <div className="fade-in">
-      <Reveal as="section" className="page-hero research-hero" duration={900}>
+      <Reveal
+        as="section"
+        className="page-hero research-hero"
+        duration={900}
+        aria-labelledby="research-title"
+      >
         <div className="container">
           <div className="crumbs">
             <Link to="/">Index</Link>
@@ -95,10 +97,10 @@ export default function ProductResearchPage() {
 
           <div className="research-hero__grid">
             <Reveal delay={60} duration={920}>
-              <Eyebrow>Product strategy case study</Eyebrow>
               <h1
                 className="display"
-                style={{ margin: '14px 0 0', fontSize: 'clamp(44px, 6vw, 96px)' }}
+                id="research-title"
+                style={{ margin: 0, fontSize: 'clamp(44px, 6vw, 96px)' }}
               >
                 {research.title}
               </h1>
@@ -139,7 +141,7 @@ export default function ProductResearchPage() {
         </div>
       </Reveal>
 
-      <section className="section section--tight">
+      <div className="section section--tight">
         <div className="container pd-layout">
           <aside className="sidenav">
             {SECTIONS.map((section) => (
@@ -158,7 +160,6 @@ export default function ProductResearchPage() {
           <div style={{ minWidth: 0 }}>
             <Reveal id="problem" className="research-section">
               <Reveal delay={0}>
-                <Eyebrow>01 · Strategic problem</Eyebrow>
                 <h2 className="h2">
                   {headings.problem ?? 'The research frames the product opportunity.'}
                 </h2>
@@ -168,7 +169,7 @@ export default function ProductResearchPage() {
                   {research.strategicProblem}
                 </Reveal>
                 <Reveal className="research-note" delay={180}>
-                  <Eyebrow>Design philosophy</Eyebrow>
+                  <h3 className="subhead">Design philosophy</h3>
                   <p>{research.designPhilosophy}</p>
                 </Reveal>
               </div>
@@ -176,7 +177,6 @@ export default function ProductResearchPage() {
 
             <Reveal id="dimensions" className="research-section">
               <Reveal>
-                <Eyebrow>02 · Persona dimensions</Eyebrow>
                 <h2 className="h2">
                   {headings.dimensions ?? 'The framework defines the behaviors that shape product decisions.'}
                 </h2>
@@ -189,9 +189,6 @@ export default function ProductResearchPage() {
                     className="research-dimension"
                     delay={(index % 4) * 90}
                   >
-                    <span className="research-dimension__index">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
                     <h3>{dimension.label}</h3>
                     <p>{dimension.detail}</p>
                   </Reveal>
@@ -201,7 +198,6 @@ export default function ProductResearchPage() {
 
             <Reveal id="archetypes" className="research-section">
               <Reveal>
-                <Eyebrow>03 · Archetypes</Eyebrow>
                 <h2 className="h2">
                   {headings.archetypes ?? 'The launch segment is selected by frequency and pain.'}
                 </h2>
@@ -224,34 +220,33 @@ export default function ProductResearchPage() {
                 </div>
                 {selectedPersona ? (
                   <article className="research-persona" role="tabpanel">
-                    <Eyebrow>{selectedPersona.segment} segment</Eyebrow>
                     <h3>{selectedPersona.name}</h3>
                     <p className="research-persona__summary">{selectedPersona.summary}</p>
                     <div className="research-persona__grid">
                       <div>
-                        <Eyebrow>Goals</Eyebrow>
+                        <h4 className="subhead">Goals</h4>
                         <ResearchList items={selectedPersona.goals} />
                       </div>
                       <div>
-                        <Eyebrow>Pain points</Eyebrow>
+                        <h4 className="subhead">Pain points</h4>
                         <ResearchList items={selectedPersona.painPoints} />
                       </div>
                       <div>
-                        <Eyebrow>Opportunities</Eyebrow>
+                        <h4 className="subhead">Opportunities</h4>
                         <ResearchList items={selectedPersona.opportunities} />
                       </div>
                       <div>
-                        <Eyebrow>Feature priorities</Eyebrow>
+                        <h4 className="subhead">Feature priorities</h4>
                         <ResearchList items={selectedPersona.featurePriorities} />
                       </div>
                     </div>
                     <div className="research-persona__meaning">
                       <div>
-                        <Eyebrow>JTBD</Eyebrow>
+                        <h4 className="subhead">JTBD</h4>
                         <p>{selectedPersona.jtbd}</p>
                       </div>
                       <div>
-                        <Eyebrow>Product meaning</Eyebrow>
+                        <h4 className="subhead">Product meaning</h4>
                         <p>{selectedPersona.productMeaning}</p>
                       </div>
                     </div>
@@ -262,7 +257,6 @@ export default function ProductResearchPage() {
 
             <Reveal id="priority" className="research-section">
               <Reveal>
-                <Eyebrow>04 · Feature priority</Eyebrow>
                 <h2 className="h2">{headings.priority ?? 'A roadmap heatmap by persona value.'}</h2>
               </Reveal>
               <Reveal className="research-heatmap-wrap" delay={120}>
@@ -298,7 +292,6 @@ export default function ProductResearchPage() {
 
             <Reveal id="insights" className="research-section">
               <Reveal>
-                <Eyebrow>05 · Strategic insights</Eyebrow>
                 <h2 className="h2">
                   {headings.insights ?? 'The personas clarify roadmap order and trust boundaries.'}
                 </h2>
@@ -311,11 +304,8 @@ export default function ProductResearchPage() {
                     className="research-insight"
                     delay={(index % 4) * 90}
                   >
-                    <span className="numeral">{String(index + 1).padStart(2, '0')}</span>
-                    <div>
-                      <h3>{insight.title}</h3>
-                      <p>{insight.detail}</p>
-                    </div>
+                    <h3>{insight.title}</h3>
+                    <p>{insight.detail}</p>
                   </Reveal>
                 ))}
               </div>
@@ -323,16 +313,15 @@ export default function ProductResearchPage() {
 
             <Reveal id="system" className="research-section">
               <Reveal>
-                <Eyebrow>06 · Research system</Eyebrow>
                 <h2 className="h2">{headings.system ?? 'What the next interviews should validate.'}</h2>
               </Reveal>
               <div className="analysis-dual-grid">
                 <Reveal delay={100}>
-                  <Eyebrow>Interview areas</Eyebrow>
+                  <h3 className="subhead">Interview areas</h3>
                   <ResearchList items={research.researchSystem.interviewAreas} />
                 </Reveal>
                 <Reveal delay={180}>
-                  <Eyebrow>Validation questions</Eyebrow>
+                  <h3 className="subhead">Validation questions</h3>
                   <ResearchList items={research.researchSystem.validationQuestions} />
                 </Reveal>
               </div>
@@ -348,7 +337,7 @@ export default function ProductResearchPage() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

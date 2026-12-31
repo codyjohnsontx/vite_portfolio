@@ -113,8 +113,7 @@
 @media (pointer: coarse) {
   .page-hero .crumbs a,
   .feature-links a,
-  .update__body a,
-  .mono.small.uppercase a {
+  .update__body a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

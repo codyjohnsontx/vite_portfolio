@@ -95,9 +95,9 @@ main,
 
 .preloader__meta {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 20px;
+  justify-content: flex-end;
+  font-size: 14px;
+  color: var(--ink-3);
 }
 
 .preloader__bar {
@@ -403,15 +403,6 @@ main,
 .site-footer__grid a { transition: color 0.3s var(--ease-out); }
 .site-footer__grid a:hover { color: var(--ink); }
 .site-footer__ext { color: var(--ink-3); }
-
-.site-footer__base {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 26px;
-  border-top: 1px solid var(--glass-line-2);
-}
 
 /* The home page and the product wall end on their own tiles, so they close on
    one quiet row instead of the full footer: the same index, starting on the

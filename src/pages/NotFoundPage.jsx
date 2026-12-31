@@ -1,15 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ArrowGlyph, Eyebrow } from '../components/Editorial';
+import { ArrowGlyph } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function NotFoundPage() {
   usePageTitle('Page not found');
   return (
-    <section className="section">
+    <section className="section" aria-labelledby="not-found-title">
       <Reveal className="container" duration={900}>
-        <Eyebrow>404</Eyebrow>
-        <h1 className="display" style={{ margin: '24px 0 24px' }}>
+        <h1 className="display" id="not-found-title" style={{ margin: '0 0 24px' }}>
           This page does not exist.
         </h1>
         <p className="lead" style={{ maxWidth: '52ch', margin: '0 0 32px' }}>

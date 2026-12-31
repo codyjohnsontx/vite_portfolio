@@ -52,10 +52,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: #9aa3af;
   margin-bottom: 30px;
 }
@@ -69,23 +66,13 @@
   text-decoration: underline;
 }
 
-.dvf-eyebrow {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #e0643f;
-  margin: 0;
-}
-
 .dvf-title {
   font-family: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(38px, 5vw, 62px);
   line-height: 0.96;
   letter-spacing: 0.01em;
-  margin: 14px 0 18px;
+  margin: 0 0 18px;
 }
 
 .dvf-intro {
@@ -150,7 +137,7 @@
   font-size: clamp(26px, 3vw, 40px);
   line-height: 1;
   letter-spacing: 0.01em;
-  margin: 8px 0 0;
+  margin: 0;
 }
 
 .dvf-note {
@@ -195,10 +182,8 @@
 }
 
 .dvf-tile__name {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  font-size: 15px;
+  font-weight: 600;
   color: #9aa3af;
   margin: 0 0 12px;
 }
@@ -270,11 +255,10 @@
 }
 
 .dvf-pane__label {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  font-size: 15px;
+  font-weight: 600;
   color: #9aa3af;
+  margin: 0;
 }
 
 .dvf-pane--target .dvf-pane__dot {
@@ -336,10 +320,7 @@
   margin-top: 72px;
   padding-top: 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 14px;
 }
 
 .dvf-footer a {

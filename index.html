@@ -71,7 +71,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Source Serif 4: even-stroke display serif that holds up at paragraph
          size. Instrument Sans: UI grotesque.
-         JetBrains Mono: meta labels and counters.
+         JetBrains Mono: the Session Compare deck and the code set in the
+         tenancy board.
 
          Two things about the Source Serif 4 request are deliberate. opsz 8..60
          is that face's own optical-size axis range - signal.css sets
@@ -112,11 +113,6 @@
          19 of its JetBrains Mono runs, which is why that face is requested at
          600 as well: with only 400 and 500 served the browser synthesizes bold
          off the 500 face and the stat numerals render a weight nobody drew.
-         The deck is not that weight's only caller, so it outlives the deck:
-         `.dvb-eyebrow`, `.dvb-cta` and `.dvb-table th` in
-         DiazVideoFirstPage.css and `.dvf-eyebrow` in
-         DiazVideoFirstWireframesPage.css set JetBrains Mono at 600 too, and
-         were synthesizing it the same way before this request existed.
 
          Oswald at 600 is requested for one element: `.dvf-canvas .gradpost
          .mono`, the oversized numeral on the poster tile. `.gradpost` is the

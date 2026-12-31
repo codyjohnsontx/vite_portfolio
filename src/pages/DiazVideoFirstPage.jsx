@@ -60,7 +60,6 @@ export default function DiazVideoFirstPage() {
           </div>
 
           <header>
-            <p className="dvb-eyebrow">Design brief &middot; browse &amp; watch</p>
             <h1 className="dvb-title">A video product with almost no video in it</h1>
             <p className="dvb-lead">
               Diaz on Demand sells a subscription to video lessons. Three of its sixty-seven
@@ -87,9 +86,10 @@ export default function DiazVideoFirstPage() {
             </div>
           </header>
 
-          <section className="dvb-section">
-            <p className="dvb-eyebrow">The constraint</p>
-            <h2 className="dvb-h2">Designing the empty state on purpose</h2>
+          <section className="dvb-section" aria-labelledby="dvb-constraint-heading">
+            <h2 className="dvb-h2" id="dvb-constraint-heading">
+              Designing the empty state on purpose
+            </h2>
             <p className="dvb-body">
               The existing browse screens hide the problem. Every lesson card gets a generated
               gradient poster with the lesson&rsquo;s initials on it, so a lesson with no video
@@ -133,8 +133,7 @@ export default function DiazVideoFirstPage() {
             </ul>
           </section>
 
-          <section className="dvb-section">
-            <p className="dvb-eyebrow">The decisions</p>
+          <section className="dvb-section" aria-labelledby="dvb-decisions-heading">
             {/* The table below is named by this heading rather than by an
                 aria-label of its own, so the accessible name is the visible
                 text and cannot drift away from it. */}
@@ -168,19 +167,22 @@ export default function DiazVideoFirstPage() {
                 </tbody>
               </table>
             </div>
-            <p className="dvb-thread">
-              <b>The thread</b>
+            <div className="dvb-thread">
+              <h3>The thread</h3>
+              <p>
               The drawings are the proposal for the next build. As drawn, none of the four needs a
               database change: the two that could have forced one, where a lesson&rsquo;s
               thumbnail comes from and what picture a course row uses, both go the derived way.
               Lesson, course, and program stay untouched, so none of this work has to queue behind
               a migration.
-            </p>
+              </p>
+            </div>
           </section>
 
-          <section className="dvb-section">
-            <p className="dvb-eyebrow">The interesting one</p>
-            <h2 className="dvb-h2">Avoiding the migration was the design problem</h2>
+          <section className="dvb-section" aria-labelledby="dvb-migration-heading">
+            <h2 className="dvb-h2" id="dvb-migration-heading">
+              Avoiding the migration was the design problem
+            </h2>
             <p className="dvb-body">
               Every video hosted on Mux comes with a generated thumbnail for free, at a URL built
               from the video&rsquo;s playback identifier. There is no thumbnail field on a lesson
@@ -208,8 +210,9 @@ export default function DiazVideoFirstPage() {
               lesson&rsquo;s. Storing a chosen cover on the course stays available later and stays
               additive; it just is not needed for anything on these screens.
             </p>
-            <p className="dvb-open">
-              <b>Still open</b>
+            <div className="dvb-open">
+              <h3>Still open</h3>
+              <p>
               Choosing that route created one question and did not answer it. The browse payloads
               are public, so a thumbnail address for a paid lesson will sit on them. Does that
               address return the real frame to a signed-out visitor, or a locked tile? Serving it
@@ -218,12 +221,14 @@ export default function DiazVideoFirstPage() {
               anonymous payloads. It changes what a signed-out library looks like, which is the
               marketing surface, so it is being settled before the route is written rather than
               after.
-            </p>
+              </p>
+            </div>
           </section>
 
-          <section className="dvb-section">
-            <p className="dvb-eyebrow">The drawings</p>
-            <h2 className="dvb-h2">Both versions of every screen</h2>
+          <section className="dvb-section" aria-labelledby="dvb-drawings-heading">
+            <h2 className="dvb-h2" id="dvb-drawings-heading">
+              Both versions of every screen
+            </h2>
             <p className="dvb-body">
               Library, watch, the paywalled view, and both screens at phone width &mdash; each one
               populated and sparse, side by side, plus the four lesson states everything else is

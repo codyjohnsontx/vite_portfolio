@@ -23,6 +23,5 @@ export const contactTile = {
 };
 
 export const experienceTile = {
-  kicker: 'Experience',
   title: 'Where the reps came from.',
 };
