@@ -209,6 +209,7 @@ ProductTile.propTypes = {
       tag: PropTypes.string,
       anchor: PropTypes.string,
       trim: PropTypes.string,
+      fit: PropTypes.string,
       image: PropTypes.string,
       homeImage: PropTypes.string,
       tallImage: PropTypes.string,

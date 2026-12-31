@@ -8,7 +8,10 @@ import dragonglassEditReview from '../assets/dragonglass/dragonglass-02-edit-rev
 import dragonglassSettings from '../assets/dragonglass/dragonglass-03-settings.png?shot';
 import attendCard from '../assets/attend.png?shot';
 import rideSense from '../assets/ridesense.png?shot';
-import trackTunerHomepage from '../assets/track-tuner/track-tuner-homepage.jpg?shot';
+import trackTunerDashboardAndComparison from '../assets/track-tuner/track-tuner-dashboard-and-comparison.webp?shot';
+import trackTunerDashboardPhone from '../assets/track-tuner/track-tuner-dashboard-phone.webp?shot';
+import trackTunerGarageCard from '../assets/track-tuner/track-tuner-garage-card.webp?shot';
+import trackTunerLapMetricsCard from '../assets/track-tuner/track-tuner-lap-metrics-card.webp?shot';
 import trackTunerSessionDetailCompareCta from '../assets/track-tuner/session-detail-compare-cta.png?shot';
 import trackTunerBaselinePicker from '../assets/track-tuner/session-compare-baseline-picker.png?shot';
 import trackTunerStrengthLapMetrics from '../assets/track-tuner/session-compare-strength-lap-metrics.png?shot';
@@ -101,13 +104,21 @@ import oasisArchitecture from '../assets/oasis-race-control/oasis-architecture.s
    crop keeps, so a capture whose text starts at its left edge is not cut through it.
    `tile.trim` is how much of the capture's foot never shows, as a share of the tile's
    screenshot height, for a capture that runs on into the next section of its page.
+   `tile.fit: 'contain'` draws the tile's pictures whole instead of cropping them, for a
+   picture with clear ground of its own.
    `tile.image` is a screenshot the tiles draw in place of `image`, which the product's
-   page still opens on. `tile.homeImage` is a second screenshot for the home page's tile,
-   for a product whose own `image` the home page already shows in the case study under
-   the tiles, and `tile.studyAnchor` is the corner that case study's wider picture keeps
-   where it is not the tile's. `tile.tallImage` is a screenshot for the home page's first
+   page still opens on; the home page's leading case study draws it too where it is about
+   the product. `tile.homeImage` is a second screenshot for the home page's tile, for a
+   product whose picture the home page already shows in that case study under the tiles,
+   and `tile.studyAnchor` is the corner that case study's wider picture keeps where it is
+   not the tile's. `tile.tallImage` is a screenshot for the home page's first
    row from 1200px, where a tile's screenshot is taller than it is wide and would
-   otherwise show only the middle of a wide capture; it keeps the tile's anchor. */
+   otherwise show only the middle of a wide capture; it keeps the tile's anchor.
+
+   `narrowImage` is a picture the product's page and its research page draw in place of
+   `image` below 700px, for an `image` too wide to read on a phone. `imageAlt` is the
+   alt text of that opening picture, one sentence that is true of both; a product
+   without it is described by its name. */
 const allProducts = [
   {
     name: 'Oasis Race Control',
@@ -901,7 +912,12 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    image: trackTunerHomepage,
+    /* Two phones side by side: the dashboard and a session comparison. On a phone the
+       pair is too small to read, so the dashboard phone is drawn there alone. */
+    image: trackTunerDashboardAndComparison,
+    narrowImage: trackTunerDashboardPhone,
+    imageAlt:
+      'Trackday Tuner on a phone: the dashboard with the R6 Track Bike garage card above the recent sessions, and on wide screens a second phone with the lap metrics of a session comparison.',
     liveUrl: 'https://trackday-tuner.vercel.app/demo',
     repoUrl: 'https://github.com/codyjohnsontx/trackday_tuner',
     role: 'Full-stack product builder',
@@ -921,13 +937,17 @@ const allProducts = [
     tile: {
       line: 'Motorsport setup logger for comparing sessions without overreading weak data.',
       stack: ['Next.js', 'PostgreSQL', 'Supabase'],
-      /* The phone's text starts near the capture's left edge, and a narrow tile shows
-         little more than half the capture's width. */
-      anchor: 'left top',
-      studyAnchor: 'center top',
-      /* The home page's leading case study is about this product and shows `image`, so
-         the tile above it shows the comparison strength banner instead. */
-      homeImage: trackTunerStrengthLapMetrics,
+      /* A whole phone is taller than any tile, so the tiles draw the dashboard's garage
+         card on its own. The card sits in the middle of its picture with clear ground
+         round it, so the picture is drawn whole: a crop cuts into the card where a tile
+         is narrow, and the clear ground does not show where the picture ends. */
+      image: trackTunerGarageCard,
+      fit: 'contain',
+      anchor: 'center',
+      studyAnchor: 'center',
+      /* The home page's leading case study is about this product and shows the garage
+         card, so the tile above it shows the comparison's lap metrics card instead. */
+      homeImage: trackTunerLapMetricsCard,
     },
     oneLiner:
       'Motorsport setup logger that helps riders and drivers compare sessions, understand setup deltas, and make better trackside decisions without overreading weak data.',

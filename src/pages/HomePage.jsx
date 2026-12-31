@@ -200,7 +200,7 @@ function FeaturedCase({ study }) {
       {product ? (
         <div className="tile__shot">
           <Shot
-            source={product.image}
+            source={product.tile?.image ?? product.image}
             alt=""
             sizes="(max-width: 899px) 92vw, 640px"
             style={shotStyle({

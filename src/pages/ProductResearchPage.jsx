@@ -6,7 +6,7 @@ import { Reveal } from '../components/ScrollReveal';
 import { getProductAnalysisBySlug } from '../content/productAnalyses';
 import { getProductBySlug } from '../content/projects';
 import { getProductResearchBySlug } from '../content/productResearch';
-import Shot from '../components/Shot';
+import { ProductShot } from '../components/Shot';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
@@ -130,12 +130,7 @@ export default function ProductResearchPage() {
               duration={940}
             >
               {/* above the fold at every breakpoint, so not lazy */}
-              <Shot
-                source={product.image}
-                alt={product.name}
-                sizes="(max-width: 900px) 90vw, 520px"
-                eager
-              />
+              <ProductShot product={product} sizes="(max-width: 900px) 90vw, 520px" eager />
             </Reveal>
           </div>
         </div>

@@ -8,7 +8,7 @@ import { getProductBySlug } from '../content/projects';
 import { getProductResearchBySlug } from '../content/productResearch';
 import { KIND_LABEL, getWritingForSubject } from '../content/writing';
 import RelatedLinks from '../components/RelatedLinks';
-import Shot from '../components/Shot';
+import Shot, { ProductShot } from '../components/Shot';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const SECTIONS = [
@@ -259,10 +259,10 @@ export default function ProductDetailPage() {
                   aria-label={`Open the live ${p.name} app`}
                   style={{ display: 'block', maxWidth: '100%' }}
                 >
-                  <Shot source={p.image} alt={p.name} sizes={HERO_SIZES} style={HERO_IMAGE_STYLE} eager />
+                  <ProductShot product={p} sizes={HERO_SIZES} style={HERO_IMAGE_STYLE} eager />
                 </a>
               ) : (
-                <Shot source={p.image} alt={p.name} sizes={HERO_SIZES} style={HERO_IMAGE_STYLE} eager />
+                <ProductShot product={p} sizes={HERO_SIZES} style={HERO_IMAGE_STYLE} eager />
               )}
             </div>
           </div>
