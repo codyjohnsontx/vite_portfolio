@@ -112,7 +112,8 @@ describe('portfolio routes and metadata', () => {
       ),
     ).toEqual([latestSignal.title, 'Get in touch']);
 
-    expect(screen.getByText(`Latest · ${latestSignal.date}`)).toBeTruthy();
+    const latest = document.querySelector('main .wall__row--close > .tile');
+    expect(latest.querySelector('.tile__line').textContent).toBe(latestSignal.date);
     expect(
       screen.getByRole('heading', {
         name: 'Two forecasts, each tested against the guess a manager would make anyway',
@@ -2472,8 +2473,8 @@ describe('portfolio routes and metadata', () => {
     renderApp('/');
     const card = tileFor('/case-studies/track-tuner-atomic-save');
     expect(card.className).toContain('tile--featured');
+    expect(card.querySelector('.tile__line').textContent).toBe('Trackday Tuner · Software engineer');
     expect(card.textContent).toContain(deck);
-    expect(card.textContent).toContain('Software engineer');
     expect(card.textContent).toContain('What happened after');
     expect(card.textContent).toContain(
       'A whole class of bug gone at once, and a retry that is safe by construction.',

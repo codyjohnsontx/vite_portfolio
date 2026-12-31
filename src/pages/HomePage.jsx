@@ -180,7 +180,7 @@ function FeaturedCase({ study }) {
       <div className="featured__copy">
         <div className="featured__top">
           <p className="tile__line">
-            Case study · {study.company} · {study.role}
+            {study.company} · {study.role}
           </p>
           <h3 className="featured__title">
             <Link className="tile__link" to={`/case-studies/${study.slug}`}>
@@ -270,7 +270,7 @@ function Latest() {
   return (
     <section className="tile tile--latest" aria-labelledby="latest-title">
       <div className="latest__top">
-        <p className="tile__line">Latest · {latestSignal.date}</p>
+        <p className="tile__line">{latestSignal.date}</p>
         <h2 className="latest__title" id="latest-title">
           {latestSignal.title}
         </h2>
