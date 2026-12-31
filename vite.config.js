@@ -10,7 +10,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    /* Screenshots are committed as full-resolution PNGs and resized at build
+    /* Screenshots are committed at full resolution and resized at build
        time. Any import without a query is left alone, so only the images we
        opt in get variants. */
     imagetools({
