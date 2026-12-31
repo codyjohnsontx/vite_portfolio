@@ -174,9 +174,7 @@
 .otd-ledger__label,
 .otd-col__label,
 .otd-card__kicker {
-  font: 700 11px/1 Arial, Helvetica, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 700 13px/1.25 Arial, Helvetica, sans-serif;
   color: var(--otd-ink-2);
 }
 
