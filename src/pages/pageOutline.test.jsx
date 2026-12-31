@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import App from '../App';
 import { blogPosts } from '../content/blogPosts';
 import { caseStudies } from '../content/caseStudies';
+import { experience } from '../content/experience';
 import { productAnalyses } from '../content/productAnalyses';
 import { productResearch } from '../content/productResearch';
 import { allProducts, getProductBySlug } from '../content/projects';
@@ -60,10 +61,10 @@ const outside = (nodes, drawn) => [...nodes].filter((node) => !node.closest(draw
 
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 /* What may come before the first heading of a block. Breadcrumbs, a back bar
-   and the side index are navigation, and the dates of a job stand in a column
-   beside it. The tenancy board is a drawing whose cards keep the word over
-   their name, so it is read as the other drawings are. */
-const BEFORE_A_HEADING = '.crumbs, [class$="-backbar"], .sidenav, .xp__row > .tile__line';
+   and the side index are navigation. The tenancy board is a drawing whose
+   cards keep the word over their name, so it is read as the other drawings
+   are. */
+const BEFORE_A_HEADING = '.crumbs, [class$="-backbar"], .sidenav';
 const DRAWN_WITH_BOARD = `${DRAWN}, .otd-canvas`;
 const LINE_LENGTH = 160;
 
@@ -194,6 +195,18 @@ describe('page outline', () => {
       .filter(([line]) => line)
       .map(([line, heading]) => `"${line}" over "${heading}"`);
     expect(lines).toEqual([]);
+  });
+
+  /* A job reads company, role, dates, summary. One column draws it in that
+     order, and a wide tile sets the dates in a column beside the rest. */
+  it('reads each job as its company, role, dates and summary', async () => {
+    await renderRoute('/');
+
+    const rows = [...document.querySelectorAll('#experience ol > li')];
+    expect(rows.map((row) => [...row.children].map((node) => node.textContent))).toEqual(
+      experience.map((job) => [job.company, job.role, job.dates, job.summary]),
+    );
+    rows.forEach((row) => expect(row.firstElementChild.tagName).toBe('H3'));
   });
 
   /* A related row reads as its title, then the kind of page it opens, then the

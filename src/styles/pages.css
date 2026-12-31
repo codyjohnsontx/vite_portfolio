@@ -489,10 +489,14 @@
 .xp__row:last-child {
   padding-bottom: 0;
 }
-.xp__what {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* The markup reads company, role, dates, summary. Here the dates stand in the
+   first column beside the other three, which stack in the second. */
+.xp__row > * {
+  grid-column: 2;
+}
+.xp__row > .xp__dates {
+  grid-column: 1;
+  grid-row: 1 / span 3;
 }
 .xp__company {
   margin: 0;
@@ -891,8 +895,19 @@
     font-size: 28px;
     line-height: 31px;
   }
+  /* One column: the dates take their place in the markup, under the role. */
   .xp__row {
     grid-template-columns: 1fr;
+  }
+  .xp__row > *,
+  .xp__row > .xp__dates {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  /* Role and dates are one pair of lines, so they sit closer to each other
+     than to the name above and the summary below. */
+  .xp__row > .xp__dates {
+    margin-top: -4px;
   }
   .older {
     padding-inline: 4px;

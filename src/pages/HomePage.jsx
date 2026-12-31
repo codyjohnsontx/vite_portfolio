@@ -248,13 +248,14 @@ function Experience() {
           </h2>
           <ol className="xp">
             {experience.map((job) => (
+              /* A row reads company, role, dates, summary. In one column it
+                 is drawn in that order; on a wide tile the stylesheet sets
+                 the dates in a column beside the other three. */
               <li className="xp__row" key={`${job.company}-${job.dates}`}>
-                <p className="tile__line">{job.dates}</p>
-                <div className="xp__what">
-                  <h3 className="xp__company">{job.company}</h3>
-                  <p className="tile__line">{job.role}</p>
-                  <p className="tile__body">{job.summary}</p>
-                </div>
+                <h3 className="xp__company">{job.company}</h3>
+                <p className="tile__line">{job.role}</p>
+                <p className="tile__line xp__dates">{job.dates}</p>
+                <p className="tile__body">{job.summary}</p>
               </li>
             ))}
           </ol>

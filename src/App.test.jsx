@@ -802,7 +802,7 @@ describe('portfolio routes and metadata', () => {
     expect([...cta.children].map((node) => node.tagName)).toEqual(['H2', 'A']);
     expect(
       [...footer.querySelectorAll('.site-footer__grid > div > h3')].map((label) => label.textContent),
-    ).toEqual(['Index', 'Active builds', 'Elsewhere']);
+    ).toEqual(['Index', 'Builds', 'Elsewhere']);
     expect(footer.textContent).not.toMatch(/Built with/);
   });
 
@@ -825,8 +825,8 @@ describe('portfolio routes and metadata', () => {
     }
   });
 
-  /* The experience tags are gone: a row is its dates, company, role and
-     summary. */
+  /* The experience tags are gone: a row is its company, role, dates and
+     summary, in that order. */
   it('draws each experience row without a tag list', () => {
     renderApp('/');
 
@@ -834,11 +834,7 @@ describe('portfolio routes and metadata', () => {
     expect(rows).toHaveLength(3);
     rows.forEach((row) => {
       expect(row.querySelector('ul')).toBeNull();
-      expect([...row.querySelector('.xp__what').children].map((node) => node.tagName)).toEqual([
-        'H3',
-        'P',
-        'P',
-      ]);
+      expect([...row.children].map((node) => node.tagName)).toEqual(['H3', 'P', 'P', 'P']);
     });
   });
 
@@ -1312,7 +1308,6 @@ describe('portfolio routes and metadata', () => {
   it('renders the Trackday Tuner Session Comparison v1 update and screenshots', () => {
     renderApp('/products/track-tuner');
 
-    expect(screen.getAllByText(/Active build/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Update 12/)).toBeTruthy();
     const comparisonUpdateLink = screen.getByRole('link', {
       name: 'Ship Session Comparison v1',

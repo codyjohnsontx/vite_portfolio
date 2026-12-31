@@ -71,7 +71,7 @@ function FullFooter() {
             </ul>
           </div>
           <div>
-            <h3 className="subhead">Active builds</h3>
+            <h3 className="subhead">Builds</h3>
             <ul>
               {flagshipProducts.map((p) => (
                 <li key={p.slug}>
