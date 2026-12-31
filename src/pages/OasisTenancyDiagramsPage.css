@@ -541,9 +541,6 @@
 }
 
 .otd-note {
-  display: flex;
-  gap: 11px;
-  align-items: flex-start;
   background: var(--otd-note);
   border: 1.5px solid var(--otd-rule);
   border-radius: 8px;
@@ -558,20 +555,6 @@
 
 .otd-note--teal {
   border-left: 4px solid var(--otd-teal-line);
-}
-
-.otd-note__mark {
-  flex: none;
-  font: 700 12px/1 'JetBrains Mono', ui-monospace, monospace;
-  padding-top: 3px;
-}
-
-.otd-note--amber .otd-note__mark {
-  color: var(--otd-amber);
-}
-
-.otd-note--teal .otd-note__mark {
-  color: var(--otd-teal);
 }
 
 .otd-note__title {

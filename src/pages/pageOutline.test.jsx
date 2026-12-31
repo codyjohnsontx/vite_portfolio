@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+import { fireEvent, render, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import App from '../App';
@@ -32,9 +32,6 @@ const ROUTES = [
 /* Drawings are pictures made of markup: the slides, the wireframe frames and
    the storyboard sheets keep the headings and sections they were drawn with. */
 const DRAWN = '.sc-slide__inner, .dvf-canvas, .wf-page .board';
-/* The tenancy board is drawn too, but its sections and headings are part of
-   the page outline, so only its note marks are left out. */
-const DRAWN_CLASSES = `${DRAWN}, .otd-canvas`;
 
 const outside = (nodes, drawn) => [...nodes].filter((node) => !node.closest(drawn));
 
@@ -138,9 +135,26 @@ describe('page outline', () => {
   it.each(ROUTES)('%s prints no position numbers', async (route) => {
     await renderRoute(route);
 
-    const numbered = outside(document.body.querySelectorAll('*'), DRAWN_CLASSES)
+    const numbered = outside(document.body.querySelectorAll('*'), DRAWN)
       .map(ownText)
       .filter((text) => /^0\d(\s*[·/]|$)/.test(text));
     expect(numbered).toEqual([]);
+  });
+
+  /* The tenancy board is page markup, so the same holds in each of its three
+     states, anywhere in a line. A rig is named by its number, as "Rig 01", and
+     that name is the one zero-padded number the board holds. */
+  it('prints no position numbers in any state of the tenancy board', async () => {
+    await renderRoute('/case-studies/oasis-multi-tenancy/diagrams');
+
+    const states = within(document.querySelector('.otd-tabs')).getAllByRole('button');
+    expect(states).toHaveLength(3);
+    states.forEach((state) => {
+      fireEvent.click(state);
+      const numbered = [...document.querySelectorAll('.otd-canvas *')]
+        .map((node) => ownText(node).replace(/\bRig \d\d\b/g, ''))
+        .filter((text) => /\b0\d\b/.test(text));
+      expect(numbered, state.textContent).toEqual([]);
+    });
   });
 });

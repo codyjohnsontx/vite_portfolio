@@ -30,13 +30,10 @@ const tableRow = (name, cols, flag) => `
     <span class="otd-table__cols">${cols}</span>
   </div>`;
 
-const note = (tone, mark, title, body) => `
+const note = (tone, title, body) => `
   <div class="otd-note otd-note--${tone}">
-    <span class="otd-note__mark">${mark}</span>
-    <div>
-      <p class="otd-note__title">${title}</p>
-      <p class="otd-note__body">${body}</p>
-    </div>
+    <p class="otd-note__title">${title}</p>
+    <p class="otd-note__body">${body}</p>
   </div>`;
 
 const appCard = (foot) => `
@@ -126,7 +123,6 @@ export const STATE_TODAY_HTML = `
       <div class="otd-notes__row">
         ${note(
           'amber',
-          '01',
           'One open round in the whole table',
           `A unique index on <span class="otd-code">league_rounds</span> permits
            exactly one open round across the entire table. That is what makes
@@ -136,7 +132,6 @@ export const STATE_TODAY_HTML = `
         )}
         ${note(
           'amber',
-          '02',
           'Every venue is in Chicago',
           `The function that decides what <em>today</em> means has the timezone
            hardcoded, with a comment saying single-venue product, so a constant is
@@ -146,7 +141,6 @@ export const STATE_TODAY_HTML = `
         )}
         ${note(
           'amber',
-          '03',
           'Rig numbers and driver names are globally unique',
           `Every venue has a Rig 01. Plenty of venues have a Mike.`,
         )}
@@ -234,14 +228,12 @@ export const STATE_SHARED_HTML = `
       <div class="otd-notes__row">
         ${note(
           'teal',
-          '01',
           'One open round per venue',
           `The unique index gets scoped to the venue. Dallas opening their Wednesday
            round no longer collides with Austin&rsquo;s.`,
         )}
         ${note(
           'teal',
-          '02',
           'Timezone becomes a column',
           `<span class="otd-code">venues.timezone</span>, read by the function that
            decides what <em>today</em> means. A column and a config value,
@@ -249,7 +241,6 @@ export const STATE_SHARED_HTML = `
         )}
         ${note(
           'teal',
-          '03',
           'Uniqueness scoped to the venue',
           `Rig numbers and driver display names become unique within a venue instead
            of globally. Every venue gets its Rig 01, and Dallas Mike and Phoenix Mike
@@ -349,7 +340,6 @@ export const STATE_SPLIT_HTML = `
       <div class="otd-notes__row">
         ${note(
           'teal',
-          '01',
           'All three go away on their own',
           `One open round per database is already one open round per venue. The
            hardcoded timezone is correct again per deployment. Rig 01 and Mike are
@@ -358,7 +348,6 @@ export const STATE_SPLIT_HTML = `
         )}
         ${note(
           'amber',
-          '02',
           'And the schema work does not disappear',
           `Migrations now run N times with partial failure semantics, and the build
            gate that fails a deploy when the database is behind has to be
@@ -367,7 +356,6 @@ export const STATE_SPLIT_HTML = `
         )}
         ${note(
           'amber',
-          '03',
           'N independent driver namespaces',
           `Each database has its own drivers table, and nothing links them. This is
            the part that does not come back.`,
