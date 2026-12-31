@@ -31,7 +31,7 @@
 
   /* ---- tiles: the home page and the product wall ----
      Every text colour here is measured against --tile at 4.5:1 or better, the
-     AA bar for the 11px labels. */
+     AA bar for small text. */
   --tile: #17151f;
   --tile-ink: #f4f2ef;
   --tile-muted: #b0b6c4;

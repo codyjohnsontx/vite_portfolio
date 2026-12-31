@@ -1488,7 +1488,7 @@ const allProducts = [
       },
     ],
   },
-  /* A forecasting study rather than a shipping app, so the `03` section is
+  /* A forecasting study rather than a shipping app, so the scope section is
      renamed to its findings. Every number below is copied from the study's own
      README and docs/results.md, which the repository regenerates from results/
      and tests against them; the profit figures come from simulated shops and
@@ -1629,7 +1629,7 @@ const allProducts = [
       },
     ],
   },
-  /* A frozen forecasting study on public records, so the `03` section is
+  /* A frozen forecasting study on public records, so the scope section is
      renamed to its findings. Every number is copied from the repository's
      README, docs/forecast.md and docs/model-card.md, which it regenerates from
      results/results.json and tests against to the digit. */
