@@ -95,7 +95,6 @@ describe('portfolio routes and metadata', () => {
       'H2',
       'P',
     ]);
-    expect(intro.querySelector('.tile__kicker')).toBeNull();
     expect(intro.textContent).not.toMatch(/Active builds/);
     expect(
       screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
@@ -112,7 +111,8 @@ describe('portfolio routes and metadata', () => {
       ),
     ).toEqual([latestSignal.title, 'Get in touch']);
 
-    expect(screen.getByText('Latest')).toBeTruthy();
+    const latest = document.querySelector('main .wall__row--close > .tile');
+    expect(latest.querySelector('.tile__line').textContent).toBe(latestSignal.date);
     expect(
       screen.getByRole('heading', {
         name: 'Two forecasts, each tested against the guess a manager would make anyway',
@@ -715,8 +715,6 @@ describe('portfolio routes and metadata', () => {
       newestFirst,
     );
     expect(newestFirst).toEqual(caseStudies.map((study) => `/case-studies/${study.slug}`));
-    // The index numbers entries by position, so the newest study reads 01.
-    expect(document.querySelector('main .case-row .numeral').textContent).toBe('01');
 
     indexPage.unmount();
     renderApp('/');
@@ -744,16 +742,33 @@ describe('portfolio routes and metadata', () => {
     expect(tileFor(drawn[0]).className).toContain('tile--featured');
   });
 
-  /* The two kinds share the same row markup, so the tag and the order are the
-     only things telling a reader that a case study is not a short essay. */
-  it('pins case studies above notes and tags every row with its kind', () => {
+  /* The two kinds share the same row markup, so the kind that starts the line
+     under each row's title and the order are the only things telling a reader that a case
+     study is not a short essay. */
+  it('pins case studies above notes and names the kind under every row title', () => {
     const { container } = renderApp('/notes');
 
-    const kinds = [...container.querySelectorAll('.writing-kind')].map((n) => n.textContent);
+    // A row opens on its title, and the line under the title starts with the kind.
+    const rows = [...container.querySelectorAll('.case-row > div:first-child')];
+    expect(rows.map((row) => row.firstElementChild.textContent)).toEqual(
+      writing.map((piece) => piece.title),
+    );
+    const firstLines = rows.map((row) => row.querySelector('h2 + p, h3 + p').textContent);
+    expect(firstLines).toEqual(
+      writing.map((piece) => [KIND_LABEL[piece.kind], ...piece.meta.filter(Boolean)].join(' · ')),
+    );
+    const kinds = firstLines.map((line) => line.split(' · ')[0]);
     expect(kinds).toEqual(writing.map((piece) => KIND_LABEL[piece.kind]));
     expect(kinds.slice(0, caseStudies.length).every((k) => k === 'Case study')).toBe(true);
     expect(kinds.slice(caseStudies.length).every((k) => k === 'Note')).toBe(true);
     expect(blogPosts.length).toBeGreaterThan(0);
+
+    // The second group has its own heading, and its rows sit one level under it.
+    const group = within(container).getByRole('heading', { level: 2, name: 'Notes' });
+    expect(group.closest('.writing-group')).toBeTruthy();
+    expect(
+      [...container.querySelectorAll('.case-row')].map((row) => row.querySelector('h2, h3').tagName),
+    ).toEqual(writing.map((piece) => (piece.kind === 'case-study' ? 'H2' : 'H3')));
   });
 
   it('redirects both retired index paths to the merged notes index', () => {
@@ -779,18 +794,16 @@ describe('portfolio routes and metadata', () => {
     expect(footer.textContent).toBe('HomeWorkNotes');
   });
 
-  it('keeps the full footer to its headline, mail link, columns and build line', () => {
+  it('keeps the full footer to its headline, mail link and three headed columns', () => {
     renderApp('/notes');
 
     const footer = screen.getByRole('contentinfo');
     const cta = footer.querySelector('.site-footer__cta');
     expect([...cta.children].map((node) => node.tagName)).toEqual(['H2', 'A']);
     expect(
-      [...footer.querySelectorAll('.site-footer__grid > div > .mono')].map((label) => label.textContent),
-    ).toEqual(['Index', 'Active builds', 'Elsewhere']);
-    expect(footer.querySelector('.site-footer__base').textContent).toBe(
-      'Built with React, GSAP & WebGL',
-    );
+      [...footer.querySelectorAll('.site-footer__grid > div > h3')].map((label) => label.textContent),
+    ).toEqual(['Index', 'Builds', 'Elsewhere']);
+    expect(footer.textContent).not.toMatch(/Built with/);
   });
 
   /* The shell is what every page shares: the bar, its menu, a hero tile where
@@ -812,8 +825,8 @@ describe('portfolio routes and metadata', () => {
     }
   });
 
-  /* The experience tags are gone: a row is its dates, company, role and
-     summary. */
+  /* The experience tags are gone: a row is its company, role, dates and
+     summary, in that order. */
   it('draws each experience row without a tag list', () => {
     renderApp('/');
 
@@ -821,11 +834,7 @@ describe('portfolio routes and metadata', () => {
     expect(rows).toHaveLength(3);
     rows.forEach((row) => {
       expect(row.querySelector('ul')).toBeNull();
-      expect([...row.querySelector('.xp__what').children].map((node) => node.tagName)).toEqual([
-        'H3',
-        'P',
-        'P',
-      ]);
+      expect([...row.children].map((node) => node.tagName)).toEqual(['H3', 'P', 'P', 'P']);
     });
   });
 
@@ -1138,13 +1147,13 @@ describe('portfolio routes and metadata', () => {
   /* The parts forecast keeps real and simulated results apart. Every profit
      figure on the page comes from made-up shops and has to say so in the same
      bullet, and the verified accuracy numbers are the study's own. The
-     renamed `03` section is pinned too, so a study never reads as an MVP. */
+     renamed scope section is pinned too, so a study never reads as an MVP. */
   it('labels every simulated parts-forecast result and keeps the verified numbers', () => {
     renderApp('/products/parts-forecast');
     const main = within(document.querySelector('main'));
 
     expect(main.getByRole('heading', { name: 'What the test found' })).toBeTruthy();
-    expect(main.getByText(/03 Findings/)).toBeTruthy();
+    expect(main.getByRole('link', { name: 'Findings' }).getAttribute('href')).toBe('#scope');
     expect(main.queryByText('What ships first')).toBeNull();
     expect(main.getByText(/MASE 1\.15 against Croston 1\.20, SBA 1\.18 and TSB 1\.16/)).toBeTruthy();
     expect(
@@ -1157,7 +1166,7 @@ describe('portfolio routes and metadata', () => {
     const bullets = [...scope.querySelectorAll('li')].map((node) => node.textContent);
     bullets
       .filter((text) => /\$/.test(text))
-      .forEach((text) => expect(text).toMatch(/^\d+Simulated shops only:/));
+      .forEach((text) => expect(text).toMatch(/^Simulated shops only:/));
     expect(bullets.some((text) => /\$3,632/.test(text))).toBe(true);
     expect(main.getByText(/not a measured result/)).toBeTruthy();
   });
@@ -1299,7 +1308,6 @@ describe('portfolio routes and metadata', () => {
   it('renders the Trackday Tuner Session Comparison v1 update and screenshots', () => {
     renderApp('/products/track-tuner');
 
-    expect(screen.getAllByText(/Active build/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Update 12/)).toBeTruthy();
     const comparisonUpdateLink = screen.getByRole('link', {
       name: 'Ship Session Comparison v1',
@@ -1340,6 +1348,15 @@ describe('portfolio routes and metadata', () => {
         delete globalThis.ResizeObserver;
       }
     }
+  });
+
+  it('says on the Session Compare brief that the feature shipped', async () => {
+    renderApp('/products/track-tuner/session-compare');
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Session Compare' })).toBeTruthy(),
+    );
+    expect(within(document.querySelector('main')).getByText('Shipped feature')).toBeTruthy();
   });
 
   /* The Diaz on Demand video-first pair follows the Trackday Tuner
@@ -1420,12 +1437,16 @@ describe('portfolio routes and metadata', () => {
 
   it('redirects the video-first routes for any other product', async () => {
     const brief = renderApp('/products/track-tuner/video-first');
-    await waitFor(() => expect(screen.getByText('404')).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'This page does not exist.' })).toBeTruthy(),
+    );
     expect(screen.queryByRole('heading', { name: /almost no video in it/i })).toBeNull();
 
     brief.unmount();
     renderApp('/products/track-tuner/video-first/wireframes');
-    await waitFor(() => expect(screen.getByText('404')).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'This page does not exist.' })).toBeTruthy(),
+    );
     expect(screen.queryByRole('heading', { name: 'Every screen, drawn twice' })).toBeNull();
   });
 
@@ -1836,8 +1857,8 @@ describe('portfolio routes and metadata', () => {
 
   /* Both branches of the two optional headings, on every product: each section
      exposes exactly one level-2 heading, carrying the authored headline when
-     the record writes one and the eyebrow itself when it does not, so the
-     heading outline never skips 03 or 05 and never doubles up. Keyed per field
+     the record writes one and the section's own name when it does not, so the
+     heading outline never skips either section and never doubles up. Keyed per field
      rather than per product, so authoring a heading for one of the two products
      that writes none cannot quietly drop the other field's pin. The section ids
      are this page's own sidenav anchor targets. */
@@ -1853,11 +1874,11 @@ describe('portfolio routes and metadata', () => {
           .map((heading) => heading.textContent);
 
       const bet = document.getElementById('bet');
-      expect(sectionHeadings('bet')).toEqual([analysis.betHeading ?? '03 · Product bet']);
+      expect(sectionHeadings('bet')).toEqual([analysis.betHeading ?? 'Product bet']);
       expect(within(bet).getByText(analysis.productBet)).toBeTruthy();
 
       const metrics = document.getElementById('metrics');
-      expect(sectionHeadings('metrics')).toEqual([analysis.metricsHeading ?? '05 · Metrics']);
+      expect(sectionHeadings('metrics')).toEqual([analysis.metricsHeading ?? 'Metrics']);
       expect(within(metrics).getAllByRole('article').map((card) => card.textContent)).toEqual(
         analysis.successMetrics.map((metric) => `${metric.label}${metric.detail}`),
       );
@@ -1876,8 +1897,8 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* No intro paragraph at all, not a neutral replacement one: the section holds
-     its eyebrow, its static headline, and this product's own shipped
-     highlights, and nothing else. */
+     its static headline and this product's own shipped highlights, and nothing
+     else. */
   it.each(
     productAnalyses.filter((analysis) => !analysis.shippedIntro).map((analysis) => analysis.slug),
   )('writes no shipped intro of its own on the %s analysis page', (slug) => {
@@ -1886,9 +1907,8 @@ describe('portfolio routes and metadata', () => {
 
     expect(document.getElementById('shipped').textContent).toBe(
       [
-        '06 · What shipped',
         'The milestones that changed the product',
-        ...analysis.shippedHighlights.flatMap((item) => [item.label, item.detail]),
+        ...analysis.shippedHighlights.flatMap((item) => [item.detail, item.label]),
       ].join(''),
     );
   });
@@ -1930,7 +1950,7 @@ describe('portfolio routes and metadata', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noreferrer');
     expect(within(section).getByText(oasis.architecture.caption)).toBeTruthy();
-    expect(section.querySelector('.eyebrow')).toBeNull();
+    expect(heading.parentElement.firstElementChild).toBe(heading);
 
     const gallery = screen.getByRole('heading', { name: 'Product screenshots' }).closest('div');
     expect(within(gallery).queryByLabelText('Zoom System architecture')).toBeNull();
@@ -2004,8 +2024,8 @@ describe('portfolio routes and metadata', () => {
     });
   });
 
-  /* The summary between the title and `01` is drawn field by field, so the
-     firstmate and Track Tuner studies can open straight onto their numbered
+  /* The summary between the title and Context is drawn field by field, so the
+     firstmate and Track Tuner studies can open straight onto their
      sections. Every other study carries all of those fields and has to keep
      rendering all of them: the tagline under the title, the Role / Team /
      Outcome row with its values, the Challenge, and every impact highlight. */
@@ -2027,7 +2047,8 @@ describe('portfolio routes and metadata', () => {
         const title = main.getByRole('heading', { level: 1, name: study.title });
         expect(title.nextElementSibling.textContent).toBe(study.tagline);
         expect(
-          [...document.querySelectorAll('main .eyebrow')]
+          main
+            .getAllByRole('heading', { level: 2 })
             .map((node) => node.textContent)
             .filter((label) => SUMMARY_LABELS.includes(label)),
         ).toEqual(SUMMARY_LABELS);
@@ -2040,12 +2061,12 @@ describe('portfolio routes and metadata', () => {
         const grid = document.querySelector('main .case-grid-2');
         expect(grid.querySelector('p.drop-cap').textContent).toBe(study.challenge);
         expect(
-          [...grid.querySelectorAll('li')].map((node) => node.lastElementChild.textContent),
+          [...grid.querySelectorAll('li')].map((node) => node.textContent),
         ).toEqual(study.impactHighlights);
       });
     });
 
-  it('opens the firstmate case study straight onto its numbered sections', () => {
+  it('opens the firstmate case study straight onto its drawing link and its sections', () => {
     renderApp('/case-studies/firstmate-hook-prompt');
 
     const main = within(document.querySelector('main'));
@@ -2057,7 +2078,12 @@ describe('portfolio routes and metadata', () => {
     expect(document.querySelector('main .case-stats')).toBeNull();
     expect(document.querySelector('main .case-grid-2')).toBeNull();
     expect(main.queryByText('Contributor')).toBeNull();
-    expect(main.getAllByRole('heading', { level: 2 })[0].textContent).toBe('Context');
+    expect(
+      main
+        .getAllByRole('heading', { level: 2 })
+        .slice(0, 2)
+        .map((heading) => heading.textContent),
+    ).toEqual(['How it broke and how we fixed it', 'Context']);
   });
 
   /* The notes index prints a study's deck. Its home tile is smaller, so it
@@ -2105,8 +2131,9 @@ describe('portfolio routes and metadata', () => {
       (path) => {
         const view = renderApp(path);
         const main = within(document.querySelector('main'));
-        const block = main.getByRole('heading', { name: RELATED_HEADING.withSubject }).closest('section');
-        expect(block.querySelector('.eyebrow')).toBeNull();
+        const heading = main.getByRole('heading', { name: RELATED_HEADING.withSubject });
+        const block = heading.closest('section');
+        expect(heading.parentElement.firstElementChild).toBe(heading);
         expect(within(block).queryByText('Related')).toBeNull();
         view.unmount();
       },
@@ -2139,7 +2166,7 @@ describe('portfolio routes and metadata', () => {
   /* The Moonfin study is fixes to someone else's project. Its page has to say
      what was merged and where, in the words below, and carry the two shots of
      the same screen on the build before the fix and on the fix. */
-  it('opens the Moonfin case study straight onto its numbered sections, with its before and after', () => {
+  it('opens the Moonfin case study straight onto its sections, with its before and after', () => {
     renderApp('/case-studies/moonfin-offline-progress');
 
     const main = document.querySelector('main');
@@ -2149,7 +2176,6 @@ describe('portfolio routes and metadata', () => {
     SUMMARY_LABELS.forEach((label) => expect(page.queryByText(label)).toBeNull());
     expect(main.querySelector('.case-stats')).toBeNull();
     expect(main.querySelector('.case-grid-2')).toBeNull();
-    expect(main.querySelectorAll('.eyebrow')).toHaveLength(0);
     expect(page.queryByText('Contributor')).toBeNull();
     expect(page.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'Context',
@@ -2231,7 +2257,7 @@ describe('portfolio routes and metadata', () => {
     const lineFor = (url) => {
       const link = main.getByRole('link', { name: url });
       expect(link.getAttribute('href')).toBe(url);
-      // The sentence the link sits in, without the row's numeral.
+      // The sentence the link sits in.
       return link.parentElement.textContent;
     };
 
@@ -2289,7 +2315,7 @@ describe('portfolio routes and metadata', () => {
     });
   });
 
-  it('opens the Track Tuner case study onto its drawing and then its numbered sections', () => {
+  it('opens the Track Tuner case study onto its drawing and then its sections', () => {
     renderApp('/case-studies/track-tuner-atomic-save');
 
     const main = within(document.querySelector('main'));
@@ -2299,7 +2325,12 @@ describe('portfolio routes and metadata', () => {
     SUMMARY_LABELS.forEach((label) => expect(main.queryByText(label)).toBeNull());
     expect(document.querySelector('main .case-stats')).toBeNull();
     expect(document.querySelector('main .case-grid-2')).toBeNull();
-    expect(main.getAllByRole('heading', { level: 2 })[0].textContent).toBe('Context');
+    expect(
+      main
+        .getAllByRole('heading', { level: 2 })
+        .slice(0, 2)
+        .map((heading) => heading.textContent),
+    ).toEqual(['The save, before and after', 'Context']);
     // The essay's own words, in the owner's voice, with no em dashes anywhere.
     expect(main.getByText(/Nothing is lost silently/)).toBeTruthy();
     expect(main.getByText(/you've stopped fixing bugs\. You're defending a design\./)).toBeTruthy();
@@ -2315,10 +2346,9 @@ describe('portfolio routes and metadata', () => {
   });
 
   /* The design study is the one case study built around screenshots. It opens
-     on the live home page at both widths, carries two before-and-after pairs,
-     and, being about taking labels off headings, must not grow any itself:
-     no eyebrow anywhere in main, and each figure label is a bare value. */
-  it('opens the Diaz Martial Arts design study onto its screenshots, with no eyebrow on the page', () => {
+     on the live home page at both widths, with nothing under its title, and
+     carries two before-and-after pairs. Each figure label is a bare value. */
+  it('opens the Diaz Martial Arts design study straight onto its screenshots', () => {
     renderApp('/case-studies/diaz-martial-arts-design');
 
     const main = document.querySelector('main');
@@ -2331,7 +2361,6 @@ describe('portfolio routes and metadata', () => {
     SUMMARY_LABELS.forEach((label) => expect(page.queryByText(label)).toBeNull());
     expect(main.querySelector('.case-stats')).toBeNull();
     expect(main.querySelector('.case-grid-2')).toBeNull();
-    expect(main.querySelectorAll('.eyebrow')).toHaveLength(0);
 
     // The first thing under the title is the live home page at both widths.
     const figures = [...main.querySelectorAll('figure.case-figure')];
@@ -2444,8 +2473,8 @@ describe('portfolio routes and metadata', () => {
     renderApp('/');
     const card = tileFor('/case-studies/track-tuner-atomic-save');
     expect(card.className).toContain('tile--featured');
+    expect(card.querySelector('.tile__line').textContent).toBe('Trackday Tuner · Software engineer');
     expect(card.textContent).toContain(deck);
-    expect(card.textContent).toContain('Software engineer');
     expect(card.textContent).toContain('What happened after');
     expect(card.textContent).toContain(
       'A whole class of bug gone at once, and a retry that is safe by construction.',
@@ -2463,7 +2492,7 @@ describe('portfolio routes and metadata', () => {
         return [
           study.slug,
           [
-            tile.querySelector('.tile__kicker').textContent,
+            tile.querySelector('.tile__line').textContent,
             tile.querySelector('.tile__title').textContent,
             tile.querySelector('.tile__body').textContent,
           ],

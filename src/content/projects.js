@@ -115,7 +115,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.7 0.2 340)',
     image: oasisLanding,
     liveUrl: 'https://oasis-race-control.vercel.app',
     repoUrl: 'https://github.com/codyjohnsontx/oasisRaceControl',
@@ -311,7 +310,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.72 0.17 60)',
     image: diazMartialArtsHome,
     liveUrl: 'https://www.diazmartialarts.com',
     repoUrl: 'https://github.com/codyjohnsontx/DiazMartialArts',
@@ -463,7 +461,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.62 0.18 240)',
     image: diazOnDemandLibrary,
     liveUrl: 'https://ondemand.diazmartialarts.com',
     repoUrl: 'https://github.com/codyjohnsontx/DiazOnDemand',
@@ -539,7 +536,6 @@ const allProducts = [
     featurePresentations: [
       {
         slug: 'video-first',
-        eyebrow: 'Design brief · Browse & watch',
         title: 'Video-first browse and watch',
         summary:
           'A subscription video product where three of sixty-seven lessons have a video that plays, so every screen was drawn twice: the populated target and the sparse version that ships first. Four decisions came out of the review, and the drawings are the proposal for the next build.',
@@ -625,7 +621,6 @@ const allProducts = [
     listed: false,
     status: 'active-build',
     year: '2024',
-    accent: 'oklch(0.72 0.15 150)',
     liveNote: 'Runs inside the shelter’s own ShelterManager account, so there is nothing public to open',
     repoUrl: 'https://github.com/codyjohnsontx/HSNBA',
     role: 'Software Engineer (Volunteer)',
@@ -705,7 +700,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.68 0.14 205)',
     image: attendCard,
     liveUrl: 'https://ctxconnect.vercel.app/login',
     repoUrl: 'https://github.com/codyjohnsontx/ctxconnect',
@@ -907,7 +901,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.62 0.18 30)',
     image: trackTunerHomepage,
     liveUrl: 'https://trackday-tuner.vercel.app/demo',
     repoUrl: 'https://github.com/codyjohnsontx/trackday_tuner',
@@ -975,7 +968,6 @@ const allProducts = [
     featurePresentations: [
       {
         slug: 'session-compare',
-        eyebrow: 'Shipped feature · product brief',
         title: 'Session Compare',
         summary:
           'Shipped Session Comparison v1 for Trackday Tuner: a Pro workflow where users choose a same-vehicle baseline and compare setup changes, conditions, lap-summary metrics, and context warnings without treating the result as proof of causation.',
@@ -1174,7 +1166,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.58 0.19 265)',
     image: systemscapeContainers,
     liveUrl: 'https://systemscape-ochre.vercel.app',
     repoUrl: 'https://github.com/codyjohnsontx/systemscape',
@@ -1345,7 +1336,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.68 0.16 300)',
     image: dragonglassVaultAnswer,
     repoUrl: 'https://github.com/codyjohnsontx/dragonglass',
     role: 'Full-stack product builder',
@@ -1498,7 +1488,7 @@ const allProducts = [
       },
     ],
   },
-  /* A forecasting study rather than a shipping app, so the `03` section is
+  /* A forecasting study rather than a shipping app, so the scope section is
      renamed to its findings. Every number below is copied from the study's own
      README and docs/results.md, which the repository regenerates from results/
      and tests against them; the profit figures come from simulated shops and
@@ -1509,7 +1499,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.7 0.14 185)',
     image: partsForecastSummary,
     liveUrl: 'https://parts-forecast.vercel.app',
     repoUrl: 'https://github.com/codyjohnsontx/parts-forecast',
@@ -1640,7 +1629,7 @@ const allProducts = [
       },
     ],
   },
-  /* A frozen forecasting study on public records, so the `03` section is
+  /* A frozen forecasting study on public records, so the scope section is
      renamed to its findings. Every number is copied from the repository's
      README, docs/forecast.md and docs/model-card.md, which it regenerates from
      results/results.json and tests against to the digit. */
@@ -1650,7 +1639,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.72 0.14 95)',
     image: shelterFlowOverview,
     liveUrl: 'https://shelter-flow.vercel.app',
     repoUrl: 'https://github.com/codyjohnsontx/shelter-flow',
@@ -1785,7 +1773,6 @@ const allProducts = [
     listed: false,
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.6 0.21 15)',
     liveNote: 'A static results dashboard built from committed eval runs',
     repoUrl: 'https://github.com/codyjohnsontx/redline',
     role: 'Engineer',
@@ -1896,7 +1883,6 @@ const allProducts = [
     featured: false,
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.66 0.16 265)',
     role: 'Product Manager / Developer',
     stack: [
       'Next.js',
@@ -1979,7 +1965,6 @@ const allProducts = [
     featured: false,
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.6 0.17 300)',
     image: oncopathHomeHero,
     liveUrl: 'https://onco-path.vercel.app',
     repoUrl: 'https://github.com/codyjohnsontx/ocnoPath',
@@ -2069,7 +2054,6 @@ const allProducts = [
     featured: false,
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.66 0.16 170)',
     image: rideSense,
     role: 'Product Manager / Developer',
     stack: [
@@ -2235,7 +2219,6 @@ const allProducts = [
     tier: 'flagship',
     featured: false,
     status: 'active-build',
-    accent: 'oklch(0.64 0.15 110)',
     image: wattsmithBuilderDashboard,
     role: 'Product Manager / Developer',
     stack: [
@@ -2398,7 +2381,6 @@ const allProducts = [
     featured: false,
     status: 'active-build',
     year: '2026',
-    accent: 'oklch(0.7 0.15 235)',
     image: windCastHero,
     role: 'Product Manager / Developer',
     stack: [
@@ -2492,7 +2474,6 @@ const allProducts = [
     tier: 'flagship',
     status: 'active-build',
     year: '2025',
-    accent: 'oklch(0.7 0.16 140)',
     role: 'Product Manager / Developer',
     stack: ['.NET', 'WPF', 'iRacing SDK'],
     oneLiner:
@@ -2541,7 +2522,6 @@ const allProducts = [
     archived: true,
     status: 'prototype',
     year: '2025',
-    accent: 'oklch(0.7 0.16 60)',
     role: 'Product Manager / Developer',
     stack: ['React', 'Node.js'],
     oneLiner:
@@ -2588,7 +2568,6 @@ const allProducts = [
     archived: true,
     status: 'prototype',
     year: '2025',
-    accent: 'oklch(0.7 0.16 320)',
     role: 'Product Manager / Developer',
     stack: ['Product concept', 'Comment UX', 'Saved reactions workflow'],
     oneLiner:

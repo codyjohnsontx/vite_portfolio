@@ -155,7 +155,6 @@ export const TILE_STATES = [
 export const WIREFRAME_GROUPS = [
   {
     id: 'library',
-    eyebrow: '02 · browse',
     title: 'Library — rows expand in place',
     note:
       'Course rows open in place, so a member can look inside a course without losing the list. The left pane is the target. The right pane is what ships: one discipline part-filmed, one in production, one with nothing in it at all. Two things were redrawn for it rather than left to degrade. An empty library needs three different shapes — planned in this program, filming now, and not started — because rendering all three as the same paragraph of grey text is what makes an early catalogue read as broken instead of early. And &ldquo;Continue watching&rdquo; is the wrong section at three videos, so it becomes &ldquo;Available now&rdquo;, shown unconditionally, and reverts once there is enough to continue.',
@@ -402,7 +401,6 @@ export const WIREFRAME_GROUPS = [
   },
   {
     id: 'watch',
-    eyebrow: '03 · watch',
     title: 'Watch — the rail carries the course',
     note:
       'The lesson rail puts the rest of the course beside the player, which is the format the owner asked for. In the sparse pane the member has opened a lesson that was never filmed: the player says so instead of failing, and its primary action points at the one lesson in that course that does play. With three playable videos, the most useful thing any dead end can do is name a live one.',
@@ -578,7 +576,6 @@ export const WIREFRAME_GROUPS = [
   },
   {
     id: 'locked',
-    eyebrow: '03b · the paywall',
     title: 'The same lesson, seen by a free member',
     note:
       'A paid lesson keeps its title, its course, and its runtime; only the video is withheld. Whether the blurred frame behind the lock is served to a signed-out visitor at all is the one question this work deliberately left open.',
@@ -643,7 +640,6 @@ export const WIREFRAME_GROUPS = [
   },
   {
     id: 'phone',
-    eyebrow: '04 · phone',
     title: 'Both screens at 390px',
     note:
       'The rail becomes a list under the player and the library keeps expand-in-place. The sparse panes are the same decision at phone width: nothing is hidden to make the catalogue look fuller than it is.',

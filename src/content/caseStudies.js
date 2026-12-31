@@ -306,7 +306,7 @@ export const caseStudies = [
     deck: 'My app promised it would never lose a session without telling you. Four review rounds in, I realized I was patching that promise instead of keeping it.',
     featuredOutcome: 'A whole class of bug gone at once, and a retry that is safe by construction.',
     diagrams: {
-      eyebrow: 'The save, before and after',
+      heading: 'The save, before and after',
       path: '/case-studies/track-tuner-atomic-save/diagrams',
       label: 'View the drawing',
       blurb:
@@ -362,7 +362,7 @@ export const caseStudies = [
     },
     featuredOutcome: 'Every second review since has started clean.',
     diagrams: {
-      eyebrow: 'How it broke and how we fixed it',
+      heading: 'How it broke and how we fixed it',
       path: '/case-studies/firstmate-hook-prompt/diagrams',
       label: 'View the drawing',
       blurb: 'One launcher and three paths out of it, with the one-line fix marked as not taken.',

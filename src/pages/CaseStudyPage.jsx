@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
+import { useId } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowGlyph, Eyebrow } from '../components/Editorial';
+import { ArrowGlyph } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { getCaseStudyBySlug } from '../content/caseStudies';
 import { getRelatedForWriting } from '../content/writing';
@@ -8,24 +9,19 @@ import RelatedLinks from '../components/RelatedLinks';
 import Shot from '../components/Shot';
 import { usePageTitle } from '../hooks/usePageTitle';
 
-function CaseSection({ num, title, body }) {
+function CaseSection({ title, body }) {
+  const headingId = useId();
   return (
-    <Reveal as="section" className="section section--tight">
-      <div className="container case-section-grid">
-        <div>
-          <span className="numeral" style={{ fontSize: 'clamp(48px, 6vw, 84px)' }}>
-            {num}
-          </span>
-        </div>
-        <div>
-          <h2 className="h2" style={{ margin: '0 0 16px' }}>
+    <Reveal as="section" className="section section--tight" aria-labelledby={headingId}>
+      <div className="container">
+        <div className="case-section">
+          <h2 className="h2" id={headingId} style={{ margin: '0 0 16px' }}>
             {title}
           </h2>
           <p className="lead" style={{ margin: 0, maxWidth: '60ch', color: 'var(--ink)' }}>
             {body}
           </p>
         </div>
-        <div />
       </div>
     </Reveal>
   );
@@ -43,22 +39,18 @@ function withLinks(text) {
   );
 }
 
-function CaseListSection({ num, title, items }) {
+function CaseListSection({ title, items }) {
+  const headingId = useId();
   if (!items?.length) return null;
   return (
-    <Reveal as="section" className="section section--tight">
-      <div className="container case-section-grid">
-        <div>
-          <span className="numeral" style={{ fontSize: 'clamp(48px, 6vw, 84px)' }}>
-            {num}
-          </span>
-        </div>
-        <div>
-          <h2 className="h2" style={{ margin: '0 0 24px' }}>
+    <Reveal as="section" className="section section--tight" aria-labelledby={headingId}>
+      <div className="container">
+        <div className="case-section">
+          <h2 className="h2" id={headingId} style={{ margin: '0 0 24px' }}>
             {title}
           </h2>
           <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-            {items.map((it, i) => {
+            {items.map((it) => {
               /* An item is a sentence or two as a string, or `{ lead, body }`
                  for a decision long enough to need a line of its own to scan
                  by: the lead is a short plain sentence, not a label, and the
@@ -70,20 +62,11 @@ function CaseListSection({ num, title, items }) {
                   style={{
                     padding: structured ? '28px 0' : '18px 0',
                     borderTop: '1px solid var(--rule-2)',
-                    display: 'flex',
-                    gap: 20,
-                    alignItems: 'baseline',
                   }}
                 >
-                  <span
-                    className="mono small"
-                    style={{ color: 'var(--ink-3)', minWidth: 32 }}
-                  >
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
                   {structured ? (
                     <div className="case-item">
-                      <h3 className="case-item__lead">{it.lead}</h3>
+                      <h3 className="subhead case-item__lead">{it.lead}</h3>
                       {it.body.map((paragraph) => (
                         <p key={paragraph} className="case-item__body body">
                           {withLinks(paragraph)}
@@ -103,7 +86,6 @@ function CaseListSection({ num, title, items }) {
             })}
           </ul>
         </div>
-        <div />
       </div>
     </Reveal>
   );
@@ -132,7 +114,7 @@ function CaseFigure({ figure }) {
   const portrait = ratios.every((r) => r < 1);
 
   return (
-    <Reveal as="section" className="section--tight">
+    <Reveal className="section--tight">
       <div className="container">
         <figure
           className={portrait ? 'case-figure case-figure--portrait' : 'case-figure'}
@@ -150,7 +132,7 @@ function CaseFigure({ figure }) {
                   eager={figure.after === 'hero'}
                 />
                 {shot.label ? (
-                  <span className="case-figure__label mono small">{shot.label}</span>
+                  <span className="case-figure__label small">{shot.label}</span>
                 ) : null}
               </div>
             ))}
@@ -167,7 +149,7 @@ const statStyle = { borderTop: '1px solid var(--rule)', paddingTop: 20 };
 function CaseStat({ label, value, delay }) {
   return (
     <Reveal delay={delay} style={statStyle}>
-      <Eyebrow>{label}</Eyebrow>
+      <h2 className="subhead">{label}</h2>
       <p className="body" style={{ margin: '8px 0 0', color: 'var(--ink)' }}>
         {value}
       </p>
@@ -175,8 +157,8 @@ function CaseStat({ label, value, delay }) {
   );
 }
 
-/* Everything between the title and the numbered sections. Each block is drawn
-   only from fields the entry carries, so a study can open straight onto `01`.
+/* Everything between the title and the sections. Each block is drawn only
+   from fields the entry carries, so a study can open straight onto Context.
    The stats row is a three-up and needs all three values: an entry can keep
    `role` and `featuredOutcome` for its home page tile and still skip the row by
    leaving `team` out. */
@@ -188,7 +170,7 @@ function CaseSummary({ study: c }) {
   if (!hasSummary && !c.diagrams) return null;
 
   return (
-    <Reveal as="section" className={hasSummary ? 'section' : 'section section--tight'}>
+    <Reveal className={hasSummary ? 'section' : 'section section--tight'}>
       <div className="container">
         {hasStats ? (
           <div className="case-stats">
@@ -202,7 +184,7 @@ function CaseSummary({ study: c }) {
           <div className="case-grid-2">
             {c.challenge ? (
               <Reveal delay={80}>
-                <Eyebrow>Challenge</Eyebrow>
+                <h2 className="subhead">Challenge</h2>
                 <p className="lead drop-cap" style={{ marginTop: 16, color: 'var(--ink)' }}>
                   {c.challenge}
                 </p>
@@ -210,23 +192,19 @@ function CaseSummary({ study: c }) {
             ) : null}
             {hasHighlights ? (
               <Reveal delay={180}>
-                <Eyebrow>Impact highlights</Eyebrow>
+                <h2 className="subhead">Impact highlights</h2>
                 <ul style={{ marginTop: 16, padding: 0, listStyle: 'none' }}>
-                  {c.impactHighlights.map((h, i) => (
+                  {c.impactHighlights.map((h) => (
                     <li
                       key={h}
+                      className="body"
                       style={{
                         padding: '14px 0',
                         borderTop: '1px solid var(--rule-2)',
-                        display: 'flex',
-                        gap: 16,
-                        alignItems: 'baseline',
+                        color: 'var(--ink)',
                       }}
                     >
-                      <span className="mono small" style={{ color: 'var(--ink-3)' }}>
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span className="body" style={{ color: 'var(--ink)' }}>{h}</span>
+                      {h}
                     </li>
                   ))}
                 </ul>
@@ -252,7 +230,7 @@ function CaseSummary({ study: c }) {
             }}
           >
             <div style={{ maxWidth: '60ch' }}>
-              <Eyebrow>{c.diagrams.eyebrow ?? 'System design'}</Eyebrow>
+              <h2 className="subhead">{c.diagrams.heading ?? 'System design'}</h2>
               <p className="body" style={{ margin: '8px 0 0', color: 'var(--ink)' }}>
                 {c.diagrams.blurb}
               </p>
@@ -281,7 +259,7 @@ CaseSummary.propTypes = {
     challenge: PropTypes.string,
     impactHighlights: PropTypes.arrayOf(PropTypes.string),
     diagrams: PropTypes.shape({
-      eyebrow: PropTypes.string,
+      heading: PropTypes.string,
       path: PropTypes.string.isRequired,
       label: PropTypes.string.isRequired,
       blurb: PropTypes.string.isRequired,
@@ -306,13 +284,11 @@ CaseFigure.propTypes = {
 };
 
 CaseSection.propTypes = {
-  num: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,
   body: PropTypes.string.isRequired,
 };
 
 CaseListSection.propTypes = {
-  num: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,
   items: PropTypes.arrayOf(
     PropTypes.oneOfType([
@@ -345,7 +321,7 @@ export default function CaseStudyPage() {
 
   return (
     <div className="fade-in">
-      <Reveal as="section" className="page-hero" duration={900}>
+      <Reveal as="section" className="page-hero" duration={900} aria-labelledby="case-title">
         <div className="container">
           <div className="crumbs">
             <Link to="/">Index</Link>
@@ -356,6 +332,7 @@ export default function CaseStudyPage() {
           </div>
           <h1
             className="display"
+            id="case-title"
             style={{ margin: '24px 0 0', fontSize: 'clamp(40px, 5.6vw, 84px)' }}
           >
             {c.title}
@@ -372,22 +349,22 @@ export default function CaseStudyPage() {
 
       <CaseSummary study={c} />
 
-      <CaseSection num="01" title="Context" body={s.context} />
-      <CaseSection num="02" title="The problem" body={s.problem} />
-      <CaseSection num="03" title="The goal" body={s.goal} />
+      <CaseSection title="Context" body={s.context} />
+      <CaseSection title="The problem" body={s.problem} />
+      <CaseSection title="The goal" body={s.goal} />
       {figuresAfter('goal')}
 
-      <CaseListSection num="04" title="Decisions" items={s.decisions} />
+      <CaseListSection title="Decisions" items={s.decisions} />
       {figuresAfter('decisions')}
-      <CaseListSection num="05" title="Tradeoffs" items={s.tradeoffs} />
-      <CaseListSection num="06" title="Execution" items={s.execution} />
-      <CaseListSection num="07" title="Outcomes" items={s.outcomes} />
-      <CaseListSection num="08" title="Lessons" items={s.lessons} />
+      <CaseListSection title="Tradeoffs" items={s.tradeoffs} />
+      <CaseListSection title="Execution" items={s.execution} />
+      <CaseListSection title="Outcomes" items={s.outcomes} />
+      <CaseListSection title="Lessons" items={s.lessons} />
 
       {related.length ? (
-        <Reveal as="section" className="section section--tight">
+        <Reveal as="section" className="section section--tight" aria-labelledby="related-title">
           <div className="container">
-            <h2 className="h2" style={{ margin: '0 0 32px' }}>
+            <h2 className="h2" id="related-title" style={{ margin: '0 0 32px' }}>
               {relatedHeading}
             </h2>
             <RelatedLinks items={related} />
@@ -395,7 +372,7 @@ export default function CaseStudyPage() {
         </Reveal>
       ) : null}
 
-      <Reveal as="section" className="section section--tight">
+      <Reveal className="section section--tight">
         <Reveal
           className="container"
           style={{

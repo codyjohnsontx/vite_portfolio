@@ -12,7 +12,7 @@ and in `index.html`; see "Site positioning lives in several places" below. A few
 that are easy to get wrong:
 
 - There is no separate changelog module. Each product's `updates` array in
-  `src/content/projects.js` is the update feed, rendered by the `04 Updates` section of
+  `src/content/projects.js` is the update feed, rendered by the `Updates` section of
   `src/pages/ProductDetailPage.jsx`. Newest entry first, and for the Trackday Tuner, Oasis
   Race Control, Attend, draftSpace, Diaz on Demand, Dealership Parts Demand Forecasting,
   Shelter Flow, Redline, and Systemscape feeds `src/App.test.jsx` pins the newest entry's
@@ -22,7 +22,7 @@ that are easy to get wrong:
   `src/App.test.jsx` asserts its heading, body, and link targets. Changing that
   copy means updating that test in the same commit.
 - `ProductDetailPage.jsx` splits `nextStep` on the first period and renders that sentence
-  as the `05 What's next` headline, then repeats the whole field below it. So the first
+  as the `What's next` headline, then repeats the whole field below it. So the first
   sentence has to stand alone as a headline, and `nextStep` cannot open with a decimal.
 - `src/App.test.jsx` also asserts the retired CTX Chat name never renders on the Attend
   page, so copy about the rename has to describe it without quoting the old name.
@@ -35,12 +35,11 @@ that are easy to get wrong:
   in the same commit. Never give a row a fallback equal to its own label - that is how the box
   shipped a stuttering `Product bet Product bet`, hidden by the two products that write a heading.
   Unlike the `nextStep` split above, `firstSentence` survives decimals and `.mrc` / `.erg`.
-  Deriving is the box's rule alone: the `03` / `05` headings and the `06` shipped intro are
-  omitted when absent, never defaulted (one once printed Trackday Tuner's headlines and a
+  Deriving is the box's rule alone: the bet and metrics headlines and the shipped intro are
+  never defaulted to another product's words (one once printed Trackday Tuner's headlines and a
   "fourteen pull requests" claim onto Attend), and `App.test.jsx` pins those three present and
-  absent on every product. `Eyebrow` takes an `as` prop so those two sections render it as `h2`
-  exactly when the authored headline is absent, one level-2 heading each and never two; the
-  `.eyebrow` comment in `src/styles/legacy.css` says why the promoted tag needs its line box back.
+  absent on every product. Where the authored headline is absent, those two sections carry their
+  own name (`Product bet`, `Metrics`) as the `h2`, one level-2 heading each and never two.
 
 For the per-product record shape, which fields exist and which are optional, read
 `src/content/projects.js` alongside the `ProductTile` propTypes in
@@ -78,16 +77,16 @@ each carrying a `kind` derived from which array it came from rather than hand-wr
 record. Order is by hand and deliberately not by date - case studies have no date (`timeframe` is
 free text like "Architecture decision"), so a date-ordered list would either invent one or sort the
 strongest work to the bottom. The merged list keeps each source array's own order, case studies
-first and then the notes, and the index numbers rows by position across the whole list, so array
+first and then the notes, and the index draws its rows in that order, so array
 order in both source files is content. Within `caseStudies.js` that order is newest first, so a new
-case study goes at the top of that array; `src/App.test.jsx` pins that order plus the leading `01`
-numeral on the first row of `/notes`, so a new study changes that test in the same commit. The home
+case study goes at the top of that array; `src/App.test.jsx` pins that order, so a new study
+changes that test in the same commit. The home
 page draws the studies in its own order, `HOME_ORDER` in `caseStudies.js`: the first is the wide
 tile, a study missing from the list is appended unless its record carries `home: false`
 (`moonfin-offline-progress` does, so it is on `/notes` and at its own URL only), and the same test
 pins that order too.
 
-Two things not to undo. The `Case study` / `Note` tag on each row and the pinning of case studies
+Two things not to undo. The `Case study` / `Note` word that opens the line under each row's title and the pinning of case studies
 above the notes are the only signals separating a tenancy decision from a short essay, because both
 kinds render through the identical `case-row` markup. And `/case-studies` and `/blog` are redirects
 to `/notes`, while every item URL beneath them (`/case-studies/:slug`, `/blog/:slug`,
@@ -96,7 +95,7 @@ prefix.
 
 `subjects` on a case study or a blog post is the link between writing and the work it came out of:
 product slugs from `projects.js` or engagement slugs from `engagements.js`, read in both directions
-by `getWritingForSubject` and `getSubjectsForWriting`. It is what puts the `06 Decisions & writing`
+by `getWritingForSubject` and `getSubjectsForWriting`. It is what puts the `Decisions & writing`
 block on a product page and the `Related` block on a case study or note. Adding a piece of writing
 without `subjects` silently orphans it from the work it came out of.
 The deliberate exceptions are `firstmate-hook-prompt` and `moonfin-offline-progress`, open-source
@@ -124,7 +123,7 @@ other way round: `CaseListSection` declares `items` optional, so an entry that s
 a string, or `{ lead, body: [paragraphs] }` when it is long enough to need a line to scan by:
 the lead renders as an `h3` in the text face, a plain sentence and never a label, and the
 body as short paragraphs under it (`diaz-martial-arts-design`'s decisions are the example).
-The optional `diagrams` field (`{ path, label, blurb }`, plus an optional `eyebrow` that
+The optional `diagrams` field (`{ path, label, blurb }`, plus an optional `heading` that
 defaults to `System design`) is what draws the diagrams block on the detail page; entries
 without it render exactly as before. The optional `figures` array puts screenshots in the
 page: each `{ after, caption, shots }` renders a full-width figure after the block `after`
@@ -134,11 +133,11 @@ with `source` a `?shot` import, so a content module imports its images the way
 and a 390 phone come out the same height; a `label` is for a bare value only (a width, a
 route, Before or After, a date), never a kicker. Two studies carry them. `diaz-martial-arts-design`'s two
 "before" shots were built from the parent commits named in its comment, and
-`src/App.test.jsx` pins its labels in order and pins that no `.eyebrow` renders on it.
+`src/App.test.jsx` pins its labels in order and pins that nothing follows its title in the hero.
 `moonfin-offline-progress` carries one Before and After pair, pinned the same way. Neither
 the case study page nor the note page draws a label over its Related heading either,
 because the owner treats those labels as clutter, and `src/App.test.jsx` pins that on both.
-Everything between the title and `01` is drawn field by field: the `tagline` line, the
+Everything between the title and the first section is drawn field by field: the `tagline` line, the
 Role / Team / Outcome row (only when all three values exist), `challenge`, and
 `impactHighlights`. `firstmate-hook-prompt`, `track-tuner-atomic-save`,
 `diaz-martial-arts-design` and `moonfin-offline-progress` omit them, the first on the owner's review of the rendered page
@@ -223,7 +222,7 @@ for the lift to work, and stay true:
   open.
 - `.dvf-canvas` goes on the frame wrappers, never on the page root. The artifact's token block
   redefines `--bg` and `--text`, which the portfolio also owns, so the shadowing has to stay inside
-  artifact-only subtrees. `.body`, `.mono` and `.shell` are class names both sides use; the resets
+  artifact-only subtrees. `.body` and `.shell` are class names both sides use; the resets
   under the `PRODUCT SURFACE` rule are why the drawing survives the site's globals.
 - Each frame is drawn at the width it was reviewed at, 1280px or 390px, and scaled to fit by
   `ScaledFrame` rather than reflowed. Its `ResizeObserver` watches the fixed-width inner element
@@ -242,8 +241,7 @@ for the lift to work, and stay true:
 The home page renders the positioning and experience from `src/content/experience.js`
 (company, role, dates, `summary` only, never `evidence`), the hardcoded
 `HERO_LINES` in `src/pages/HomePage.jsx`, the tile copy in `src/content/wall.js`
-(shared with `/products`), the positioning line in `src/components/Preloader.jsx`, and
-`profile.heroSupport`. The titles and descriptions
+(shared with `/products`), and `profile.heroSupport`. The titles and descriptions
 in `index.html` carry it too. In `src/content/profile.js`, only `heroSupport` and
 `contactLinks` have a consumer.
 

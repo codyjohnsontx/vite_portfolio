@@ -72,10 +72,7 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 0 44px 18px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--otd-ink-2);
 }
 
@@ -167,14 +164,17 @@
   box-shadow: 3px 4px 0 rgba(43, 43, 43, 0.08);
 }
 
-.otd-door__label,
+.otd-door__label {
+  margin: 0;
+  font: 700 15px/1.2 Arial, Helvetica, sans-serif;
+  color: var(--otd-ink-2);
+}
+
 .otd-notes__label,
 .otd-ledger__label,
 .otd-col__label,
 .otd-card__kicker {
-  font: 700 11px/1 Arial, Helvetica, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 700 13px/1.25 Arial, Helvetica, sans-serif;
   color: var(--otd-ink-2);
 }
 
@@ -298,7 +298,7 @@
 }
 
 .otd-col__label {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .otd-col__foot {
@@ -541,9 +541,6 @@
 }
 
 .otd-note {
-  display: flex;
-  gap: 11px;
-  align-items: flex-start;
   background: var(--otd-note);
   border: 1.5px solid var(--otd-rule);
   border-radius: 8px;
@@ -558,20 +555,6 @@
 
 .otd-note--teal {
   border-left: 4px solid var(--otd-teal-line);
-}
-
-.otd-note__mark {
-  flex: none;
-  font: 700 12px/1 'JetBrains Mono', ui-monospace, monospace;
-  padding-top: 3px;
-}
-
-.otd-note--amber .otd-note__mark {
-  color: var(--otd-amber);
-}
-
-.otd-note--teal .otd-note__mark {
-  color: var(--otd-teal);
 }
 
 .otd-note__title {
@@ -686,8 +669,7 @@
   .otd-backbar {
     padding-left: 18px;
     padding-right: 18px;
-    font-size: 10px;
-    letter-spacing: 0.12em;
+    font-size: 13px;
   }
 
   .otd-header {

@@ -52,7 +52,7 @@ export default function OasisTenancyDiagramsPage() {
           </div>
 
           <div className="otd-door">
-            <p className="otd-door__label">The argument that decided it</p>
+            <h2 className="otd-door__label">The argument that decided it</h2>
             <div className="otd-door__row">
               <div className="otd-door__leg otd-door__leg--open">
                 <p className="otd-door__way">Shared &rarr; separate, later</p>

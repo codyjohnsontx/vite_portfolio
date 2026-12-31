@@ -30,13 +30,10 @@ const tableRow = (name, cols, flag) => `
     <span class="otd-table__cols">${cols}</span>
   </div>`;
 
-const note = (tone, mark, title, body) => `
+const note = (tone, title, body) => `
   <div class="otd-note otd-note--${tone}">
-    <span class="otd-note__mark">${mark}</span>
-    <div>
-      <p class="otd-note__title">${title}</p>
-      <p class="otd-note__body">${body}</p>
-    </div>
+    <p class="otd-note__title">${title}</p>
+    <p class="otd-note__body">${body}</p>
   </div>`;
 
 const appCard = (foot) => `
@@ -79,11 +76,11 @@ const ledger = (label, items) => `
 /* ---------- 1. Today ---------- */
 
 export const STATE_TODAY_HTML = `
-  <section class="otd-state">
+  <section class="otd-state" aria-labelledby="otd-state-today">
     <div class="otd-thesis">
       <span class="otd-thesis__mark">1</span>
       <div>
-        <h2 class="otd-thesis__title">Today &middot; one venue</h2>
+        <h2 class="otd-thesis__title" id="otd-state-today">Today &middot; one venue</h2>
         <p class="otd-thesis__body">One shop, twenty-odd iRacing machines, one
           application, one database. It was built this way because there was one
           venue, and every assumption below was the right call when it was made.</p>
@@ -126,7 +123,6 @@ export const STATE_TODAY_HTML = `
       <div class="otd-notes__row">
         ${note(
           'amber',
-          '01',
           'One open round in the whole table',
           `A unique index on <span class="otd-code">league_rounds</span> permits
            exactly one open round across the entire table. That is what makes
@@ -136,7 +132,6 @@ export const STATE_TODAY_HTML = `
         )}
         ${note(
           'amber',
-          '02',
           'Every venue is in Chicago',
           `The function that decides what <em>today</em> means has the timezone
            hardcoded, with a comment saying single-venue product, so a constant is
@@ -146,7 +141,6 @@ export const STATE_TODAY_HTML = `
         )}
         ${note(
           'amber',
-          '03',
           'Rig numbers and driver names are globally unique',
           `Every venue has a Rig 01. Plenty of venues have a Mike.`,
         )}
@@ -158,11 +152,11 @@ export const STATE_TODAY_HTML = `
 /* ---------- 2. Shared database with a venue column ---------- */
 
 export const STATE_SHARED_HTML = `
-  <section class="otd-state">
+  <section class="otd-state" aria-labelledby="otd-state-shared">
     <div class="otd-thesis">
       <span class="otd-thesis__mark otd-thesis__mark--teal">2</span>
       <div>
-        <h2 class="otd-thesis__title">One shared database, with a venue column</h2>
+        <h2 class="otd-thesis__title" id="otd-state-shared">One shared database, with a venue column</h2>
         <p class="otd-thesis__body">Every venue keeps its own rigs and its own
           board. The venue dimension goes through the whole schema instead of
           through the infrastructure. The network leaderboard is the query that
@@ -234,14 +228,12 @@ export const STATE_SHARED_HTML = `
       <div class="otd-notes__row">
         ${note(
           'teal',
-          '01',
           'One open round per venue',
           `The unique index gets scoped to the venue. Dallas opening their Wednesday
            round no longer collides with Austin&rsquo;s.`,
         )}
         ${note(
           'teal',
-          '02',
           'Timezone becomes a column',
           `<span class="otd-code">venues.timezone</span>, read by the function that
            decides what <em>today</em> means. A column and a config value,
@@ -249,7 +241,6 @@ export const STATE_SHARED_HTML = `
         )}
         ${note(
           'teal',
-          '03',
           'Uniqueness scoped to the venue',
           `Rig numbers and driver display names become unique within a venue instead
            of globally. Every venue gets its Rig 01, and Dallas Mike and Phoenix Mike
@@ -271,11 +262,11 @@ export const STATE_SHARED_HTML = `
 /* ---------- 3. A database per franchise ---------- */
 
 export const STATE_SPLIT_HTML = `
-  <section class="otd-state">
+  <section class="otd-state" aria-labelledby="otd-state-split">
     <div class="otd-thesis">
       <span class="otd-thesis__mark otd-thesis__mark--amber">3</span>
       <div>
-        <h2 class="otd-thesis__title">A database per franchise</h2>
+        <h2 class="otd-thesis__title" id="otd-state-split">A database per franchise</h2>
         <p class="otd-thesis__body">Worth taking seriously, because it is not a bad
           answer. Isolation stops being a promise and becomes physical, a bug cannot
           cross a connection boundary because there is no connection to cross, and a
@@ -349,7 +340,6 @@ export const STATE_SPLIT_HTML = `
       <div class="otd-notes__row">
         ${note(
           'teal',
-          '01',
           'All three go away on their own',
           `One open round per database is already one open round per venue. The
            hardcoded timezone is correct again per deployment. Rig 01 and Mike are
@@ -358,7 +348,6 @@ export const STATE_SPLIT_HTML = `
         )}
         ${note(
           'amber',
-          '02',
           'And the schema work does not disappear',
           `Migrations now run N times with partial failure semantics, and the build
            gate that fails a deploy when the database is behind has to be
@@ -367,7 +356,6 @@ export const STATE_SPLIT_HTML = `
         )}
         ${note(
           'amber',
-          '03',
           'N independent driver namespaces',
           `Each database has its own drivers table, and nothing links them. This is
            the part that does not come back.`,

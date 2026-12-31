@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowGlyph, Eyebrow, StackRow } from '../components/Editorial';
+import { ArrowGlyph, StackRow } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { getProductAnalysisBySlug } from '../content/productAnalyses';
 import { getProductBySlug } from '../content/projects';
@@ -9,13 +9,13 @@ import { getProductResearchBySlug } from '../content/productResearch';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const BASE_SECTIONS = [
-  { id: 'overview', label: '01 Overview' },
-  { id: 'workflow', label: '02 Workflow' },
-  { id: 'bet', label: '03 Product bet' },
-  { id: 'scope', label: '04 MVP scope' },
-  { id: 'metrics', label: '05 Metrics' },
-  { id: 'shipped', label: '06 Shipped' },
-  { id: 'learnings', label: '07 Learnings' },
+  { id: 'overview', label: 'Overview' },
+  { id: 'workflow', label: 'Workflow' },
+  { id: 'bet', label: 'Product bet' },
+  { id: 'scope', label: 'MVP scope' },
+  { id: 'metrics', label: 'Metrics' },
+  { id: 'shipped', label: 'Shipped' },
+  { id: 'learnings', label: 'Learnings' },
 ];
 
 function getSections(hasRoadmap) {
@@ -23,8 +23,8 @@ function getSections(hasRoadmap) {
 
   return [
     ...BASE_SECTIONS.slice(0, 6),
-    { id: 'roadmap', label: '07 Roadmap' },
-    { id: 'learnings', label: '08 Learnings' },
+    { id: 'roadmap', label: 'Roadmap' },
+    BASE_SECTIONS[6],
   ];
 }
 
@@ -44,14 +44,9 @@ function AnalysisList({ items, className = '' }) {
 
   return (
     <ul className={`analysis-list ${className}`.trim()}>
-      {items.map((item, index) => (
-        <li key={item}>
-          <span className="mono small" style={{ color: 'var(--ink-3)', minWidth: 36 }}>
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <span className="body" style={{ color: 'var(--ink)' }}>
-            {item}
-          </span>
+      {items.map((item) => (
+        <li key={item} className="body" style={{ color: 'var(--ink)' }}>
+          {item}
         </li>
       ))}
     </ul>
@@ -97,7 +92,7 @@ export default function ProductAnalysisPage() {
 
   return (
     <div className="fade-in">
-      <Reveal as="section" className="page-hero" duration={900}>
+      <Reveal as="section" className="page-hero" duration={900} aria-labelledby="analysis-title">
         <div className="container">
           <div className="crumbs">
             <Link to="/">Index</Link>
@@ -110,6 +105,7 @@ export default function ProductAnalysisPage() {
           </div>
           <h1
             className="display"
+            id="analysis-title"
             style={{ margin: 0, fontSize: 'clamp(44px, 6vw, 92px)' }}
           >
             {analysis.title}
@@ -119,14 +115,14 @@ export default function ProductAnalysisPage() {
           </p>
           <div className="analysis-hero">
             <Reveal delay={80}>
-              <Eyebrow>Summary</Eyebrow>
+              <h2 className="subhead">Summary</h2>
               <p className="body" style={{ marginTop: 12, maxWidth: '64ch', color: 'var(--ink)' }}>
                 {analysis.summary}
               </p>
             </Reveal>
             <Reveal className="analysis-hero__meta" delay={180}>
               <div>
-                <Eyebrow>Why this matters</Eyebrow>
+                <h2 className="subhead">Why this matters</h2>
                 {/* The optional headings are hand-written for this job, so they
                     win when they exist; the fallback is substance drawn from
                     fields every analysis carries. The old shape fell back to a
@@ -155,13 +151,13 @@ export default function ProductAnalysisPage() {
                 </div>
               </div>
               <div>
-                <Eyebrow>Build</Eyebrow>
+                <h2 className="subhead">Build</h2>
                 <p className="body" style={{ margin: '8px 0 0', color: 'var(--ink)' }}>
                   {product.oneLiner}
                 </p>
               </div>
               <div>
-                <Eyebrow>Stack</Eyebrow>
+                <h2 className="subhead">Stack</h2>
                 <div style={{ marginTop: 12 }}>
                   <StackRow items={product.stack} />
                 </div>
@@ -179,7 +175,7 @@ export default function ProductAnalysisPage() {
         </div>
       </Reveal>
 
-      <section className="section section--tight">
+      <div className="section section--tight">
         <div className="container pd-layout">
           <aside className="sidenav">
             {sections.map((section) => (
@@ -197,8 +193,7 @@ export default function ProductAnalysisPage() {
 
           <div style={{ minWidth: 0 }}>
             <Reveal id="overview" style={{ marginBottom: 88 }}>
-              <Eyebrow>01 · Overview</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 20px' }}>
+              <h2 className="h2" style={{ margin: '0 0 20px' }}>
                 The problem worth solving
               </h2>
               <p className="lead" style={{ margin: 0, color: 'var(--ink)' }}>
@@ -206,69 +201,63 @@ export default function ProductAnalysisPage() {
               </p>
               <div className="analysis-user-grid">
                 <Reveal delay={0}>
-                  <Eyebrow>Primary user</Eyebrow>
+                  <h3 className="subhead">Primary user</h3>
                   <p className="body" style={{ marginTop: 10 }}>{analysis.users.primary}</p>
                 </Reveal>
                 <Reveal delay={90}>
-                  <Eyebrow>Secondary user</Eyebrow>
+                  <h3 className="subhead">Secondary user</h3>
                   <p className="body" style={{ marginTop: 10 }}>{analysis.users.secondary}</p>
                 </Reveal>
                 <Reveal delay={180}>
-                  <Eyebrow>{analysis.users.buyerLabel ?? 'Buyer'}</Eyebrow>
+                  <h3 className="subhead">{analysis.users.buyerLabel ?? 'Buyer'}</h3>
                   <p className="body" style={{ marginTop: 10 }}>{analysis.users.buyer}</p>
                 </Reveal>
               </div>
             </Reveal>
 
             <Reveal id="workflow" style={{ marginBottom: 88 }}>
-              <Eyebrow>02 · Workflow</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 24px' }}>
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 Current behavior and market gap
               </h2>
               <div className="analysis-dual-grid">
                 <Reveal delay={100}>
-                  <Eyebrow>Current workflow</Eyebrow>
+                  <h3 className="subhead">Current workflow</h3>
                   <AnalysisList items={analysis.currentWorkflow} />
                 </Reveal>
                 <Reveal delay={180}>
-                  <Eyebrow>Opportunity</Eyebrow>
+                  <h3 className="subhead">Opportunity</h3>
                   <AnalysisList items={analysis.opportunity} />
                 </Reveal>
               </div>
             </Reveal>
 
             <Reveal id="bet" style={{ marginBottom: 88 }}>
-              <Eyebrow as={analysis.betHeading ? 'span' : 'h2'}>03 · Product bet</Eyebrow>
-              {analysis.betHeading ? (
-                <h2 className="h2" style={{ margin: '12px 0 20px' }}>
-                  {analysis.betHeading}
-                </h2>
-              ) : null}
-              <p
-                className="lead"
-                style={{ margin: analysis.betHeading ? 0 : '12px 0 0', color: 'var(--ink)' }}
-              >
+              {/* A record that writes no headline keeps the section's own name as
+                  its heading, so the section never opens on a bare paragraph. */}
+              <h2 className="h2" style={{ margin: '0 0 20px' }}>
+                {analysis.betHeading ?? 'Product bet'}
+              </h2>
+              <p className="lead" style={{ margin: 0, color: 'var(--ink)' }}>
                 {analysis.productBet}
               </p>
             </Reveal>
 
             <Reveal id="scope" style={{ marginBottom: 88 }}>
-              <Eyebrow>04 · MVP scope</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 24px' }}>
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 What shipped and what stayed out
               </h2>
               <div className="analysis-dual-grid">
                 <Reveal delay={100}>
-                  <Eyebrow>Shipped in MVP</Eyebrow>
+                  <h3 className="subhead">Shipped in MVP</h3>
                   <AnalysisList items={analysis.mvp.shipped} />
                 </Reveal>
                 <Reveal delay={180}>
-                  <Eyebrow>Cut from MVP</Eyebrow>
+                  <h3 className="subhead">Cut from MVP</h3>
                   <AnalysisList items={analysis.mvp.cut} />
                 </Reveal>
               </div>
               <div style={{ marginTop: 40 }}>
-                <Eyebrow>Prioritization</Eyebrow>
+                <h3 className="subhead">Prioritization</h3>
                 <div className="priority-grid" role="list" aria-label={`${product.name} prioritization`}>
                   {analysis.priorities.map((item, index) => (
                     <Reveal
@@ -278,8 +267,10 @@ export default function ProductAnalysisPage() {
                       role="listitem"
                       delay={(index % 3) * 90}
                     >
-                      <p className="priority-card__kicker">{item.value} value · {item.effort} effort</p>
-                      <h3>{item.initiative}</h3>
+                      <h4>{item.initiative}</h4>
+                      <p className="priority-card__fact">
+                        {item.value} value · {item.effort} effort
+                      </p>
                       <p>{item.decision}</p>
                     </Reveal>
                   ))}
@@ -288,16 +279,10 @@ export default function ProductAnalysisPage() {
             </Reveal>
 
             <Reveal id="metrics" style={{ marginBottom: 88 }}>
-              <Eyebrow as={analysis.metricsHeading ? 'span' : 'h2'}>05 · Metrics</Eyebrow>
-              {analysis.metricsHeading ? (
-                <h2 className="h2" style={{ margin: '12px 0 24px' }}>
-                  {analysis.metricsHeading}
-                </h2>
-              ) : null}
-              <div
-                className="metric-grid"
-                style={analysis.metricsHeading ? undefined : { marginTop: 12 }}
-              >
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
+                {analysis.metricsHeading ?? 'Metrics'}
+              </h2>
+              <div className="metric-grid">
                 {analysis.successMetrics.map((metric, index) => (
                   <Reveal
                     as="article"
@@ -305,22 +290,22 @@ export default function ProductAnalysisPage() {
                     className="metric-card"
                     delay={(index % 3) * 90}
                   >
-                    <p className="metric-card__label">{metric.label}</p>
+                    <h3 className="subhead metric-card__label">{metric.label}</h3>
                     <p className="metric-card__body">{metric.detail}</p>
                   </Reveal>
                 ))}
               </div>
               <Reveal className="analysis-observability" delay={100}>
                 <Reveal delay={0}>
-                  <Eyebrow>Event plan</Eyebrow>
+                  <h3 className="subhead">Event plan</h3>
                   <AnalysisList items={analysis.analyticsPlan.events} className="analysis-list--dense" />
                 </Reveal>
                 <Reveal delay={90}>
-                  <Eyebrow>Core funnel</Eyebrow>
+                  <h3 className="subhead">Core funnel</h3>
                   <AnalysisList items={analysis.analyticsPlan.funnel} className="analysis-list--dense" />
                 </Reveal>
                 <Reveal delay={180}>
-                  <Eyebrow>Cohorts and dashboards</Eyebrow>
+                  <h3 className="subhead">Cohorts and dashboards</h3>
                   <AnalysisList
                     items={[
                       ...analysis.analyticsPlan.cohorts,
@@ -331,7 +316,9 @@ export default function ProductAnalysisPage() {
                 </Reveal>
               </Reveal>
               <div style={{ marginTop: 28 }}>
-                <Eyebrow>{analysis.analyticsPlan.observabilityLabel ?? 'AI observability'}</Eyebrow>
+                <h3 className="subhead">
+                  {analysis.analyticsPlan.observabilityLabel ?? 'AI observability'}
+                </h3>
                 <p className="body" style={{ marginTop: 10, maxWidth: '66ch' }}>
                   {analysis.analyticsPlan.observability}
                 </p>
@@ -339,10 +326,9 @@ export default function ProductAnalysisPage() {
             </Reveal>
 
             <Reveal id="shipped" style={{ marginBottom: 88 }}>
-              <Eyebrow>06 · What shipped</Eyebrow>
               <h2
                 className="h2"
-                style={{ margin: analysis.shippedIntro ? '12px 0 12px' : '12px 0 28px' }}
+                style={{ margin: analysis.shippedIntro ? '0 0 12px' : '0 0 28px' }}
               >
                 The milestones that changed the product
               </h2>
@@ -357,8 +343,7 @@ export default function ProductAnalysisPage() {
               {analysis.shippedHighlights.map((item, index) => (
                 <Reveal as="article" key={item.label} className="update" delay={(index % 4) * 80}>
                   <div className="update__body">
-                    <p className="update__meta">{item.label}</p>
-                    <h4>
+                    <h3>
                       {item.url ? (
                         <a href={item.url} target="_blank" rel="noreferrer">
                           {item.detail}
@@ -366,14 +351,14 @@ export default function ProductAnalysisPage() {
                       ) : (
                         item.detail
                       )}
-                    </h4>
+                    </h3>
+                    <p className="update__meta">{item.label}</p>
                   </div>
                 </Reveal>
               ))}
               {analysis.decisionStory ? (
                 <Reveal style={{ marginTop: 40 }}>
-                  <Eyebrow>Problem -&gt; decision -&gt; outcome</Eyebrow>
-                  <h3 className="h3" style={{ margin: '12px 0 20px' }}>
+                  <h3 className="h3" style={{ margin: '0 0 20px' }}>
                     {analysis.decisionStory.heading}
                   </h3>
                   <div className="analysis-dual-grid">
@@ -388,7 +373,7 @@ export default function ProductAnalysisPage() {
                         className="priority-card"
                         delay={index * 90}
                       >
-                        <p className="priority-card__kicker">{label}</p>
+                        <h4 className="subhead priority-card__name">{label}</h4>
                         <p>{body}</p>
                       </Reveal>
                     ))}
@@ -399,8 +384,7 @@ export default function ProductAnalysisPage() {
 
             {analysis.roadmap ? (
               <Reveal id="roadmap" style={{ marginBottom: 88 }}>
-                <Eyebrow>07 · Roadmap</Eyebrow>
-                <h2 className="h2" style={{ margin: '12px 0 16px' }}>
+                <h2 className="h2" style={{ margin: '0 0 16px' }}>
                   {analysis.roadmap.heading}
                 </h2>
                 <p
@@ -422,8 +406,8 @@ export default function ProductAnalysisPage() {
                       role="listitem"
                       delay={(index % 3) * 90}
                     >
-                      <p className="priority-card__kicker">{phase.horizon}</p>
                       <h3>{phase.label}</h3>
+                      <p className="priority-card__fact">{phase.horizon}</p>
                       <ul style={{ margin: '14px 0 0', paddingLeft: 18 }}>
                         {phase.items.map((item) => (
                           <li key={item} className="body" style={{ color: 'var(--ink-2)', marginTop: 8 }}>
@@ -440,10 +424,7 @@ export default function ProductAnalysisPage() {
                   aria-label={`${product.name} AI roadmap guardrails`}
                   style={{ marginTop: 32 }}
                 >
-                  {[
-                    { item: analysis.roadmap.aiPrep, kicker: 'Foundation' },
-                    { item: analysis.roadmap.laterAi, kicker: 'Later' },
-                  ].filter(({ item }) => Boolean(item)).map(({ item, kicker }, index) => (
+                  {[analysis.roadmap.aiPrep, analysis.roadmap.laterAi].filter(Boolean).map((item, index) => (
                     <Reveal
                       as="article"
                       key={item.label}
@@ -451,7 +432,6 @@ export default function ProductAnalysisPage() {
                       role="listitem"
                       delay={index * 90}
                     >
-                      <p className="priority-card__kicker">{kicker}</p>
                       <h3>{item.label}</h3>
                       <p>{item.detail}</p>
                       {item.items?.length ? (
@@ -474,13 +454,12 @@ export default function ProductAnalysisPage() {
             ) : null}
 
             <Reveal id="learnings">
-              <Eyebrow>{analysis.roadmap ? '08 · Learnings' : '07 · Learnings'}</Eyebrow>
-              <h2 className="h2" style={{ margin: '12px 0 24px' }}>
+              <h2 className="h2" style={{ margin: '0 0 24px' }}>
                 What changed my product view
               </h2>
               <AnalysisList items={analysis.learnings} />
               <div style={{ marginTop: 40 }}>
-                <Eyebrow>Next iteration</Eyebrow>
+                <h3 className="subhead">Next iteration</h3>
                 <AnalysisList items={analysis.nextIterations} />
               </div>
             </Reveal>
@@ -510,7 +489,7 @@ export default function ProductAnalysisPage() {
             </Reveal>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

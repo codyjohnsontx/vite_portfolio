@@ -70,8 +70,10 @@ export default function SessionComparePage() {
         </div>
 
         <header className="sc-hero">
-          <p className="sc-hero__eyebrow">Shipped feature · product brief</p>
           <h1 className="sc-hero__title">Session Compare</h1>
+          <p className="sc-hero__lead" style={{ marginBottom: 12 }}>
+            Shipped feature
+          </p>
           <p className="sc-hero__lead">
             Session Comparison v1 moves Trackday Tuner from setup logging toward a setup-learning
             workflow. Pro users can choose a baseline session from the same vehicle and compare
@@ -82,8 +84,7 @@ export default function SessionComparePage() {
           <p style={{ marginTop: 20 }}>
             <Link
               to={`/products/${product.slug}/session-compare/wireframes`}
-              className="sc-backbar"
-              style={{ margin: 0, color: '#c6f24e', display: 'inline-flex' }}
+              className="sc-hero__link"
             >
               View lo-fi wireframes →
             </Link>
@@ -93,17 +94,12 @@ export default function SessionComparePage() {
         <div className="sc-deck">
           {SESSION_COMPARE_SLIDES.map((slide) => (
             <article key={slide.screen} className="sc-slide">
-              <div className="sc-slide__caption">
-                <span>
-                  <strong>{slide.screen}</strong> · {slide.label}
-                </span>
-                <span>1920 × 1080</span>
-              </div>
+              <h2 className="sc-slide__caption">{slide.label}</h2>
               <ScaledSlide html={slide.html} />
               {slide.notes ? (
                 <div className="sc-slide__notes">
-                  <span className="sc-slide__notes-label">Speaker notes</span>
-                  {slide.notes}
+                  <h3 className="sc-slide__notes-label">Speaker notes</h3>
+                  <p>{slide.notes}</p>
                 </div>
               ) : null}
             </article>

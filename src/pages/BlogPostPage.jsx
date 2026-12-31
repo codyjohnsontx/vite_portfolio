@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowGlyph, Eyebrow } from '../components/Editorial';
+import { ArrowGlyph } from '../components/Editorial';
 import { Reveal } from '../components/ScrollReveal';
 import { getBlogPostBySlug } from '../content/blogPosts';
 import { getRelatedForWriting } from '../content/writing';
@@ -18,7 +18,7 @@ export default function BlogPostPage() {
 
   return (
     <div className="fade-in">
-      <Reveal as="section" className="page-hero" duration={900}>
+      <Reveal as="section" className="page-hero" duration={900} aria-labelledby="post-title">
         <div className="container">
           <div className="crumbs">
             <Link to="/">Index</Link>
@@ -27,16 +27,17 @@ export default function BlogPostPage() {
             <span>/</span>
             <span>{post.title}</span>
           </div>
-          <Eyebrow>
-            {post.date} · {post.readingTime}
-          </Eyebrow>
           <h1
             className="display"
-            style={{ margin: '24px 0 0', fontSize: 'clamp(40px, 5.6vw, 84px)' }}
+            id="post-title"
+            style={{ margin: 0, fontSize: 'clamp(40px, 5.6vw, 84px)' }}
           >
             {post.title}
           </h1>
-          <p className="lead" style={{ marginTop: 24, maxWidth: '60ch' }}>
+          <p className="body" style={{ marginTop: 20 }}>
+            {post.date} · {post.readingTime}
+          </p>
+          <p className="lead" style={{ marginTop: 12, maxWidth: '60ch' }}>
             {post.deck}
           </p>
         </div>
@@ -55,8 +56,9 @@ export default function BlogPostPage() {
                 key={section.heading}
                 className="blog-article__section"
                 delay={(index % 2) * 80}
+                aria-labelledby={`post-section-${index}`}
               >
-                <h2>{section.heading}</h2>
+                <h2 id={`post-section-${index}`}>{section.heading}</h2>
                 {section.body.map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
@@ -71,9 +73,9 @@ export default function BlogPostPage() {
       </article>
 
       {related.length ? (
-        <Reveal as="section" className="section section--tight">
+        <Reveal as="section" className="section section--tight" aria-labelledby="related-title">
           <div className="container">
-            <h2 className="h2" style={{ margin: '0 0 32px' }}>
+            <h2 className="h2" id="related-title" style={{ margin: '0 0 32px' }}>
               {relatedHeading}
             </h2>
             <RelatedLinks items={related} />
@@ -81,7 +83,7 @@ export default function BlogPostPage() {
         </Reveal>
       ) : null}
 
-      <section className="section section--tight">
+      <div className="section section--tight">
         <Reveal className="container blog-article__footer">
           <Link className="link-arrow" to="/notes">
             ← All notes
@@ -90,7 +92,7 @@ export default function BlogPostPage() {
             Discuss this note <ArrowGlyph />
           </a>
         </Reveal>
-      </section>
+      </div>
     </div>
   );
 }

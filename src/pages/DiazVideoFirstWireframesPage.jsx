@@ -110,7 +110,6 @@ export default function DiazVideoFirstWireframesPage() {
           </div>
 
           <header>
-            <p className="dvf-eyebrow">Browse &amp; watch &middot; wireframes</p>
             <h1 className="dvf-title">Every screen, drawn twice</h1>
             <p className="dvf-intro">
               Diaz on Demand sells access to video, and three of its 67 lessons have a video that
@@ -130,9 +129,10 @@ export default function DiazVideoFirstWireframesPage() {
             </div>
           </header>
 
-          <section className="dvf-section">
-            <p className="dvf-eyebrow">01 &middot; the spine</p>
-            <h2 className="dvf-section-title">Four states, and only four</h2>
+          <section className="dvf-section" aria-labelledby="dvf-states-title">
+            <h2 className="dvf-section-title" id="dvf-states-title">
+              Four states, and only four
+            </h2>
             <p className="dvf-note">
               Every screen below falls out of these. The app already computes all four, so none of
               this needs new logic; it needs a shape for each state so that a mostly-empty library
@@ -144,7 +144,7 @@ export default function DiazVideoFirstWireframesPage() {
             <div className="dvf-tiles">
               {TILE_STATES.map((tile) => (
                 <div key={tile.id}>
-                  <p className="dvf-tile__name">{tile.title}</p>
+                  <h3 className="dvf-tile__name">{tile.title}</h3>
                   <div
                     className="dvf-canvas"
                     dangerouslySetInnerHTML={{ __html: tile.html }}
@@ -159,9 +159,14 @@ export default function DiazVideoFirstWireframesPage() {
           </section>
 
           {WIREFRAME_GROUPS.map((group) => (
-            <section className="dvf-section" key={group.id}>
-              <p className="dvf-eyebrow">{group.eyebrow}</p>
-              <h2 className="dvf-section-title">{group.title}</h2>
+            <section
+              className="dvf-section"
+              key={group.id}
+              aria-labelledby={`dvf-${group.id}-title`}
+            >
+              <h2 className="dvf-section-title" id={`dvf-${group.id}-title`}>
+                {group.title}
+              </h2>
               <p className="dvf-note" dangerouslySetInnerHTML={{ __html: group.note }} />
               <div
                 className={[
@@ -176,7 +181,7 @@ export default function DiazVideoFirstWireframesPage() {
                   <div className={`dvf-pane dvf-pane--${frame.tone}`} key={frame.id}>
                     <div className="dvf-pane__head">
                       <span className="dvf-pane__dot" />
-                      <span className="dvf-pane__label">{frame.label}</span>
+                      <h3 className="dvf-pane__label">{frame.label}</h3>
                     </div>
                     {frame.sub ? <p className="dvf-pane__sub">{frame.sub}</p> : null}
                     <ScaledFrame html={frame.html} width={frame.width} />

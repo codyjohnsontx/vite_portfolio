@@ -140,8 +140,7 @@ export default function Preloader({ onDone }) {
           ))}
         </div>
         <div className="preloader__meta">
-          <span className="mono">Full stack software engineer · C#/.NET</span>
-          <span className="mono tabular" ref={countRef}>
+          <span className="tabular" ref={countRef}>
             000
           </span>
         </div>

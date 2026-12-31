@@ -99,19 +99,6 @@
   white-space: nowrap;
 }
 
-.tile__kicker {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.35;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--tile-faint);
-}
-.tile__kicker--accent {
-  color: var(--accent);
-}
-
 /* ---- a product with a screenshot ---- */
 
 .tile--shot {
@@ -176,13 +163,17 @@
   line-height: 20px;
   color: var(--tile-muted);
 }
+/* Under a title the line belongs to it, so it sits closer to the title than
+   the description sits to the line. */
+.tile__title + .tile__line,
+.featured__title + .tile__line,
+.latest__title + .tile__line {
+  margin-top: -4px;
+}
 .tile__stack {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.35;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--tile-faint);
 }
 
@@ -307,6 +298,12 @@
 }
 .featured__outcome p {
   margin: 0;
+}
+.featured__outcome-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
 }
 .featured__outcome-text {
   font-size: 15px;
@@ -492,10 +489,14 @@
 .xp__row:last-child {
   padding-bottom: 0;
 }
-.xp__what {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* The markup reads company, role, dates, summary. Here the dates stand in the
+   first column beside the other three, which stack in the second. */
+.xp__row > * {
+  grid-column: 2;
+}
+.xp__row > .xp__dates {
+  grid-column: 1;
+  grid-row: 1 / span 3;
 }
 .xp__company {
   margin: 0;
@@ -894,8 +895,19 @@
     font-size: 28px;
     line-height: 31px;
   }
+  /* One column: the dates take their place in the markup, under the role. */
   .xp__row {
     grid-template-columns: 1fr;
+  }
+  .xp__row > *,
+  .xp__row > .xp__dates {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  /* Role and dates are one pair of lines, so they sit closer to each other
+     than to the name above and the summary below. */
+  .xp__row > .xp__dates {
+    margin-top: -4px;
   }
   .older {
     padding-inline: 4px;
