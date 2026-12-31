@@ -131,9 +131,6 @@ function Work() {
       <WallRow className="wall__row--work">
         <section className="tile tile--intro" aria-labelledby="work-title">
           <div className="intro__copy">
-            <p className="tile__kicker">
-              {workIntro.kicker} · {String(count).padStart(2, '0')}
-            </p>
             <h2 className="intro__title" id="work-title">
               {workIntro.title}
             </h2>

@@ -5,7 +5,6 @@
    the first three products on the home page. `more` is the wall's second sentence;
    the home tile is too narrow for it. */
 export const workIntro = {
-  kicker: 'Active builds',
   title: 'Products I own end to end.',
   /* The wall sets the headline at display size on two lines. */
   titleLines: ['Products I own', 'end to end.'],

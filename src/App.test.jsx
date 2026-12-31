@@ -88,7 +88,15 @@ describe('portfolio routes and metadata', () => {
       expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
     }
     expect(screen.getByRole('heading', { name: 'Products I own end to end.' })).toBeTruthy();
-    expect(screen.getByText('Active builds · 09')).toBeTruthy();
+    /* The intro tile opens on its heading: no line above it, and the count
+       is in the link. */
+    const intro = document.querySelector('main .tile--intro');
+    expect([...intro.querySelector('.intro__copy').children].map((node) => node.tagName)).toEqual([
+      'H2',
+      'P',
+    ]);
+    expect(intro.querySelector('.tile__kicker')).toBeNull();
+    expect(intro.textContent).not.toMatch(/Active builds/);
     expect(
       screen.getByRole('link', { name: /^All 9 on the product wall/ }).getAttribute('href'),
     ).toBe('/products');
