@@ -25,6 +25,11 @@ import {
   wallProducts,
 } from './content/projects';
 import { ProductTile } from './components/Tiles';
+import { WIDE_FROM } from './components/Shot';
+import trackTunerDashboardAndComparison from './assets/track-tuner/track-tuner-dashboard-and-comparison.webp?shot';
+import trackTunerDashboardPhone from './assets/track-tuner/track-tuner-dashboard-phone.webp?shot';
+import trackTunerGarageCard from './assets/track-tuner/track-tuner-garage-card.webp?shot';
+import trackTunerLapMetricsCard from './assets/track-tuner/track-tuner-lap-metrics-card.webp?shot';
 import { SITE_TITLE } from './hooks/usePageTitle';
 
 /* A linked tile is an <article> whose name is its one link. */
@@ -402,29 +407,59 @@ describe('portfolio routes and metadata', () => {
     expect(new Set(drawn).size).toBe(drawn.length);
   });
 
-  /* The case study directly under the tiles is about Trackday Tuner and shows
-     that product's own picture, so its tile shows a different capture of the
-     same app. The wall, which has no case study on it, keeps the product's own,
-     held at its left edge where the phone's text starts; the wider picture in
-     the case study stays centred. */
-  it('gives the Trackday Tuner home tile a different screenshot from the case study under it', () => {
+  /* Trackday Tuner draws four pictures of the app. Its tiles draw the
+     dashboard's garage card, because a whole phone is taller than any tile:
+     the wall tile and the wide case study tile on the home page. That case
+     study sits directly under the home page's tiles, so the product's own
+     tile there draws the comparison's lap metrics card instead. Both cards
+     sit in the middle of their picture, so every crop is held at the centre. */
+  it('draws the Trackday Tuner tiles from the garage card and the lap metrics card', () => {
     const trackTuner = products.find((product) => product.slug === 'track-tuner');
-    expect(trackTuner.tile.homeImage).toBeTruthy();
-    expect(trackTuner.tile.homeImage).not.toBe(trackTuner.image);
-    expect(trackTuner.visualAssets.items.map((item) => item.src)).toContain(
+    expect(trackTuner.image).toBe(trackTunerDashboardAndComparison);
+    expect(trackTuner.narrowImage).toBe(trackTunerDashboardPhone);
+    expect(trackTuner.tile.image).toBe(trackTunerGarageCard);
+    expect(trackTuner.tile.homeImage).toBe(trackTunerLapMetricsCard);
+    expect(
+      new Set([
+        trackTuner.image,
+        trackTuner.narrowImage,
+        trackTuner.tile.image,
+        trackTuner.tile.homeImage,
+      ]).size,
+    ).toBe(4);
+    expect(trackTuner.tile.anchor).toBe('center');
+    expect(trackTuner.tile.studyAnchor).toBe('center');
+
+    /* The gallery on the product's page keeps its five screenshots, and none
+       of the four pictures above is one of them. */
+    const gallery = trackTuner.visualAssets.items;
+    expect(gallery.map((item) => item.label)).toEqual([
+      'Compare CTA',
+      'Baseline picker',
+      'Strength and metrics',
+      'Context flags',
+      'Setup deltas',
+    ]);
+    const gallerySources = gallery.map((item) => item.src);
+    expect(new Set(gallerySources).size).toBe(5);
+    [
+      trackTuner.image,
+      trackTuner.narrowImage,
+      trackTuner.tile.image,
       trackTuner.tile.homeImage,
-    );
+    ].forEach((picture) => expect(gallerySources).not.toContain(picture));
 
     const home = renderApp('/');
     const featured = document.querySelector('.tile--featured');
     expect(featured.querySelector('a.tile__link').getAttribute('href')).toBe(
       '/case-studies/track-tuner-atomic-save',
     );
-    expect(featured.querySelector('img').getAttribute('srcset')).toBe(trackTuner.image);
-    expect(featured.querySelector('img').style.objectPosition).toBe('center top');
-    expect(tileFor('/products/track-tuner').querySelector('img').getAttribute('srcset')).toBe(
-      trackTuner.tile.homeImage,
-    );
+    expect(featured.querySelectorAll('img').length).toBe(1);
+    expect(featured.querySelector('img').getAttribute('srcset')).toBe(trackTunerGarageCard);
+    expect(featured.querySelector('img').style.objectPosition).toBe('center');
+    const homeShot = tileFor('/products/track-tuner').querySelector('img');
+    expect(homeShot.getAttribute('srcset')).toBe(trackTunerLapMetricsCard);
+    expect(homeShot.style.objectPosition).toBe('center');
     const shots = [...document.querySelectorAll('#work img, .tile--featured img')].map((img) =>
       img.getAttribute('srcset'),
     );
@@ -433,8 +468,54 @@ describe('portfolio routes and metadata', () => {
     home.unmount();
     renderApp('/products');
     const wallShot = tileFor('/products/track-tuner').querySelector('img');
-    expect(wallShot.getAttribute('srcset')).toBe(trackTuner.image);
-    expect(wallShot.style.objectPosition).toBe('left top');
+    expect(wallShot.getAttribute('srcset')).toBe(trackTunerGarageCard);
+    expect(wallShot.style.objectPosition).toBe('center');
+  });
+
+  /* Two phones side by side are too small to read on a phone, so the
+     product's page and its research page hold both pictures in one `picture`
+     element: the browser draws the pair from 700px and the single phone below
+     it, and fetches only the one it draws. One alt text serves both, so it
+     says which part only wide screens show. */
+  it.each([
+    ['/products/track-tuner', 'main a[aria-label="Open the live Trackday Tuner app"]'],
+    ['/products/track-tuner/research', '.research-hero__media'],
+  ])('offers both Trackday Tuner phone pictures on %s', (route, holder) => {
+    const trackTuner = products.find((product) => product.slug === 'track-tuner');
+    renderApp(route);
+
+    const pictures = document.querySelectorAll(`${holder} picture`);
+    expect(pictures.length).toBe(1);
+    const [picture] = pictures;
+    expect([...picture.children].map((child) => child.tagName)).toEqual(['SOURCE', 'IMG']);
+
+    const source = picture.querySelector('source');
+    expect(WIDE_FROM).toBe('(min-width: 700px)');
+    expect(source.getAttribute('media')).toBe(WIDE_FROM);
+    expect(source.getAttribute('srcset')).toBe(trackTunerDashboardAndComparison);
+
+    const img = picture.querySelector('img');
+    expect(img.getAttribute('srcset')).toBe(trackTunerDashboardPhone);
+    expect(trackTunerDashboardPhone).toContain(img.getAttribute('src'));
+    expect(source.getAttribute('sizes')).toBe(img.getAttribute('sizes'));
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(document.querySelectorAll(`${holder} img`).length).toBe(1);
+
+    expect(trackTuner.imageAlt).toMatch(/^Trackday Tuner on a phone: the dashboard/);
+    expect(trackTuner.imageAlt).toMatch(/on wide screens a second phone/);
+    expect(img.getAttribute('alt')).toBe(trackTuner.imageAlt);
+  });
+
+  /* A product with one opening picture draws a bare image described by its
+     name, with no `picture` round it. */
+  it('keeps a single opening picture for a product without a narrow one', () => {
+    const oasis = products.find((product) => product.slug === 'oasis-race-control');
+    expect(oasis.narrowImage).toBeUndefined();
+    expect(oasis.imageAlt).toBeUndefined();
+    renderApp('/products/oasis-race-control');
+    const [hero] = screen.getAllByRole('img', { name: oasis.name });
+    expect(hero.getAttribute('srcset')).toBe(oasis.image);
+    expect(hero.closest('picture')).toBeNull();
   });
 
   /* The featured work is the owner's ordered list. The older builds keep their

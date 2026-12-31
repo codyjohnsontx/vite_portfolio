@@ -27,6 +27,38 @@ export default function Shot({ source, alt, sizes, eager, ...rest }) {
   );
 }
 
+/* The picture a product's page and its research page open on. A product with
+   a `narrowImage` gets both in one `picture`: the browser draws `image` from
+   WIDE_FROM, the width where the site leaves its one-column layout, and
+   `narrowImage` below it, and fetches only the one it draws. `display:
+   contents` keeps the image laid out as if the `picture` were not there. */
+export const WIDE_FROM = '(min-width: 700px)';
+
+export function ProductShot({ product, sizes, ...rest }) {
+  const alt = product.imageAlt ?? product.name;
+  if (!product.narrowImage) {
+    return <Shot source={product.image} alt={alt} sizes={sizes} {...rest} />;
+  }
+  return (
+    <picture style={{ display: 'contents' }}>
+      <source media={WIDE_FROM} srcSet={product.image} sizes={sizes} />
+      <Shot source={product.narrowImage} alt={alt} sizes={sizes} {...rest} />
+    </picture>
+  );
+}
+
+ProductShot.propTypes = {
+  product: PropTypes.shape({
+    name: PropTypes.string.isRequired,
+    /** srcset strings produced by `?shot` imports */
+    image: PropTypes.string.isRequired,
+    narrowImage: PropTypes.string,
+    imageAlt: PropTypes.string,
+  }).isRequired,
+  /** must describe the rendered width, or the browser over-fetches */
+  sizes: PropTypes.string.isRequired,
+};
+
 Shot.propTypes = {
   /** srcset string produced by the `?shot` import */
   source: PropTypes.string.isRequired,
