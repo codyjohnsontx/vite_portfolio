@@ -7,6 +7,12 @@ import { caseStudies } from '../content/caseStudies';
 import { productAnalyses } from '../content/productAnalyses';
 import { productResearch } from '../content/productResearch';
 import { allProducts, getProductBySlug } from '../content/projects';
+import {
+  KIND_LABEL,
+  getRelatedForWriting,
+  getWritingForSubject,
+  writing,
+} from '../content/writing';
 
 /* Every address the router serves a page at. */
 const ROUTES = [
@@ -28,6 +34,23 @@ const ROUTES = [
   '/case-studies/track-tuner-atomic-save/diagrams',
   ...blogPosts.map((post) => `/blog/${post.slug}`),
 ];
+
+/* Every page that links a build to its writing, with the rows it lists. */
+const RELATED_ROUTES = [
+  ...allProducts.map((product) => [
+    `/products/${product.slug}`,
+    'What has been written about this build.',
+    getWritingForSubject(product.slug).map((piece) => ({
+      title: piece.title,
+      label: KIND_LABEL[piece.kind],
+      note: piece.deck,
+    })),
+  ]),
+  ...writing.map(({ href }) => {
+    const { heading, items } = getRelatedForWriting(href);
+    return [href, heading, items];
+  }),
+].filter(([, , rows]) => rows.length);
 
 /* Drawings are pictures made of markup: the slides, the wireframe frames and
    the storyboard sheets keep the headings and sections they were drawn with. */
@@ -171,6 +194,24 @@ describe('page outline', () => {
       .filter(([line]) => line)
       .map(([line, heading]) => `"${line}" over "${heading}"`);
     expect(lines).toEqual([]);
+  });
+
+  /* A related row reads as its title, then the kind of page it opens, then the
+     note, and the name of its link keeps a space between them. */
+  it.each(RELATED_ROUTES)('%s sets the kind under the title in "%s"', async (route, name, rows) => {
+    await renderRoute(route);
+
+    const heading = within(document.querySelector('main')).getByRole('heading', { name });
+    const links = within(heading.parentElement.querySelector('ul')).getAllByRole('link');
+    const parts = links.map((link) => [...link.querySelectorAll('*')].map(ownText).filter(Boolean));
+    expect(parts.map((texts) => texts.slice(0, -2))).toEqual(
+      rows.map((row) => [row.title, row.label, row.note].filter(Boolean)),
+    );
+    links.forEach((link, index) => {
+      const { title, label, note } = rows[index];
+      const start = [title, label, note].filter(Boolean).join(' ');
+      expect(link.textContent.startsWith(`${start} `), link.textContent).toBe(true);
+    });
   });
 
   /* A list is not numbered by hand: no element holds a zero-padded position

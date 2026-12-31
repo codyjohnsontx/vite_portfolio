@@ -211,7 +211,7 @@
 
 .related__link {
   display: grid;
-  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: clamp(14px, 2vw, 32px);
   align-items: baseline;
   padding-block: clamp(20px, 2.4vw, 28px);
@@ -226,6 +226,8 @@
 /* The label is the only thing naming what kind of link the row is, so it is
    set in --ink-3 rather than the decorative --ink-4. */
 .related__label {
+  display: block;
+  margin-top: 4px;
   color: var(--ink-3);
 }
 
@@ -257,7 +259,6 @@
 @media (max-width: 720px) {
   .related__link {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
   .related__go {
     display: none;
@@ -265,8 +266,8 @@
 }
 
 /* ---------------------------- writing index ---------------------------- */
-/* The merged index carries two kinds in one list, so each row's first line
-   opens with its kind. That word is the one signal that separates the
+/* The merged index carries two kinds in one list, so the line under each
+   row's title starts with its kind. That word is the one signal that separates the
    strongest work from a short note once both share the same row markup. */
 
 .writing-group {

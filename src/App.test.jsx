@@ -742,8 +742,8 @@ describe('portfolio routes and metadata', () => {
     expect(tileFor(drawn[0]).className).toContain('tile--featured');
   });
 
-  /* The two kinds share the same row markup, so the kind that opens each row's
-     first line and the order are the only things telling a reader that a case
+  /* The two kinds share the same row markup, so the kind that starts the line
+     under each row's title and the order are the only things telling a reader that a case
      study is not a short essay. */
   it('pins case studies above notes and names the kind under every row title', () => {
     const { container } = renderApp('/notes');

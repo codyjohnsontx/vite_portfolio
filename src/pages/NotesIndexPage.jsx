@@ -11,8 +11,8 @@ import { usePageTitle } from '../hooks/usePageTitle';
    its members would be worse than the mismatch.
 
    Rows keep the order of `writing`; the heading between the two groups names
-   the second one, and the rows under it sit one heading level below it. Each
-   row opens on a plain line that starts with its kind, the one signal that
+   the second one, and the rows under it sit one heading level below it. The
+   line under each row's title starts with its kind, the one signal that
    separates a case study from a short note. Rows stay direct children of the
    container so the hairline rules `.case-row` draws from :last-child keep
    working. */
