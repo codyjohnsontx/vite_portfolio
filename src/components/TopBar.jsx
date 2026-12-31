@@ -145,11 +145,6 @@ export default function TopBar({ theme, onToggleTheme, wall }) {
 
         <div className="topbar__end">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          {EMAIL ? (
-            <a href={EMAIL.href} className="topbar__email">
-              Email me
-            </a>
-          ) : null}
           <button
             ref={btnRef}
             type="button"
@@ -167,8 +162,8 @@ export default function TopBar({ theme, onToggleTheme, wall }) {
         </div>
       </header>
 
-      {/* The same links as the bar, for the widths where the bar cannot hold
-          them. Hidden from assistive tech and from the tab order until it is
+      {/* The bar's links and the email link, for the widths where the bar
+          cannot hold them. Hidden from assistive tech and from the tab order until it is
           opened. */}
       <div
         id="site-menu"

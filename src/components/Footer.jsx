@@ -97,13 +97,6 @@ function FullFooter() {
               ))}
             </ul>
           </div>
-          <div>
-            <span className="mono">Based in</span>
-            <ul>
-              <li>Austin, Texas</li>
-              <li>Central time</li>
-            </ul>
-          </div>
         </div>
 
         <div className="site-footer__base">

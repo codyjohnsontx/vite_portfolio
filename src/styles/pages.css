@@ -512,8 +512,8 @@
   /* the aurora is a dark field in both themes, so the copy on it is fixed */
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
+  /* the copy is the tile's only block in flow and sits on its foot */
+  justify-content: flex-end;
   overflow: hidden;
   background: #0b0a12;
   color: #f4f2ef;
@@ -527,29 +527,6 @@
 .hero {
   min-height: clamp(560px, 51.4vw, 740px);
   padding: 40px;
-}
-
-.hero__chip {
-  margin: 0;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.25;
-  color: #ffffff;
-}
-.hero__chip::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #7dffb0;
 }
 
 .hero__body {
@@ -786,8 +763,8 @@
    shape here, because there is no row height left for it to fill. */
 
 @media (max-width: 1199.98px) {
-  /* the chip reaches most of the way across a narrower hero, so no corner of
-     the field is left free of copy: the brightness ceiling stays down */
+  /* the headline reaches most of the way across a narrower hero, so no corner
+     of the field is left free of copy: the brightness ceiling stays down */
   .tile--hero .aurora {
     --aurora-open: 2 3;
   }
@@ -883,12 +860,6 @@
   .hero {
     min-height: min(640px, calc(100svh - 93px));
     padding: 24px;
-  }
-  .hero__chip {
-    align-items: flex-start;
-  }
-  .hero__chip::before {
-    margin-top: 4px;
   }
   .hero__title {
     font-size: clamp(2.75rem, 19.4cqi, 168px);

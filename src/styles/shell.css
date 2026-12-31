@@ -14,8 +14,9 @@
   /* Where the shader's brightness ceiling lifts, as two positions along the
      diagonal from the lower left corner (0) to the upper right (1). The copy
      runs down the left and along the foot of a hero tile, so only the upper
-     right corner is left at full brightness. Below the drawn layout the chip
-     reaches across the top edge, so pages.css closes the corner too. */
+     right corner is left at full brightness. Below the drawn layout the
+     headline reaches most of the way across, so pages.css closes the corner
+     too. */
   --aurora-open: 0.82 1;
   /* CSS fallback for no-WebGL: a static approximation of the same field */
   background:
@@ -222,21 +223,6 @@ main,
   gap: 10px;
 }
 
-.topbar__email {
-  padding: 12px 20px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-fill);
-  color: var(--accent-fill-ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 17px;
-  white-space: nowrap;
-  transition: opacity 0.3s var(--ease-out);
-}
-.topbar__email:hover {
-  opacity: 0.88;
-}
-
 .topbar__icon-btn {
   display: grid;
   place-items: center;
@@ -301,21 +287,19 @@ main,
 @media (pointer: coarse) {
   .topbar { padding-block: 12px; }
   .topbar__tab { padding-block: 13.5px; }
-  .topbar__email { padding-block: 13.5px; }
   .topbar__icon-btn,
   .topbar__menu { width: 44px; height: 44px; }
   .topbar__menu { width: auto; }
 }
 
-/* Below this the four tabs, the wordmark and the email button no longer fit
-   on one line, so the tabs and the button move into the menu. */
+/* Below this the four tabs and the wordmark no longer fit on one line, so the
+   tabs move into the menu. */
 @media (max-width: 899.98px) {
   .topbar {
     grid-template-columns: 1fr auto;
     padding-block: 14px;
   }
-  .topbar__nav,
-  .topbar__email { display: none; }
+  .topbar__nav { display: none; }
   .topbar__menu { display: inline-flex; }
 }
 
@@ -324,8 +308,8 @@ main,
 }
 
 /* ---------------------------- menu overlay ----------------------------
-   The same five links as the bar, for the widths where the bar cannot hold
-   them. Never shown at 900px and up: the button that opens it is not drawn
+   The bar's four links and the email link, for the widths where the bar
+   cannot hold them. Never shown at 900px and up: the button that opens it is not drawn
    there. */
 
 .menu {
